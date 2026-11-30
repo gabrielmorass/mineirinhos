@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "keygen": "node scripts/keygen.ts",
-    "sign": "node scripts/sign-registry.ts"
+    "sign": "node scripts/sign-registry.ts",
+    "icons": "node scripts/icons.ts"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

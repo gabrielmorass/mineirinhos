@@ -47,7 +47,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 ## Etapa 2 · Extensão: completar a experiência
 
-- [ ] 2.1 Ícones (16, 32, 48 e 128 px) em `extension/static/icons/` e no `manifest.json`
+- [x] 2.1 Ícones (16, 32, 48 e 128 px) em `extension/static/icons/` e no `manifest.json`
 - [ ] 2.2 Testar a extensão carregada no Chrome: selo, popup, menu do botão direito. Anotar e corrigir bugs
 - [ ] 2.3 Content script para o **WhatsApp Web** e o **Gmail**: ler a mensagem aberta, verificar os links e mostrar um aviso discreto ao lado. Permissões só para esses domínios
 - [ ] 2.4 Aviso na página ao abrir um domínio de **perigo** (faixa no topo, com o botão "Sair daqui")
@@ -57,7 +57,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 ## Etapa 3 · Laboratório de segurança (nível médio: pelo menos 3 falhas)
 
-- [ ] 3.1 Baixar o repositório vulnerável da organização para `lab/sistema/` e **subir a nossa cópia** (Docker, se o projeto tiver). Registrar em `lab/README.md` como subir
+- [ ] 3.1 Subir a nossa cópia do **OWASP Juice Shop** em `lab/sistema/` (Docker). Decisão de 30/11: o pacote da organização não foi encontrado e o guia permite uma aplicação de treino documentada como substituta. Registrar em `lab/README.md` como subir
 - [ ] 3.2 Varredura: OWASP ZAP contra a nossa cópia, gitleaks no código, revisão manual de login, painel, upload, banco e rotina que grava na rede de teste
 - [ ] 3.3 Para cada falha, criar `lab/falhas/NN-nome.md` com gravidade, prova na nossa cópia (requisição e print), impacto e correção
 - [ ] 3.4 Para cada falha: escrever um teste que **falha**, corrigir e mostrar o teste **passando** (commits separados ajudam na apresentação)
@@ -114,9 +114,27 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 ---
 
+## Entrega (Manual do Participante e guia do desafio 10)
+
+**Prazo: sexta, 04/12/2026, às 23h59**, na aba "Meu projeto" de hacklabglina.com/times. Premiação: 07/12, 17h, IME-USP.
+
+- [ ] Resumo do projeto (até 1.500 caracteres)
+- [ ] Vídeo pitch de até 3 minutos, com link público
+- [ ] **Repositório público** no GitHub, com README: como reproduzir, testes, limitações, fontes, dependências e **uso de IA**. Antes de abrir o repositório, rodar o gitleaks no histórico
+- [ ] **Link público da solução**: tem que abrir no navegador sem login e sem baixar nada. A extensão sozinha não atende; a página "Isto é oficial?" publicada atende
+- [ ] Detalhes do projeto e declaração de uso de IA (ferramentas usadas e o que a IA fez)
+
+Banca: impacto, criatividade, validação, relevância e apresentação, 20 pontos cada.
+
+Pedidos do guia que ainda não cobrimos:
+
+- Registro com assinatura inválida ou vencido: dizer "não consigo confirmar", sem emitir selo. Testar também o registro antigo e o cache desatualizado
+- No veredito oficial, mostrar a versão e a validade do registro
+- "Não reconhecido" não é "golpe comprovado": usar o texto "Não reconhecido neste registro; confirme pelo canal oficial" quando não houver sinal de golpe
+- Roteiro de 30 min: incluir canal de aviso e preservação de evidência. Não enviar mensagens reais na simulação
+
 ## Perguntas em aberto
 
-- Onde está o repositório vulnerável da organização e quando ele é liberado?
-- O desafio fornece domínios, carteiras ou perfis "oficiais" da Lina, ou usamos os nossos fictícios (`.example`)?
-- Quem guarda a chave privada do registro (`keys/registry-private.pem`)?
-- Prazo de entrega e formato da apresentação.
+- ~~Repositório vulnerável~~: decidido em 30/11 usar o OWASP Juice Shop como substituto, documentado em `lab/README.md`
+- **Dados "oficiais":** o guia pede dados sintéticos (`.example`, carteiras de teste). Mantemos os nossos fictícios
+- **Chave privada do registro:** quem guarda `keys/registry-private.pem`?

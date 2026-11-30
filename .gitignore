@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# Segredos: nunca versionar
+keys/
+*.pem
+.env
+.env.*
+!.env.example
+
+# Instruções locais do assistente
+CLAUDE.md

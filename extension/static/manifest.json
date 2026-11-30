@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Mineirinhos · É oficial?",
+  "version": "0.1.0",
+  "description": "Verifica em segundos se um link, carteira, perfil ou comunicado é oficial, contra um registro assinado.",
+  "minimum_chrome_version": "120",
+  "action": {
+    "default_title": "É oficial?",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["tabs", "contextMenus", "storage"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  }
+}

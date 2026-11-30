@@ -1,0 +1,83 @@
+{
+  "payload": {
+    "version": 1,
+    "issuer": "Lina (demonstração)",
+    "issuedAt": "2026-11-30T20:04:12.366Z",
+    "expiresAt": "2027-02-28T20:04:12.366Z",
+    "entries": [
+      {
+        "type": "domain",
+        "value": "lina-demo.example",
+        "label": "Site e app oficiais da Lina",
+        "status": "active",
+        "since": "2026-01-10T00:00:00Z",
+        "includeSubdomains": true
+      },
+      {
+        "type": "domain",
+        "value": "lina-promo.example",
+        "label": "Antigo site de campanha",
+        "status": "revoked",
+        "since": "2025-06-01T00:00:00Z",
+        "revokedAt": "2026-03-15T00:00:00Z"
+      },
+      {
+        "type": "wallet",
+        "value": "0x224d821f26aaa1258f4e9a8028efbc3102204117",
+        "label": "Carteira de depósito",
+        "status": "active",
+        "since": "2026-02-01T00:00:00Z",
+        "chain": "sepolia"
+      },
+      {
+        "type": "wallet",
+        "value": "0xb3ad974a3730970d5685e9616d7e494d4951e7d7",
+        "label": "Carteira de depósito antiga",
+        "status": "revoked",
+        "since": "2025-08-01T00:00:00Z",
+        "revokedAt": "2026-02-01T00:00:00Z",
+        "chain": "sepolia"
+      },
+      {
+        "type": "profile",
+        "value": "instagram:@lina.demo",
+        "label": "Instagram oficial",
+        "status": "active",
+        "since": "2026-01-10T00:00:00Z"
+      },
+      {
+        "type": "profile",
+        "value": "x:@linademo",
+        "label": "Perfil oficial no X",
+        "status": "active",
+        "since": "2026-01-10T00:00:00Z"
+      },
+      {
+        "type": "profile",
+        "value": "whatsapp:+5500000000001",
+        "label": "WhatsApp oficial de atendimento",
+        "status": "active",
+        "since": "2026-01-10T00:00:00Z"
+      },
+      {
+        "type": "message",
+        "value": "LN-7K3P-Q9WD",
+        "label": "Manutenção programada",
+        "status": "active",
+        "since": "2026-11-28T12:00:00Z",
+        "summary": "Manutenção programada do app em 02/12, das 01h às 03h. Nenhuma ação é necessária da sua parte."
+      },
+      {
+        "type": "message",
+        "value": "LN-2H8M-X4TR",
+        "label": "Campanha de indicação",
+        "status": "revoked",
+        "since": "2026-09-01T12:00:00Z",
+        "revokedAt": "2026-10-01T12:00:00Z",
+        "summary": "Campanha de indicação de amigos encerrada."
+      }
+    ]
+  },
+  "signature": "vgRWyx7l+uoZFuABx0ZDubKMYJ3UYBVo3tWucflwHNb3S6eEhjPkLg2nJLjkfovffolTLat97V5niHzqfYh6CQ==",
+  "keyId": "mineirinhos-2026-11-30"
+}

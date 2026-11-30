@@ -1,0 +1,115 @@
+import { REGISTRY_URL } from './config.ts';
+import { badgeFor } from './core/badge.ts';
+import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
+import { verifySignedRegistry, type Registry } from './core/registry.ts';
+import { verify } from './core/verify.ts';
+import type { Message, RegistryInfo, Response } from './messages.ts';
+
+// ---------- registro ----------
+
+let registryPromise: Promise<Registry> | null = null;
+
+function getRegistry(): Promise<Registry> {
+  registryPromise ??= loadRegistry().catch((err) => {
+    registryPromise = null; // tenta de novo na próxima chamada
+    throw err;
+  });
+  return registryPromise;
+}
+
+async function fetchVerified(url: string): Promise<Registry | null> {
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const result = await verifySignedRegistry(await res.json(), REGISTRY_PUBLIC_KEY);
+    if (!result.ok) {
+      console.warn(`[mineirinhos] registro recusado (${url}): ${result.reason}`);
+      return null;
+    }
+    return result.registry;
+  } catch (err) {
+    console.warn(`[mineirinhos] falha ao buscar registro (${url})`, err);
+    return null;
+  }
+}
+
+async function loadRegistry(): Promise<Registry> {
+  let best = await fetchVerified(chrome.runtime.getURL('registry.signed.json'));
+  if (REGISTRY_URL) {
+    const remote = await fetchVerified(REGISTRY_URL);
+    // Anti-rollback: nunca troca por um registro mais antigo que o que já temos.
+    if (remote && (!best || Date.parse(remote.issuedAt) >= Date.parse(best.issuedAt))) best = remote;
+  }
+  if (!best) throw new Error('Nenhum registro oficial válido disponível.');
+  return best;
+}
+
+// ---------- selo no ícone ----------
+
+async function updateBadge(tabId: number, url: string | undefined): Promise<void> {
+  if (!url || !/^https?:/i.test(url)) {
+    await chrome.action.setBadgeText({ tabId, text: '' });
+    return;
+  }
+  try {
+    const badge = badgeFor(verify(url, await getRegistry()));
+    await chrome.action.setBadgeText({ tabId, text: badge.text });
+    if (badge.color) await chrome.action.setBadgeBackgroundColor({ tabId, color: badge.color });
+    await chrome.action.setTitle({ tabId, title: badge.title });
+  } catch (err) {
+    console.warn('[mineirinhos] não foi possível atualizar o selo', err);
+  }
+}
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url || changeInfo.status === 'complete') void updateBadge(tabId, tab.url);
+});
+
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  chrome.tabs.get(tabId).then((tab) => updateBadge(tabId, tab.url), () => undefined);
+});
+
+// ---------- menu do botão direito ----------
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({ id: 'verificar-link', title: 'É oficial? Verificar este link', contexts: ['link'] });
+  chrome.contextMenus.create({ id: 'verificar-selecao', title: 'É oficial? Verificar o texto selecionado', contexts: ['selection'] });
+  void getRegistry();
+});
+
+chrome.contextMenus.onClicked.addListener((info) => {
+  const input = info.menuItemId === 'verificar-link' ? info.linkUrl : info.selectionText;
+  if (!input) return;
+  // openPopup precisa ser chamado ainda dentro do gesto do usuário.
+  chrome.action.openPopup().catch(() => undefined);
+  void getRegistry().then((reg) =>
+    chrome.storage.session.set({ lastCheck: { input, verdict: verify(input, reg), at: Date.now() } }),
+  );
+});
+
+// ---------- mensagens do popup ----------
+
+chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Response) => void) => {
+  if (sender.id !== chrome.runtime.id) return false;
+  if (msg?.type === 'verify' && typeof msg.input === 'string' && msg.input.length <= 10_000) {
+    getRegistry()
+      .then((reg) => sendResponse({ ok: true, verdict: verify(msg.input, reg) }))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+  if (msg?.type === 'info') {
+    getRegistry()
+      .then((reg) => {
+        const info: RegistryInfo = {
+          issuer: reg.issuer,
+          issuedAt: reg.issuedAt,
+          expiresAt: reg.expiresAt,
+          entries: reg.entries.length,
+        };
+        sendResponse({ ok: true, info });
+      })
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+  return false;
+});

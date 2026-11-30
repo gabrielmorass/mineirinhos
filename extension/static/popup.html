@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>É oficial?</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <strong>É oficial?</strong>
+      <span class="muted">Mineirinhos</span>
+    </header>
+
+    <section>
+      <h2>Este site</h2>
+      <div id="site-result"></div>
+    </section>
+
+    <section id="last" hidden>
+      <h2>Última verificação</h2>
+      <div id="last-result"></div>
+    </section>
+
+    <section>
+      <h2>Verificar outra coisa</h2>
+      <textarea
+        id="input"
+        rows="3"
+        maxlength="10000"
+        placeholder="Cole um link, carteira (0x…), código de comunicado (LN-XXXX-XXXX), perfil (@…) ou a mensagem inteira"
+      ></textarea>
+      <button id="check" type="button">Verificar</button>
+      <div id="check-result"></div>
+    </section>
+
+    <footer id="registry-info" class="muted"></footer>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

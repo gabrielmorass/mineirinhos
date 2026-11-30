@@ -93,4 +93,42 @@ export const CASOS: Caso[] = [
     status: 'nao_reconhecido',
     risco: 'perigo',
   },
+
+  // ---------- Etapa 1: as 5 mensagens falsas classificadas (docs/mensagens-falsas.md) ----------
+  {
+    nome: 'M1 falso suporte pedindo código SMS',
+    entrada: 'Aqui é o suporte da Lina pelo WhatsApp. Para manter sua conta ativa, me envie agora mesmo o código que chegou por SMS.',
+    legitimo: false,
+    status: 'nao_reconhecido',
+    risco: 'perigo',
+  },
+  {
+    nome: 'M2 atualização cadastral com link encurtado',
+    entrada: 'Lina informa: seu cadastro está desatualizado e sua conta será suspensa. Atualize em https://bit.ly/lina-cadastro',
+    legitimo: false,
+    status: 'nao_reconhecido',
+    risco: 'atencao',
+  },
+  {
+    nome: 'M3 "mudamos de carteira"',
+    entrada:
+      'A Lina mudou de carteira! A partir de hoje, envie seus depósitos em USDT para 0x9f2c4e8a1b3d5f7e9a0c2b4d6f8e1a3c5b7d9f0e. A antiga não funciona mais.',
+    legitimo: false,
+    status: 'nao_reconhecido',
+    risco: 'atencao',
+  },
+  {
+    nome: 'M4 bônus com perfil imitando',
+    entrada: 'Parabéns! Você ganhou um bônus de fidelidade. Siga nosso novo perfil @lina.demo.suporte e chame no direct para resgatar.',
+    legitimo: false,
+    status: 'nao_reconhecido',
+    risco: 'perigo',
+  },
+  {
+    nome: 'M5 reembolso pedindo para conectar a carteira',
+    entrada: 'Reembolso disponível: conecte sua carteira em https://lina-demo.app e assine a autorização para receber os valores.',
+    legitimo: false,
+    status: 'nao_reconhecido',
+    risco: 'perigo',
+  },
 ];

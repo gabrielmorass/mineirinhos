@@ -38,9 +38,9 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 ## Etapa 1 · Nível fácil: protocolo e revisão (entregáveis de texto)
 
-- [ ] `docs/protocolo-investidor.md`: como o investidor confere em 10 segundos (página "Isto é oficial?", selo, código de sessão, comunicado assinado)
-- [ ] `docs/resposta-30-minutos.md`: roteiro da empresa minuto a minuto, com responsável por etapa (base: o documento da proposta)
-- [ ] `docs/mensagens-falsas.md`: 5 mensagens falsas classificadas, cada uma com o veredito da extensão e o motivo
+- [x] `docs/protocolo-investidor.md`: como o investidor confere em 10 segundos (página "Isto é oficial?", selo, código de sessão, comunicado assinado)
+- [x] `docs/resposta-30-minutos.md`: roteiro da empresa minuto a minuto, com responsável por etapa (base: o documento da proposta)
+- [x] `docs/mensagens-falsas.md`: 5 mensagens falsas classificadas, cada uma com o veredito da extensão e o motivo
 - [ ] `lab/revisao-inicial.md`: revisão do sistema vulnerável **sem código**, dizendo onde parece frágil e por quê (fazer logo depois da Etapa 3.1)
 
 **Pronto quando:** os quatro arquivos existem e as 5 mensagens também estão em `casos.ts`, com os testes passando.

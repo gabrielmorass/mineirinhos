@@ -40,6 +40,14 @@ describe('regras de segurança do veredito', () => {
     }
   });
 
+  it('"não reconhecido" sem sinais não afirma golpe: pede para confirmar pelo canal oficial', () => {
+    const v = verify('https://www.wikipedia.org', reg);
+    expect(v.status).toBe('nao_reconhecido');
+    expect(v.message).toContain('Não reconhecido neste registro');
+    expect(v.message).toContain('confirme pelo canal oficial');
+    expect(v.message).not.toMatch(/golpe/i);
+  });
+
   it('o resumo oficial aparece para o investidor comparar', () => {
     expect(verify('LN-7K3P-Q9WD', reg).message).toContain('Manutenção programada');
   });

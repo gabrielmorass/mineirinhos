@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Cole um link, carteira, perfil, código de comunicado ou mensagem e veja se é oficial, conferido contra um registro assinado." />
+    <title>Isto é oficial? · Mineirinhos</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <img src="icons/icon-128.png" alt="" width="44" height="44" />
+        <div>
+          <h1>Isto é oficial?</h1>
+          <p class="lead">Recebeu algo em nome da Lina? Cole aqui antes de clicar, pagar ou passar qualquer dado.</p>
+        </div>
+      </header>
+
+      <form id="form" class="panel" autocomplete="off">
+        <label for="input">Link, carteira, perfil, código de comunicado ou a mensagem inteira</label>
+        <textarea
+          id="input"
+          rows="4"
+          maxlength="10000"
+          spellcheck="false"
+          placeholder="Ex.: https://…, 0x…, @perfil, LN-XXXX-XXXX ou cole a mensagem"
+        ></textarea>
+        <div class="actions">
+          <button id="check" type="submit">Verificar</button>
+          <span class="hint">Ctrl + Enter também verifica</span>
+        </div>
+        <div class="examples-wrap">
+          <span class="hint">Experimente:</span>
+          <div id="examples" class="examples"></div>
+        </div>
+      </form>
+
+      <section id="result" class="result" aria-live="polite" tabindex="-1"></section>
+
+      <p id="registry-status" class="registry-status">Carregando o registro oficial…</p>
+
+      <section class="panel how">
+        <h2>Como ler a resposta</h2>
+        <ul class="legend">
+          <li><span class="dot ok"></span><strong>Oficial:</strong> está no registro assinado pela empresa. Pode seguir.</li>
+          <li><span class="dot warn"></span><strong>Não reconhecido · atenção:</strong> não está no registro e tem algo estranho. Confirme pelo canal oficial antes de agir.</li>
+          <li><span class="dot bad"></span><strong>Não reconhecido · perigo:</strong> sinais fortes de golpe. Não clique, não pague, não passe códigos.</li>
+          <li><span class="dot bad"></span><strong>Revogado:</strong> já foi da Lina e foi desativado. Não use mais.</li>
+        </ul>
+        <p class="note">
+          Só o registro assinado diz "oficial". As outras análises só ajudam a desconfiar do resto. "Não reconhecido" não prova
+          que é golpe: significa que não está na lista oficial.
+        </p>
+      </section>
+
+      <section class="panel how">
+        <h2>A Lina nunca pede</h2>
+        <ul>
+          <li>Sua frase de recuperação, chave privada ou senha.</li>
+          <li>Código recebido por SMS, e-mail ou app.</li>
+          <li>Pix ou depósito para "regularizar" ou "desbloquear" a conta.</li>
+          <li>Que você "conecte" ou "valide" a carteira em outro site.</li>
+        </ul>
+      </section>
+
+      <footer class="foot">
+        <p>
+          Demonstração do time Mineirinhos para o Hacklab Glina 2026. Todos os dados são fictícios: os domínios
+          <code>.example</code> são reservados e não abrem nenhum site.
+        </p>
+        <p>A verificação roda no seu navegador. Nada do que você cola é enviado para servidor nenhum.</p>
+      </footer>
+    </main>
+    <script type="module" src="web.js"></script>
+  </body>
+</html>

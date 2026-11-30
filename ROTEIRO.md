@@ -69,7 +69,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 ## Etapa 4 · API do registro e página "Isto é oficial?" (nível médio)
 
 - [ ] 4.1 Criar `api/` com um serviço pequeno (Node com Fastify ou Hono) que serve o `registry.signed.json` e `GET /verificar?q=` usando o mesmo `extension/src/core` (mover o core para um pacote compartilhado se ficar mais simples)
-- [ ] 4.2 Página web "Isto é oficial?" com um campo para colar e a mesma resposta da extensão
+- [x] 4.2 Página web "Isto é oficial?" com um campo para colar e a mesma resposta da extensão. Feita como página estática (`extension/web/` + `src/web.ts`, saída em `extension/dist-web/`): roda no navegador, sem servidor. Falta publicar
 - [ ] 4.3 Código de sessão (TOTP de 6 dígitos): o "app" mostra o código e a página confere. O segredo fica em `.env`
 - [ ] 4.4 Configurar `REGISTRY_URL` em `extension/src/config.ts` para buscar o registro na API (ele continua sendo verificado pela assinatura)
 - [ ] 4.5 A API recebe as mesmas defesas do laboratório: limite de requisições, validação e cabeçalhos de segurança
@@ -128,9 +128,9 @@ Banca: impacto, criatividade, validação, relevância e apresentação, 20 pont
 
 Pedidos do guia que ainda não cobrimos:
 
-- Registro com assinatura inválida ou vencido: dizer "não consigo confirmar", sem emitir selo. Testar também o registro antigo e o cache desatualizado
-- No veredito oficial, mostrar a versão e a validade do registro
-- "Não reconhecido" não é "golpe comprovado": usar o texto "Não reconhecido neste registro; confirme pelo canal oficial" quando não houver sinal de golpe
+- [x] Registro com assinatura inválida ou vencido: a página diz "não consigo confirmar" e desativa a verificação (conferido com registro adulterado). Falta: teste de cache desatualizado
+- [x] No veredito oficial, mostrar a versão e a validade do registro
+- [x] "Não reconhecido" não é "golpe comprovado": usar o texto "Não reconhecido neste registro; confirme pelo canal oficial" quando não houver sinal de golpe
 - Roteiro de 30 min: incluir canal de aviso e preservação de evidência. Não enviar mensagens reais na simulação
 
 ## Perguntas em aberto

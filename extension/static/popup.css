@@ -92,3 +92,4 @@ button:hover { background: #0550ae; }
 .details-title { margin: 0; font-size: 12px; color: var(--muted); }
 
 footer { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.card-registry { margin: 8px 0 0; font-size: 12px; color: var(--muted); }

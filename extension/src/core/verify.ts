@@ -85,7 +85,7 @@ function verifyUrl(raw: string, url: URL, host: string, registry: Registry): Ver
       ? `Cuidado! ${signals[0]?.reason ?? ''} Não é um site da Lina: feche a página e não digite seus dados.`
       : signals.length > 0
         ? `Este endereço não está na lista oficial e tem sinais estranhos. Se alguém disse que é da Lina, desconfie.`
-        : `${host} não está na lista oficial da Lina. Se alguém disse que este site é nosso, não é.`;
+        : `Não reconhecido neste registro: ${host} não está na lista oficial da Lina. Se alguém disse que este site é nosso, confirme pelo canal oficial antes de agir.`;
   return { ...base(raw, 'url'), status: 'nao_reconhecido', risk, title: 'Endereço não reconhecido', message, signals };
 }
 

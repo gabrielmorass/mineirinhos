@@ -15,7 +15,7 @@ A proposta completa está no documento compartilhado do time. Este arquivo guard
 - [x] Ícones e selo no ícone da extensão
 - [ ] Faixa de aviso dentro da página ao abrir um domínio de perigo
 - [ ] Ler mensagens abertas no WhatsApp Web e no Gmail (content script)
-- [ ] Integrar o modelo de NLP do projeto antigo, retreinado para golpes financeiros e cripto
+- [x] ~~Integrar o modelo de NLP do projeto antigo~~: analisado e descartado (dataset com moldes decorados e fora do domínio, ver [nlp/README.md](../nlp/README.md))
 - [ ] Código de sessão (TOTP) validado pela API
 - [x] Camada 3: interceptar `window.ethereum` e decodificar a transação
 - [x] Buscar o registro publicado (`REGISTRY_URL`, hoje no GitHub Pages), conferido pela assinatura

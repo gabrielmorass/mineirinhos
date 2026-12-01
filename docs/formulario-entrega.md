@@ -54,7 +54,7 @@ VALIDAÇÃO
 - Erros que os testes acharam: na primeira versão, 2 das 5 mensagens falsas ficavam só em "atenção". Corrigimos com casos novos primeiro, o que revelou e eliminou um falso positivo antigo (detalhado em docs/mensagens-falsas.md).
 
 POR QUE CONFIAR NO "OFICIAL"
-O registro é assinado com Ed25519 e a chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Mensagem colada nunca vira "oficial": a gente confere cada link, carteira e código dentro dela. Heurística e IA nunca promovem nada a oficial.
+O registro é assinado com Ed25519 e a chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Mensagem colada nunca vira "oficial": a gente confere cada link, carteira e código dentro dela. As heurísticas nunca promovem nada a oficial.
 
 LABORATÓRIO
 O pacote vulnerável da organização não estava disponível. Usamos o OWASP Juice Shop v20.5.0 como substituto, como o guia do desafio permite, e testamos só a nossa cópia local. Falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas), segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público) saldo da carteira sem validação (recarga de 1 bilhão sem pagar; a tela limitava o valor só no navegador) e limite de requisições (login sem freio contra força bruta; limite da redefinição de senha furado com um cabeçalho X-Forwarded-For falso) e senhas (MD5 sem sal, com o hash e o segredo do 2FA dentro do token; trocamos por scrypt com sal e limpamos o token). Cada correção é um patch pequeno e legível.

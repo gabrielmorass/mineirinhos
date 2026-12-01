@@ -16,3 +16,6 @@ CLAUDE.md
 
 # Laboratório: código do Juice Shop baixado localmente (nossas correções ficam em lab/correcoes/)
 lab/sistema/
+
+# Datasets de NLP: ficam fora do git até revisarmos se há dados pessoais
+nlp/dados/

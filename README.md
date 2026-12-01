@@ -2,7 +2,7 @@
 
 Solução do time **Mineirinhos** para o desafio 10 do Hacklab Glina 2026, **"Não caia no golpe nem deixe invadir"**.
 
-> A criptografia diz o que é oficial; a IA ajuda a desconfiar do resto; a Lina explica o que você está prestes a assinar.
+> A criptografia diz o que é oficial; as heurísticas ajudam a desconfiar do resto; a Lina explica o que você está prestes a assinar.
 
 O investidor confere em segundos se um link, uma carteira, um perfil ou um comunicado é oficial. A resposta vem de um **registro assinado**, não de um palpite. Antes de qualquer assinatura na carteira, a Lina explica em português o que vai sair, para quem e com que risco. Em paralelo, encontramos, provamos e corrigimos falhas no sistema vulnerável do laboratório, com testes que provam que cada porta fechou.
 
@@ -102,7 +102,7 @@ Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI ex
 
 ## Limitações
 
-- **Sem modelo de IA na segunda camada nesta entrega.** O modelo de NLP do nosso projeto antigo não foi retreinado a tempo. A segunda camada é feita por heurísticas explicáveis e testadas. Quando o modelo entrar, ele também só gradua o risco: nunca diz "oficial".
+- **Sem modelo de NLP na segunda camada.** Analisamos o modelo do nosso projeto anterior e o descartamos: o dataset tinha 80% de repetições, e nenhum molde de frase aparecia nos dois rótulos, então o modelo decorava frases em vez de aprender golpes. Além disso, quase não cobria o domínio do desafio. A análise completa está em [nlp/README.md](nlp/README.md). A segunda camada é feita por heurísticas explicáveis e testadas.
 - **Dados de demonstração.** O registro, as carteiras e os tokens são fictícios. Num uso real, a empresa publicaria o próprio registro assinado.
 - **"Não reconhecido" não é "golpe comprovado".** Significa só que o item não está no registro. A extensão diz isso com essas palavras.
 - **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Um site malicioso sofisticado pode tentar falar com a carteira por outro caminho. A carteira continua sendo a última palavra.
@@ -141,6 +141,7 @@ O edital pede que as ferramentas e as contribuições de IA sejam documentadas.
 | [extension/](extension/) | Extensão (Chrome, Manifest V3), página pública, dapp de demonstração e testes |
 | [lab/](lab/) | Laboratório: revisão, falhas, correções, testes e relatório |
 | [docs/](docs/) | Proposta, protocolo do investidor, resposta em 30 minutos e mensagens falsas |
+| [nlp/](nlp/) | Análise do modelo de NLP antigo e por que ele foi descartado |
 | [ROTEIRO.md](ROTEIRO.md) | Plano de trabalho, etapa por etapa |
 
 ## Registro e chaves

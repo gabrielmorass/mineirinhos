@@ -1,7 +1,7 @@
 # Relatório do laboratório
 
 **Sistema:** OWASP Juice Shop v20.5.0, a nossa cópia local (ver [README](README.md)).
-**Situação em 01/12/2026:** 4 falhas corrigidas e provadas com testes no CI (3 críticas e 1 alta). O nível médio pede pelo menos 3.
+**Situação em 01/12/2026:** 5 falhas corrigidas e provadas com testes no CI (3 críticas e 2 altas). O nível médio pede pelo menos 3.
 
 ## Falhas por gravidade
 
@@ -11,8 +11,9 @@
 | 02 | [SQL injection na busca](falhas/02-busca-sqli.md) | Crítica | Ler e-mails e hashes de senha de todos, sem login | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
 | 03 | [Segredos no código](falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público | Corrigida | [`segredos.test.mjs`](testes/segredos.test.mjs) |
 | 04 | [Saldo da carteira sem validação](falhas/04-saldo-sem-validacao.md) | Alta | Criar saldo do nada (1 bilhão), recarga negativa, texto virando número | Corrigida | [`carteira.test.mjs`](testes/carteira.test.mjs) |
+| 05 | [Limite de requisições](falhas/05-limite-de-requisicoes.md) | Alta | Força bruta no login sem freio; limite da redefinição de senha furado trocando o `X-Forwarded-For` | Corrigida | [`limite.test.mjs`](testes/limite.test.mjs) |
 
-Próxima, da [revisão inicial](revisao-inicial.md): limite de requisições contornável (alta).
+Ainda abertas, da [revisão inicial](revisao-inicial.md): senhas em MD5 (alta), cadastro como admin (alta, a confirmar), upload de arquivos (alta) e arquivos expostos (média).
 
 Pendências anotadas:
 

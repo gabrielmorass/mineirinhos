@@ -1,0 +1,32 @@
+diff --git a/server.ts b/server.ts
+index ef5d8a9..4add2c1 100644
+--- a/server.ts
++++ b/server.ts
+@@ -369,11 +369,24 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
+ 
+   // vuln-code-snippet start resetPasswordMortyChallenge
+   /* Rate limiting */
+-  app.enable('trust proxy')
++  // Correção Mineirinhos (falha 05): o IP vem da conexão, não de um cabeçalho que o cliente escolhe.
++  // Atrás de um proxy de verdade, informe quantos saltos confiar em TRUST_PROXY_HOPS (ex.: 1).
++  app.set('trust proxy', process.env.TRUST_PROXY_HOPS ? Number(process.env.TRUST_PROXY_HOPS) : false)
+   app.use('/rest/user/reset-password', rateLimit({
+     windowMs: 5 * 60 * 1000,
+-    max: 100,
+-    keyGenerator ({ headers, ip }: { headers: any, ip: any }) { return headers['X-Forwarded-For'] ?? ip } // vuln-code-snippet vuln-line resetPasswordMortyChallenge
++    max: 100
++  }))
++  // Correção Mineirinhos (falha 05): freio contra força bruta no login.
++  // Conta só as tentativas que falham, por IP e por conta: 10 erros em 5 minutos bloqueiam aquela conta
++  // naquele IP, sem travar quem entra certo nem as outras contas.
++  app.use('/rest/user/login', rateLimit({
++    windowMs: 5 * 60 * 1000,
++    max: 10,
++    skipSuccessfulRequests: true,
++    standardHeaders: true,
++    legacyHeaders: false,
++    keyGenerator: (req: Request) => `${req.ip}|${String(req.body?.email ?? '').trim().toLowerCase()}`,
++    message: { status: 'error', message: 'Muitas tentativas de login. Espere alguns minutos e tente de novo.' }
+   }))
+   // vuln-code-snippet end resetPasswordMortyChallenge
+ 

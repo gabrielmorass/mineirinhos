@@ -22,3 +22,11 @@ export function badgeFor(v: Verdict): Badge {
   }
   return { text: '', color: null, title: 'Mineirinhos: este site não está no registro oficial da Lina.' };
 }
+
+/**
+ * Faixa de aviso dentro da página: só para endereços em perigo (imitação, revogado, truque na URL).
+ * "Atenção" fica só no selo do ícone, para não incomodar a navegação comum.
+ */
+export function deveAvisarNaPagina(v: Verdict): boolean {
+  return v.kind === 'url' && v.status !== 'oficial' && v.risk === 'perigo';
+}

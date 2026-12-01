@@ -73,3 +73,42 @@
   .continuar { background: #151b23; color: #e6edf3; }
   .continuar:hover { background: #1f2630; }
 }
+
+/* faixa de aviso no topo da página (site em perigo) */
+.faixa {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: #cf222e;
+  color: #fff;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+}
+.faixa-icone {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  color: #cf222e;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.faixa-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.faixa-texto strong { font-size: 16px; }
+.faixa-dica { font-size: 13px; opacity: 0.9; }
+.faixa-botoes { display: flex; gap: 8px; flex: none; }
+.faixa .sair { background: #fff; color: #a40e26; }
+.faixa .sair:hover { background: #ffe5e7; }
+.faixa .ficar { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.6); }
+.faixa .ficar:hover { background: rgb(255 255 255 / 0.12); }
+@media (max-width: 640px) { .faixa { flex-wrap: wrap; } .faixa-botoes { width: 100%; } }

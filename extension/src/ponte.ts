@@ -1,5 +1,7 @@
 import type { WalletVerdict } from './core/wallet/analyze.ts';
 import type { Message, Response } from './messages.ts';
+import { deveAvisarNaPagina } from './core/badge.ts';
+import { mostrarFaixa } from './ui/faixa.ts';
 import { el, renderWalletVerdict } from './ui/render.ts';
 import overlayCss from './ui/overlay.css';
 
@@ -107,3 +109,17 @@ function mostrarTela(v: WalletVerdict | null): Promise<Decisao> {
     (risco === 'baixo' ? continuar : cancelar).focus();
   });
 }
+
+// ---------- faixa de aviso: site em perigo ----------
+// A pessoa nem precisa abrir o popup: ao entrar num site que imita a Lina, a faixa aparece no topo.
+async function conferirEsteSite(): Promise<void> {
+  try {
+    const res = (await chrome.runtime.sendMessage({ type: 'verify', input: location.href } satisfies Message)) as Response;
+    if (res.ok && 'verdict' in res && deveAvisarNaPagina(res.verdict)) {
+      mostrarFaixa(res.verdict, overlayCss, () => void chrome.runtime.sendMessage({ type: 'sair' } satisfies Message));
+    }
+  } catch {
+    // extensão recarregada ou página especial: sem faixa, sem quebrar o site
+  }
+}
+void conferirEsteSite();

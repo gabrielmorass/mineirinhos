@@ -61,3 +61,20 @@ describe('selo no ícone', () => {
     expect(badgeFor(verify('https://www.wikipedia.org', reg)).text).toBe('');
   });
 });
+
+describe('faixa de aviso dentro da página', () => {
+  it('aparece só em endereço de perigo: imitação, revogado e truque do @', async () => {
+    const { deveAvisarNaPagina } = await import('../src/core/badge.ts');
+    expect(deveAvisarNaPagina(verify('https://lina-dem0.example/login', reg))).toBe(true);
+    expect(deveAvisarNaPagina(verify('https://lina-promo.example', reg))).toBe(true);
+    expect(deveAvisarNaPagina(verify('https://lina-demo.example@carteira-segura.top/', reg))).toBe(true);
+  });
+
+  it('não aparece em site oficial (nem sem HTTPS), em site comum nem em "atenção"', async () => {
+    const { deveAvisarNaPagina } = await import('../src/core/badge.ts');
+    expect(deveAvisarNaPagina(verify('https://app.lina-demo.example', reg))).toBe(false);
+    expect(deveAvisarNaPagina(verify('http://lina-demo.example', reg))).toBe(false);
+    expect(deveAvisarNaPagina(verify('https://www.wikipedia.org', reg))).toBe(false);
+    expect(deveAvisarNaPagina(verify('https://bit.ly/abc', reg))).toBe(false);
+  });
+});

@@ -43,7 +43,8 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 
 1. **Registro assinado (a única fonte de "oficial").** A empresa lista domínios, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519 e o publica junto com a página. A chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Se a assinatura falhar ou o registro estiver vencido, a resposta é "não consigo confirmar", nunca um selo.
 2. **Heurísticas (desconfiar do resto).** Só analisam o que **não** está no registro: domínio parecido (`lina-dem0`), domínio oficial embutido (`lina-demo.example.app-seguro.com`), truque do `@` na URL, perfil imitando, pedido de código ou de frase de recuperação, urgência junto com Pix. Elas graduam o risco, mas nunca dizem "oficial".
-3. **Lina na carteira.** A extensão envolve o `window.ethereum`. Quando um site pede uma assinatura, a extensão decodifica o pedido (`approve`, `setApprovalForAll`, `Permit`/`Permit2`, `eth_sign`, entre outros), classifica o risco e mostra a explicação **antes de a carteira abrir**. "Cancelar" devolve ao site o erro padrão de recusa (4001).
+3. **Faixa de aviso.** Ao abrir um site em perigo (que imita a Lina ou foi desativado), uma faixa vermelha aparece no topo da página, com o motivo e o botão **Sair daqui**. A pessoa nem precisa abrir o popup.
+4. **Lina na carteira.** A extensão envolve o `window.ethereum`. Quando um site pede uma assinatura, a extensão decodifica o pedido (`approve`, `setApprovalForAll`, `Permit`/`Permit2`, `eth_sign`, entre outros), classifica o risco e mostra a explicação **antes de a carteira abrir**. "Cancelar" devolve ao site o erro padrão de recusa (4001).
 
 Tudo roda no navegador da pessoa: o que ela cola ou assina não é enviado para servidor nenhum.
 
@@ -78,7 +79,7 @@ Tudo roda no CI do GitHub a cada push.
 | Registro assinado | Assinatura válida, adulteração, chave errada, registro vencido ou "do futuro", entrada revogada | Recusa todos os casos inválidos. É determinístico: se errar, é bug |
 | Verificação + heurísticas | 34 casos: 14 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
-| Interceptação | 5 testes da lógica + 8 conferências num Chrome real (`npm run e2e`) | Tudo passa |
+| Interceptação e faixa de aviso | 5 testes da lógica + 11 conferências num Chrome real (`npm run e2e`) | Tudo passa |
 | Interceptação com carteira real | MetaMask 13.59 na [dapp de teste oficial da MetaMask](https://metamask.github.io/test-dapp/), em 01/12/2026 | A Lina aparece **antes** da MetaMask: transação (atenção) e Permit (perigo). [Prints](#interceptação-com-a-metamask) |
 | Laboratório | 27 testes contra o Juice Shop original e o corrigido | Original: **18 falham** (as falhas existem). Corrigido: **27 passam** |
 

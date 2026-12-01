@@ -83,6 +83,10 @@ const EXEMPLOS: { rotulo: string; entrada: string }[] = [
 type Estado = { ok: true; registry: Registry } | { ok: false; motivo: string };
 
 async function carregarRegistro(): Promise<Estado> {
+  // O navegador só libera a criptografia (crypto.subtle) em páginas HTTPS ou em localhost.
+  if (!globalThis.crypto?.subtle) {
+    return { ok: false, motivo: 'esta página precisa ser aberta por HTTPS para conferir a assinatura do registro' };
+  }
   try {
     const res = await fetch('registry.signed.json', { cache: 'no-store' });
     if (!res.ok) return { ok: false, motivo: `o servidor respondeu ${res.status}` };

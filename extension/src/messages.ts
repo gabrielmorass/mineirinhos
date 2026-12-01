@@ -1,7 +1,8 @@
 import type { Verdict } from './core/verify.ts';
 import type { WalletRequest, WalletVerdict } from './core/wallet/analyze.ts';
 
-export type Message = { type: 'verify'; input: string } | { type: 'info' } | { type: 'wallet'; request: WalletRequest };
+export type Message = { type: 'verify'; input: string } | { type: 'info' } | { type: 'wallet'; request: WalletRequest }
+  | { type: 'sair' };
 
 export interface RegistryInfo {
   issuer: string;

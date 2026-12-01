@@ -5,3 +5,6 @@
  * null = usar só o registro embutido em static/registry.signed.json.
  */
 export const REGISTRY_URL: string | null = 'https://gabrielmorass.github.io/mineirinhos/registry.signed.json';
+
+/** Página pública "Isto é oficial?": o botão "Sair daqui" leva para ela, já com o endereço explicado. */
+export const PAGINA_URL = 'https://gabrielmorass.github.io/mineirinhos/';

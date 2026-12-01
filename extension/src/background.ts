@@ -1,4 +1,4 @@
-import { REGISTRY_URL } from './config.ts';
+import { PAGINA_URL, REGISTRY_URL } from './config.ts';
 import { badgeFor } from './core/badge.ts';
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import type { Registry } from './core/registry.ts';
@@ -108,6 +108,15 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Re
     getRegistry()
       .then((reg) => sendResponse({ ok: true, wallet: analyzeWalletRequest(msg.request, reg) }))
       .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+  // "Sair daqui" na faixa de perigo: troca a aba pela página "Isto é oficial?", já explicando o endereço.
+  if (msg?.type === 'sair' && sender.tab?.id !== undefined && sender.url) {
+    const destino = `${PAGINA_URL}?q=${encodeURIComponent(sender.url)}`;
+    chrome.tabs.update(sender.tab.id, { url: destino }).then(
+      () => sendResponse({ ok: false, error: 'saindo' }),
+      (err) => sendResponse({ ok: false, error: String(err) }),
+    );
     return true;
   }
   if (msg?.type === 'info') {

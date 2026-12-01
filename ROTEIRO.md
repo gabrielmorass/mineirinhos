@@ -50,7 +50,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 - [x] 2.1 Ícones (16, 32, 48 e 128 px) em `extension/static/icons/` e no `manifest.json`
 - [ ] 2.2 Testar a extensão carregada no Chrome: selo, popup, menu do botão direito. Anotar e corrigir bugs
 - [ ] 2.3 Content script para o **WhatsApp Web** e o **Gmail**: ler a mensagem aberta, verificar os links e mostrar um aviso discreto ao lado. Permissões só para esses domínios
-- [ ] 2.4 Aviso na página ao abrir um domínio de **perigo** (faixa no topo, com o botão "Sair daqui")
+- [x] 2.4 Aviso na página ao abrir um domínio de **perigo** (faixa no topo, com o botão "Sair daqui"). **Feita:** `src/ui/faixa.ts` (só em perigo; "Sair daqui" leva para a página "Isto é oficial?" explicando o endereço). Testada no `npm run e2e`
 - [ ] 2.5 Lista de bloqueio dinâmica: itens maliciosos reportados entram no registro como entradas de perigo (exige um novo tipo no registro, com teste)
 
 **Pronto quando:** a demo funciona no navegador sem precisar colar nada à mão.

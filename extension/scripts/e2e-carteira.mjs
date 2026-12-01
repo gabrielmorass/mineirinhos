@@ -35,7 +35,8 @@ const servidor = createServer((req, res) => {
   res.writeHead(200, { 'content-type': TIPOS[extname(arquivo)] ?? 'application/octet-stream' }).end(readFileSync(arquivo));
 });
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
-const URL_DAPP = `http://127.0.0.1:${servidor.address().port}/dapp-demo.html`;
+const PORTA = servidor.address().port;
+const URL_DAPP = `http://127.0.0.1:${PORTA}/dapp-demo.html`;
 
 // ---------- Chrome + CDP pela pipe ----------
 const perfil = mkdtempSync(join(tmpdir(), 'mineirinhos-e2e-'));
@@ -49,6 +50,8 @@ const chrome = spawn(
     '--no-first-run',
     '--no-default-browser-check',
     '--window-size=1000,900',
+    // Só neste teste: os domínios de demonstração apontam para o servidor local (eles não existem na internet).
+    '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1',
     // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
     ...(process.env.CI ? ['--no-sandbox'] : []),
     'about:blank',
@@ -145,6 +148,25 @@ try {
   // 3) Método que não assina nada passa direto, sem tela.
   const chain = await avaliar(`window.ethereum.request({ method: 'eth_chainId' })`);
   conferir('eth_chainId passa direto, sem tela', chain === '0xaa36a7' && !(await telaAberta()));
+
+  // 4) Faixa de aviso: site que imita a Lina × site oficial
+  const abrir = async (url) => {
+    const ok = new Promise((r) => ouvintes.push((m) => m.method === 'Page.loadEventFired' && m.sessionId === s && r()));
+    await cdp('Page.navigate', { url }, s);
+    await ok;
+    await esperar(1000);
+  };
+  const faixaAberta = () => avaliar(`!!document.querySelector('mineirinhos-aviso')`);
+  await abrir(`http://lina-dem0.example:${PORTA}/index.html`);
+  conferir('site que imita a Lina: a faixa de aviso aparece', await faixaAberta());
+  await print('e2e-3-faixa-site-falso.png');
+  await abrir(`http://lina-demo.example:${PORTA}/index.html`);
+  conferir('site oficial: sem faixa de aviso', !(await faixaAberta()));
+  await abrir(`http://lina-dem0.example:${PORTA}/index.html`);
+  await tecla('Enter', 'Enter', 13, String.fromCharCode(13)); // o foco começa no "Sair daqui"
+  await esperar(1500);
+  const { targetInfo } = await cdp('Target.getTargetInfo', { targetId });
+  conferir('"Sair daqui" leva para a página "Isto é oficial?" explicando o endereço', targetInfo.url.startsWith('https://gabrielmorass.github.io/mineirinhos/?q='), targetInfo.url);
 } finally {
   chrome.kill();
   servidor.close();

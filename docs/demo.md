@@ -48,6 +48,17 @@ Links prontos (troque `PAGINA` pelo endereço da página):
 
 Corte nesta ordem: o bloco da mensagem colada (0:45), depois os números (2:30). Nunca corte a Lina na carteira nem o antes/depois do laboratório: são as provas mais fortes.
 
+## Como mostrar a faixa de aviso (opcional, se sobrar tempo)
+
+Os domínios `.example` não existem na internet. Para abrir `lina-dem0.example` no vídeo, use um Chrome separado que aponta esse nome para a página local:
+
+1. `npx serve extension/dist-web -l 8080`
+2. Abra um Chrome à parte (PowerShell):
+   `& "C:Program FilesGoogleChromeApplicationchrome.exe" --user-data-dir="$env:TEMPchrome-demo" --host-resolver-rules="MAP lina-dem0.example 127.0.0.1"`
+3. Nesse Chrome, carregue a extensão (`extension/dist`) e abra `http://lina-dem0.example:8080/`. A faixa vermelha aparece no topo.
+
+Se preferir, o `npm run e2e -- prints` salva um print da faixa em `prints/e2e-3-faixa-site-falso.png`.
+
 ## O que **não** mostrar
 
 - O incidente de 30 minutos "ao vivo", com um link entrando na lista de bloqueio: a lista dinâmica (Etapa 2.5) ainda não existe. Mostrar só o roteiro, como acima.

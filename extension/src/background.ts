@@ -2,6 +2,7 @@ import { REGISTRY_URL } from './config.ts';
 import { badgeFor } from './core/badge.ts';
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import { verifySignedRegistry, type Registry } from './core/registry.ts';
+import { analyzeWalletRequest } from './core/wallet/analyze.ts';
 import { verify } from './core/verify.ts';
 import type { Message, RegistryInfo, Response } from './messages.ts';
 
@@ -87,13 +88,25 @@ chrome.contextMenus.onClicked.addListener((info) => {
   );
 });
 
-// ---------- mensagens do popup ----------
+// ---------- mensagens do popup e da ponte da carteira ----------
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Response) => void) => {
   if (sender.id !== chrome.runtime.id) return false;
   if (msg?.type === 'verify' && typeof msg.input === 'string' && msg.input.length <= 10_000) {
     getRegistry()
       .then((reg) => sendResponse({ ok: true, verdict: verify(msg.input, reg) }))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+  // Pedido de assinatura interceptado (ponte.ts): a Lina analisa com o registro verificado.
+  if (msg?.type === 'wallet' && msg.request && typeof msg.request.method === 'string') {
+    const tamanho = JSON.stringify(msg.request.params ?? null).length;
+    if (tamanho > 200_000) {
+      sendResponse({ ok: false, error: 'pedido grande demais' });
+      return false;
+    }
+    getRegistry()
+      .then((reg) => sendResponse({ ok: true, wallet: analyzeWalletRequest(msg.request, reg) }))
       .catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Dapp de demonstração · Mineirinhos</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <img src="icons/icon-128.png" alt="" width="44" height="44" />
+        <div>
+          <h1>Dapp de demonstração</h1>
+          <p class="lead">
+            Um site que pede assinaturas, com uma carteira <strong>falsa</strong>: nada é assinado de verdade e nada sai
+            daqui. Com a extensão "É oficial?" instalada, a Lina aparece antes de a "carteira" abrir.
+          </p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <h2 class="section-title">Pedidos de assinatura</h2>
+        <div id="acoes" class="examples acoes"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">O que aconteceu</h2>
+        <ul id="log" class="log"></ul>
+      </section>
+
+      <footer class="foot">
+        <p><a href="./">← Voltar para "Isto é oficial?"</a></p>
+      </footer>
+    </main>
+    <script src="dapp-demo.js"></script>
+  </body>
+</html>

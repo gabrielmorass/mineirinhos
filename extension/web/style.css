@@ -165,3 +165,11 @@ code { font-size: 0.95em; }
 .tx-details dt { color: var(--muted); }
 .tx-details dd { margin: 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .form-error { color: var(--bad); margin: 0; }
+
+/* dapp de demonstração */
+.acoes button { font-size: 15px; }
+.log { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.log li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.log li.ok::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.log li.cancelado::before { content: "✕ "; color: var(--bad); font-weight: 700; }
+.log:empty::after { content: "Nenhum pedido ainda."; color: var(--muted); }

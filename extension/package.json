@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "keygen": "node scripts/keygen.ts",
     "sign": "node scripts/sign-registry.ts",
-    "icons": "node scripts/icons.ts"
+    "icons": "node scripts/icons.ts",
+    "e2e": "node scripts/e2e-carteira.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

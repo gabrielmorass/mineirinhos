@@ -31,7 +31,7 @@ export interface WalletVerdict {
   method: string;
 }
 
-export const ANALYZED_METHODS = ['eth_sendTransaction', 'eth_signTransaction', 'eth_signTypedData_v4', 'eth_signTypedData_v3', 'personal_sign', 'eth_sign'] as const;
+export { ANALYZED_METHODS } from './methods.ts';
 
 const UNLIMITED_THRESHOLD = 1n << 255n;
 

@@ -1,0 +1,159 @@
+// Teste de ponta a ponta da camada da carteira, num Chrome de verdade com a extensão carregada.
+// Abre a dapp de demonstração (carteira falsa), dispara pedidos e confere a tela da Lina.
+// Uso: npm run build && node scripts/e2e-carteira.mjs [pasta-para-prints]
+// Requer Google Chrome instalado. Não usa rede: tudo roda em 127.0.0.1 com dados fictícios.
+//
+// O Chrome atual não aceita --load-extension; o caminho suportado para testes é o comando
+// Extensions.loadUnpacked do protocolo de depuração, via --remote-debugging-pipe.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const DIST = join(RAIZ, 'dist');
+const DIST_WEB = join(RAIZ, 'dist-web');
+const PRINTS = process.argv[2] ? resolve(process.argv[2]) : null;
+const CHROME =
+  process.env.CHROME_PATH ??
+  [
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    '/usr/bin/google-chrome',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].find((p) => existsSync(p));
+if (!CHROME) throw new Error('Chrome não encontrado (defina CHROME_PATH).');
+if (!existsSync(join(DIST, 'inpage.js'))) throw new Error('Rode npm run build antes.');
+
+// ---------- servidor local da dapp ----------
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+const servidor = createServer((req, res) => {
+  const caminho = new URL(req.url, 'http://x').pathname.replace(/^\/+/, '') || 'index.html';
+  const arquivo = join(DIST_WEB, caminho);
+  if (!arquivo.startsWith(DIST_WEB) || !existsSync(arquivo)) return res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': TIPOS[extname(arquivo)] ?? 'application/octet-stream' }).end(readFileSync(arquivo));
+});
+await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
+const URL_DAPP = `http://127.0.0.1:${servidor.address().port}/dapp-demo.html`;
+
+// ---------- Chrome + CDP pela pipe ----------
+const perfil = mkdtempSync(join(tmpdir(), 'mineirinhos-e2e-'));
+const chrome = spawn(
+  CHROME,
+  [
+    '--headless=new',
+    '--remote-debugging-pipe',
+    '--enable-unsafe-extension-debugging',
+    `--user-data-dir=${perfil}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--window-size=1000,900',
+    'about:blank',
+  ],
+  { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
+);
+const [, , , escrita, leitura] = chrome.stdio;
+
+let proximoId = 1;
+const aguardando = new Map();
+const ouvintes = [];
+let buffer = '';
+leitura.on('data', (pedaco) => {
+  buffer += pedaco.toString('utf8');
+  let fim;
+  while ((fim = buffer.indexOf('\0')) >= 0) {
+    const msg = JSON.parse(buffer.slice(0, fim));
+    buffer = buffer.slice(fim + 1);
+    if (msg.id && aguardando.has(msg.id)) {
+      const { ok, erro } = aguardando.get(msg.id);
+      aguardando.delete(msg.id);
+      msg.error ? erro(new Error(`${msg.error.message} (${JSON.stringify(msg.error.data ?? '')})`)) : ok(msg.result);
+    } else if (msg.method) {
+      for (const f of ouvintes) f(msg);
+    }
+  }
+});
+const cdp = (method, params = {}, sessionId) =>
+  new Promise((ok, erro) => {
+    const id = proximoId++;
+    aguardando.set(id, { ok, erro });
+    escrita.write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  });
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const resultados = [];
+function conferir(nome, condicao, detalhe = '') {
+  resultados.push({ nome, ok: !!condicao });
+  console.log(`${condicao ? '✔' : '✖'} ${nome}${detalhe ? ` · ${detalhe}` : ''}`);
+}
+
+try {
+  const { id: extId } = await cdp('Extensions.loadUnpacked', { path: DIST });
+  console.log(`extensão carregada: ${extId}`);
+
+  const { targetId } = await cdp('Target.createTarget', { url: 'about:blank' });
+  const { sessionId: s } = await cdp('Target.attachToTarget', { targetId, flatten: true });
+  await cdp('Page.enable', {}, s);
+  await cdp('Runtime.enable', {}, s);
+  const carregou = new Promise((r) => ouvintes.push((m) => m.method === 'Page.loadEventFired' && m.sessionId === s && r()));
+  await cdp('Page.navigate', { url: URL_DAPP }, s);
+  await carregou;
+  await esperar(800);
+
+  const avaliar = async (expr) => (await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, s)).result.value;
+  const print = async (nome) => {
+    if (!PRINTS) return;
+    mkdirSync(PRINTS, { recursive: true });
+    const { data } = await cdp('Page.captureScreenshot', { format: 'png' }, s);
+    writeFileSync(join(PRINTS, nome), Buffer.from(data, 'base64'));
+  };
+  const tecla = async (key, code, vk, text) => {
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, text }, s);
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk }, s);
+  };
+  const clicarAcao = (i) => avaliar(`document.querySelectorAll('#acoes button')[${i}].click(), true`);
+  const telaAberta = () => avaliar(`!!document.querySelector('mineirinhos-lina')`);
+  const ultimoLog = () => avaliar(`(() => { const li = document.querySelector('#log li'); return li ? li.className + '|' + li.textContent : ''; })()`);
+
+  conferir('a extensão protegeu o window.ethereum', await avaliar(`!!window.ethereum && Object.getOwnPropertySymbols(window.ethereum).some((x) => x.description === 'mineirinhos.protegido')`));
+
+  // 1) Aprovação ilimitada para golpista: a Lina aparece e a pessoa cancela.
+  await clicarAcao(1);
+  await esperar(1200);
+  conferir('aprovação ilimitada: a tela da Lina aparece antes da carteira', await telaAberta());
+  conferir('aprovação ilimitada: a "carteira" ainda não foi chamada', (await ultimoLog()) === '');
+  await print('e2e-1-aprovacao-ilimitada.png');
+  await tecla('Escape', 'Escape', 27);
+  await esperar(500);
+  const log1 = await ultimoLog();
+  conferir('cancelar: o site recebe o erro 4001 (usuário recusou)', log1.startsWith('cancelado|') && log1.includes('4001'), log1.split('|')[1]);
+  conferir('cancelar: a tela some', !(await telaAberta()));
+
+  // 2) Depósito na carteira oficial: risco baixo, foco no Continuar, a pessoa confirma.
+  await clicarAcao(0);
+  await esperar(1200);
+  conferir('depósito oficial: a tela da Lina aparece', await telaAberta());
+  await print('e2e-2-deposito-oficial.png');
+  await tecla('Enter', 'Enter', 13, '\r');
+  await esperar(500);
+  const log2 = await ultimoLog();
+  conferir('continuar: o pedido segue para a "carteira"', log2.startsWith('ok|'), log2.split('|')[1]);
+
+  // 3) Método que não assina nada passa direto, sem tela.
+  const chain = await avaliar(`window.ethereum.request({ method: 'eth_chainId' })`);
+  conferir('eth_chainId passa direto, sem tela', chain === '0xaa36a7' && !(await telaAberta()));
+} finally {
+  chrome.kill();
+  servidor.close();
+  await esperar(300);
+  try {
+    rmSync(perfil, { recursive: true, force: true });
+  } catch {
+    // o Windows às vezes segura o perfil por alguns instantes
+  }
+}
+
+const falhas = resultados.filter((r) => !r.ok).length;
+console.log(`\n${resultados.length - falhas} de ${resultados.length} conferências passaram.`);
+process.exit(falhas ? 1 : 0);

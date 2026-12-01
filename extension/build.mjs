@@ -23,8 +23,23 @@ const common = {
   logLevel: 'info',
 };
 const builds = [
-  { ...common, entryPoints: { background: 'src/background.ts', popup: 'src/popup.ts' }, target: 'chrome120', outdir: 'dist' },
+  {
+    ...common,
+    entryPoints: { background: 'src/background.ts', popup: 'src/popup.ts' },
+    target: 'chrome120',
+    outdir: 'dist',
+  },
+  {
+    // Content scripts não são módulos: iife isola as variáveis, sem vazar nada para o escopo da página.
+    ...common,
+    format: 'iife',
+    entryPoints: { inpage: 'src/inpage.ts', ponte: 'src/ponte.ts' },
+    target: 'chrome120',
+    outdir: 'dist',
+    loader: { '.css': 'text' },
+  },
   { ...common, entryPoints: { web: 'src/web.ts' }, target: ['chrome120', 'firefox128', 'safari17'], outdir: 'dist-web' },
+  { ...common, format: 'iife', entryPoints: { 'dapp-demo': 'src/dapp-demo.ts' }, target: ['chrome120', 'firefox128', 'safari17'], outdir: 'dist-web' },
 ];
 
 if (watch) {

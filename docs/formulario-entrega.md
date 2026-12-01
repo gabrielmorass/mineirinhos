@@ -10,7 +10,7 @@ Para copiar e colar em hacklabglina.com/times → **Meu projeto**. Prazo: **sext
 | Link para o repositório público | https://github.com/gabrielmorass/mineirinhos |
 | Link da solução | https://gabrielmorass.github.io/mineirinhos/ |
 
-## Resumo do projeto (1.435 de 1.500 caracteres)
+## Resumo do projeto (1.449 de 1.500 caracteres)
 
 ```text
 Golpista não precisa invadir nada: basta parecer oficial. E na carteira cripto a pessoa assina uma permissão sem saber que está entregando tudo. Nossa resposta tem três camadas.
@@ -21,7 +21,7 @@ Golpista não precisa invadir nada: basta parecer oficial. E na carteira cripto 
 
 3) Lina na carteira: antes de a carteira abrir, a extensão decodifica o pedido de assinatura e a Lina explica em português o que sai, para quem e com que risco. Barra aprovação ilimitada, setApprovalForAll, Permit e assinatura cega.
 
-No laboratório (OWASP Juice Shop, nossa cópia local), provamos e corrigimos 3 falhas críticas: login como admin sem senha, vazamento de todas as contas e segredos no código que deixavam forjar sessões e tomar uma carteira. O mesmo teste falha no original e passa no corrigido, a cada commit.
+No laboratório (OWASP Juice Shop, nossa cópia local), provamos e corrigimos 4 falhas: login como admin sem senha, vazamento de todas as contas, segredos no código que deixavam forjar sessões e tomar uma carteira, e saldo criado do nada. O mesmo teste falha no original e passa no corrigido, a cada commit.
 
 Medimos os erros também: nenhum golpe passou como seguro nos casos testados. Inclui protocolo do investidor e roteiro de resposta em 30 minutos.
 ```
@@ -43,21 +43,21 @@ Todos os dados são fictícios (domínios .example, carteiras de teste).
 
 O QUE ENTREGAMOS, POR NÍVEL
 Fácil: protocolo do investidor, roteiro de resposta em 30 minutos, 5 mensagens falsas classificadas e revisão do sistema vulnerável sem código (pasta docs/ e lab/revisao-inicial.md).
-Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 3 falhas críticas demonstradas, corrigidas e testadas (lab/RELATORIO.md).
+Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 4 falhas (3 críticas e 1 alta) demonstradas, corrigidas e testadas (lab/RELATORIO.md).
 Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
 
 VALIDAÇÃO
 - Verificação + heurísticas: 34 casos (14 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
 - Carteira: 21 pedidos (9 legítimos, 12 golpes): 1 falso positivo assumido (transferência para um amigo pede para conferir o endereço), 0 falso negativo.
 - Extensão num Chrome real (npm run e2e): a tela da Lina aparece antes da carteira; cancelar devolve ao site a recusa padrão (4001).
-- Laboratório: 11 testes. No Juice Shop original, 7 falham (as falhas existem). No corrigido, os 11 passam. O CI exige as duas coisas a cada commit.
+- Laboratório: 17 testes. No Juice Shop original, 12 falham (as falhas existem). No corrigido, os 17 passam. O CI exige as duas coisas a cada commit.
 - Erros que os testes acharam: na primeira versão, 2 das 5 mensagens falsas ficavam só em "atenção". Corrigimos com casos novos primeiro, o que revelou e eliminou um falso positivo antigo (detalhado em docs/mensagens-falsas.md).
 
 POR QUE CONFIAR NO "OFICIAL"
 O registro é assinado com Ed25519 e a chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Mensagem colada nunca vira "oficial": a gente confere cada link, carteira e código dentro dela. Heurística e IA nunca promovem nada a oficial.
 
 LABORATÓRIO
-O pacote vulnerável da organização não estava disponível. Usamos o OWASP Juice Shop v20.5.0 como substituto, como o guia do desafio permite, e testamos só a nossa cópia local. Falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas) e segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público). Cada correção é um patch pequeno e legível.
+O pacote vulnerável da organização não estava disponível. Usamos o OWASP Juice Shop v20.5.0 como substituto, como o guia do desafio permite, e testamos só a nossa cópia local. Falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas), segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público) e saldo da carteira sem validação (recarga de 1 bilhão sem pagar; a tela limitava o valor só no navegador). Cada correção é um patch pequeno e legível.
 
 LIMITAÇÕES
 Dados de demonstração; a interceptação é proteção de interface (como as extensões de segurança de carteira do mercado); a extensão pede acesso a todos os sites para proteger a carteira em qualquer lugar, mas nada sai da máquina; ainda não simulamos saldo antes e depois.

@@ -26,7 +26,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 | 5 mensagens falsas classificadas | [docs/mensagens-falsas.md](docs/mensagens-falsas.md) | Pronto |
 | Revisão do sistema vulnerável, sem código | [lab/revisao-inicial.md](lab/revisao-inicial.md) | Pronto |
 | Serviço que diz "oficial" ou "não reconhecido" contra um registro assinado | Extensão e página pública | Pronto |
-| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 3 falhas críticas, com testes no CI |
+| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 4 falhas (3 críticas, 1 alta), com testes no CI |
 | Decodificação de transações, risco (baixo, atenção, perigo) e resumo da Lina | [extension/src/core/wallet/](extension/src/core/wallet/) | Pronto |
 | Interceptar a assinatura antes de a carteira abrir | [extension/src/inpage.ts](extension/src/inpage.ts) | Pronto, com teste no Chrome |
 | Casos legítimos e maliciosos, com taxa de falsos positivos | [Testes e métricas](#testes-e-métricas) | Pronto |
@@ -71,7 +71,7 @@ Tudo roda no CI do GitHub a cada push.
 | Verificação + heurísticas | 34 casos: 14 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Interceptação | 5 testes da lógica + 8 conferências num Chrome real (`npm run e2e`) | Tudo passa |
-| Laboratório | 11 testes contra o Juice Shop original e o corrigido | Original: **7 falham** (as falhas existem). Corrigido: **11 passam** |
+| Laboratório | 17 testes contra o Juice Shop original e o corrigido | Original: **12 falham** (as falhas existem). Corrigido: **17 passam** |
 
 **O falso positivo da carteira:** uma transferência para a carteira de um amigo recebe "atenção" ("confira o endereço"), porque o destino não está no registro. Preferimos esse aviso a deixar passar o golpe do "a Lina mudou de carteira".
 
@@ -86,6 +86,7 @@ O pacote vulnerável da organização não estava disponível, então usamos o *
 | 01 | [SQL injection no login](lab/falhas/01-login-sqli.md) | Crítica | Entrar como administrador sem senha |
 | 02 | [SQL injection na busca](lab/falhas/02-busca-sqli.md) | Crítica | Ler e-mails e hashes de senha de todos, sem login |
 | 03 | [Segredos no código](lab/falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público |
+| 04 | [Saldo da carteira sem validação](lab/falhas/04-saldo-sem-validacao.md) | Alta | Criar saldo do nada: uma recarga de 1 bilhão, sem pagar |
 
 Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI exige que os testes **falhem** no original e **passem** no corrigido. **Só testamos a nossa cópia local**, nunca sistemas da Glina ou de terceiros.
 
@@ -96,7 +97,7 @@ Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI ex
 - **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Um site malicioso sofisticado pode tentar falar com a carteira por outro caminho. A carteira continua sendo a última palavra.
 - **Permissão ampla.** Para proteger a carteira em qualquer site, a extensão precisa de acesso a todos os sites `http` e `https`. Nada sai da máquina: a análise é local.
 - **Sem simulação na rede.** A Lina decodifica e classifica o pedido, mas ainda não simula saldo e permissões antes e depois, nem consulta a idade do contrato.
-- **Laboratório no nível médio.** 3 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
+- **Laboratório além do mínimo, mas não completo.** 4 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
 - **Página pública e extensão usam o registro que vai junto delas.** Ainda não há uma API publicando o registro. A troca é simples: o endereço fica em `extension/src/config.ts`, e o registro baixado continua sendo conferido pela assinatura.
 
 ## Dependências

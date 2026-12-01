@@ -1,7 +1,7 @@
 # Relatório do laboratório
 
 **Sistema:** OWASP Juice Shop v20.5.0, a nossa cópia local (ver [README](README.md)).
-**Situação em 30/11/2026:** 3 falhas críticas corrigidas e provadas com testes no CI. Isso cumpre a meta do nível médio (pelo menos 3).
+**Situação em 01/12/2026:** 4 falhas corrigidas e provadas com testes no CI (3 críticas e 1 alta). O nível médio pede pelo menos 3.
 
 ## Falhas por gravidade
 
@@ -10,8 +10,9 @@
 | 01 | [SQL injection no login](falhas/01-login-sqli.md) | Crítica | Entrar como admin sem senha | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
 | 02 | [SQL injection na busca](falhas/02-busca-sqli.md) | Crítica | Ler e-mails e hashes de senha de todos, sem login | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
 | 03 | [Segredos no código](falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público | Corrigida | [`segredos.test.mjs`](testes/segredos.test.mjs) |
+| 04 | [Saldo da carteira sem validação](falhas/04-saldo-sem-validacao.md) | Alta | Criar saldo do nada (1 bilhão), recarga negativa, texto virando número | Corrigida | [`carteira.test.mjs`](testes/carteira.test.mjs) |
 
-Próximas, da [revisão inicial](revisao-inicial.md): saldo da carteira sem validação (alta) e limite de requisições contornável (alta).
+Próxima, da [revisão inicial](revisao-inicial.md): limite de requisições contornável (alta).
 
 Pendências anotadas:
 

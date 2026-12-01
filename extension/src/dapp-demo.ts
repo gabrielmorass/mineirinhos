@@ -15,17 +15,35 @@ type Req = { method: string; params?: unknown };
 // A carteira falsa entra como uma carteira de verdade entraria: atribuindo window.ethereum.
 (window as unknown as { ethereum: unknown }).ethereum = {
   isDemo: true,
-  async request({ method }: Req): Promise<unknown> {
+  async request({ method, params }: Req): Promise<unknown> {
     if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [EU];
     if (method === 'eth_chainId') return '0xaa36a7';
+    if (method === 'eth_getBalance') return '0x' + (10n ** 18n).toString(16); // 1 ETH
+    if (method === 'eth_call') return lerOuSimular(params);
     return '0x' + 'f'.repeat(64); // "assinatura" de mentira
   },
 };
+
+// Estado da carteira falsa: 500 USDC, nenhuma permissão dada. Responde às leituras da extensão (antes e depois)
+// e "simula" a transferência: acima do saldo, a transação falharia.
+const SALDO_USDC = 500_000_000n;
+const palavra = (n: bigint) => '0x' + n.toString(16).padStart(64, '0');
+function lerOuSimular(params: unknown): string {
+  const data = String((Array.isArray(params) ? (params[0] as { data?: string }) : undefined)?.data ?? '0x');
+  const seletor = data.slice(0, 10);
+  if (seletor === '0x70a08231') return palavra(SALDO_USDC); // balanceOf
+  if (seletor === '0xdd62ed3e' || seletor === '0xe985e9c5') return palavra(0n); // allowance, isApprovedForAll
+  if (seletor === '0xa9059cbb' && BigInt('0x' + data.slice(-64)) > SALDO_USDC) {
+    throw new Error('execution reverted: ERC20: transfer amount exceeds balance');
+  }
+  return palavra(1n);
+}
 
 const tx = (to: string, data: string): Req => ({ method: 'eth_sendTransaction', params: [{ from: EU, to, data, value: '0x0' }] });
 
 const ACOES: { rotulo: string; pedido: Req }[] = [
   { rotulo: 'Depositar 50 USDC na Lina', pedido: tx(USDC, encodeCall('transfer(address,uint256)', [OFICIAL, 50_000_000n])) },
+  { rotulo: 'Transferir 900 USDC (mais que o saldo)', pedido: tx(USDC, encodeCall('transfer(address,uint256)', [OFICIAL, 900_000_000n])) },
   { rotulo: 'Resgatar bônus (approve ilimitado)', pedido: tx(USDC, encodeCall('approve(address,uint256)', [GOLPISTA, MAX_UINT256])) },
   { rotulo: 'Liberar coleção (setApprovalForAll)', pedido: tx(NFT, encodeCall('setApprovalForAll(address,bool)', [GOLPISTA, true])) },
   {

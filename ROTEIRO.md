@@ -92,7 +92,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 - [x] 6.2 Script injetado que envolve o `window.ethereum` e intercepta `eth_sendTransaction`, `eth_signTypedData_v4` e `personal_sign`. **Feita:** `src/inpage.ts` (mundo MAIN) + `src/ponte.ts` (tela da Lina em shadow root fechado); cancelar devolve o erro 4001. Teste de ponta a ponta no Chrome: `npm run e2e` (8 conferências)
 - [x] 6.3 Decodificação: função, parâmetros e contrato. Feita sem viem, com um decodificador próprio em `extension/src/core/wallet/abi.ts` (as funções que importam só têm argumentos fixos); seletores conferidos por Keccak-256 nos testes
 - [x] 6.4 Regras de risco com testes: aprovação ilimitada, `setApprovalForAll`, `Permit`/`Permit2`, destinatário fora do registro, contrato novo. Falta só "contrato novo", que exige consultar a idade do contrato na rede (hoje: contrato desconhecido = atenção)
-- [ ] 6.5 Simulação com `eth_call` ou um fork no Anvil: saldo e permissões antes e depois
+- [x] 6.5 Simulação com `eth_call` ou um fork no Anvil: saldo e permissões antes e depois. **Feita com `eth_call` pela carteira da própria pessoa** (`src/core/wallet/simulate.ts`): antes lido da rede, depois calculado; `eth_call` da transação avisa se ela falharia. O estado passa pela página, então só explica e nunca baixa o risco
 - [x] 6.6 Tela da Lina antes da carteira abrir: resumo em 1 ou 2 frases, risco (baixo, atenção, perigo), botões Continuar e Cancelar. **Feita** na extensão (antes da carteira abrir) e na página pública (seção "Antes de assinar")
 - [x] 6.7 Casos de transação legítimos e maliciosos com taxa de falsos positivos. **Feita:** `test/fixtures/transacoes.ts`, 9 legítimos e 12 maliciosos, 1 falso positivo aceito (11%) e 0 falso negativo
 

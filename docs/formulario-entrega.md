@@ -44,7 +44,7 @@ Todos os dados são fictícios (domínios .example, carteiras de teste).
 O QUE ENTREGAMOS, POR NÍVEL
 Fácil: protocolo do investidor, roteiro de resposta em 30 minutos, 5 mensagens falsas classificadas e revisão do sistema vulnerável sem código (pasta docs/ e lab/revisao-inicial.md).
 Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 6 falhas (3 críticas e 3 altas) demonstradas, corrigidas e testadas (lab/RELATORIO.md).
-Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
+Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, simulação do antes e depois na carteira (saldo e permissões lidos da rede; aviso quando a transação falharia), interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
 
 VALIDAÇÃO
 - Verificação + heurísticas: 34 casos (14 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
@@ -60,13 +60,13 @@ LABORATÓRIO
 O pacote vulnerável da organização não estava disponível. Usamos o OWASP Juice Shop v20.5.0 como substituto, como o guia do desafio permite, e testamos só a nossa cópia local. Falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas), segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público) saldo da carteira sem validação (recarga de 1 bilhão sem pagar; a tela limitava o valor só no navegador) e limite de requisições (login sem freio contra força bruta; limite da redefinição de senha furado com um cabeçalho X-Forwarded-For falso) e senhas (MD5 sem sal, com o hash e o segredo do 2FA dentro do token; trocamos por scrypt com sal e limpamos o token). Cada correção é um patch pequeno e legível.
 
 LIMITAÇÕES
-Dados de demonstração; a interceptação é proteção de interface (como as extensões de segurança de carteira do mercado); a extensão pede acesso a todos os sites para proteger a carteira em qualquer lugar, mas nada sai da máquina; ainda não simulamos saldo antes e depois.
+Dados de demonstração; a interceptação é proteção de interface (como as extensões de segurança de carteira do mercado); a extensão pede acesso a todos os sites para proteger a carteira em qualquer lugar, mas nada sai da máquina; a simulação de saldo e permissões cobre as funções conhecidas (approve, transfer, setApprovalForAll, Permit, envio de ETH), não contratos arbitrários.
 
 TECNOLOGIA
 TypeScript, extensão Chrome (Manifest V3), sem dependências em execução. Ed25519 pela Web Crypto. Decodificação de transações própria, com seletores conferidos por Keccak-256 nos testes. Laboratório com Docker e testes em node:test. CI no GitHub Actions; página publicada no GitHub Pages.
 
 PRÓXIMOS PASSOS
-Lista de bloqueio dinâmica (golpe reportado vira alerta para todos), API que publica o registro, simulação de saldo e permissões antes da assinatura e as demais falhas do laboratório.
+Lista de bloqueio dinâmica (golpe reportado vira alerta para todos), API que publica o registro, simulação de contratos arbitrários (trace) e as demais falhas do laboratório.
 ```
 
 ## Uso de IA

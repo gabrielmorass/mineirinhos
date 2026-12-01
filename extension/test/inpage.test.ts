@@ -22,7 +22,7 @@ describe('interceptação do window.ethereum', () => {
     expect(protegerProvider(provider, perguntar)).toBe(true);
 
     await expect(provider.request({ method: 'eth_sendTransaction', params: [{ to: '0x1' }] } as never)).resolves.toBe('0xassinado');
-    expect(perguntar).toHaveBeenCalledWith('eth_sendTransaction', [{ to: '0x1' }]);
+    expect(perguntar).toHaveBeenCalledWith('eth_sendTransaction', [{ to: '0x1' }], expect.any(Function));
     expect(chamadas).toEqual(['eth_sendTransaction']);
   });
 

@@ -149,3 +149,93 @@ describe('a fala da Lina', () => {
     expect(v.risk).toBe('perigo');
   });
 });
+
+describe('simulação: antes e depois na carteira', async () => {
+  const { planejarSimulacao, calcularEfeitos, SELETOR } = await import('../src/core/wallet/simulate.ts');
+  const pad = (a: string) => a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const tx = (to: string, data: string, value = '0x0') => [{ from: EU, to, data, value }];
+  const hex = (n: bigint) => '0x' + n.toString(16);
+
+  it.each(Object.entries({ balanceOf: 'balanceOf(address)', allowance: 'allowance(address,address)', isApprovedForAll: 'isApprovedForAll(address,address)' }))(
+    'seletor de leitura %s confere com keccak256',
+    (nome, assinatura) => {
+      expect(SELETOR[nome as keyof typeof SELETOR]).toBe('0x' + keccak256(assinatura).slice(0, 8));
+    },
+  );
+
+  it('aprovação ilimitada: lê a permissão atual e mostra 0 → todo o seu USDC', () => {
+    const params = tx(USDC, encodeCall('approve(address,uint256)', [DRAINER, MAX_UINT256]));
+    const plano = planejarSimulacao('eth_sendTransaction', params);
+    expect(plano.leituras).toEqual([{ id: 'allowance', metodo: 'eth_call', params: [{ to: USDC, data: SELETOR.allowance + pad(EU) + pad(DRAINER) }, 'latest'] }]);
+    const [e] = calcularEfeitos('eth_sendTransaction', params, { respostas: { allowance: '0x0' } });
+    expect(e).toMatchObject({ antes: '0 USDC', depois: 'todo o seu USDC (sem limite)' });
+  });
+
+  it('transferência: saldo 500 → 450 USDC; e avisa quando o saldo não dá', () => {
+    const params = tx(USDC, encodeCall('transfer(address,uint256)', [OFICIAL, 50_000_000n]));
+    expect(calcularEfeitos('eth_sendTransaction', params, { respostas: { saldo: hex(500_000_000n) } })[0]).toMatchObject({ antes: '500 USDC', depois: '450 USDC' });
+    expect(calcularEfeitos('eth_sendTransaction', params, { respostas: { saldo: hex(10_000_000n) } })[0]?.depois).toMatch(/saldo insuficiente/);
+  });
+
+  it('setApprovalForAll: "não pode mover" → "pode mover todos os seus itens"', () => {
+    const params = tx('0x24ad114c76db42198473658f1a6bd4e8463823cd', encodeCall('setApprovalForAll(address,bool)', [DRAINER, true]));
+    expect(calcularEfeitos('eth_sendTransaction', params, { respostas: { todos: '0x' + '0'.repeat(64) } })[0]).toMatchObject({
+      antes: 'não pode mover seus itens',
+      depois: 'pode mover todos os seus itens',
+    });
+  });
+
+  it('envio de ETH: 1 → 0,99 ETH (sem contar a taxa)', () => {
+    const params = tx(OFICIAL, '0x', '0x2386f26fc10000');
+    expect(calcularEfeitos('eth_sendTransaction', params, { respostas: { eth: hex(10n ** 18n) } })[0]).toMatchObject({ antes: '1 ETH', depois: '0,99 ETH' });
+  });
+
+  it('Permit: lê a permissão no contrato do token e mostra 0 → 25 USDC', () => {
+    const td = JSON.stringify({ domain: { verifyingContract: USDC }, primaryType: 'Permit', message: { owner: EU, spender: OFICIAL, value: '25000000' } });
+    expect(calcularEfeitos('eth_signTypedData_v4', [EU, td], { respostas: { allowance: '0x0' } })[0]).toMatchObject({ antes: '0 USDC', depois: '25 USDC' });
+  });
+
+  it('sem resposta da carteira: nenhum efeito, sem quebrar', () => {
+    const params = tx(USDC, encodeCall('approve(address,uint256)', [DRAINER, 1n]));
+    expect(calcularEfeitos('eth_sendTransaction', params, { respostas: {} })).toEqual([]);
+    expect(calcularEfeitos('eth_sendTransaction', params, undefined)).toEqual([]);
+  });
+
+  it('estado forjado pela página não baixa o risco', () => {
+    const v = analyzeWalletRequest(
+      {
+        method: 'eth_sendTransaction',
+        params: tx(USDC, encodeCall('approve(address,uint256)', [DRAINER, MAX_UINT256])),
+        // a página diz que a permissão "já era ilimitada" e que "deu tudo certo"
+        estado: { respostas: { allowance: hex(MAX_UINT256) }, simulacao: { ok: true } },
+      },
+      reg,
+    );
+    expect(v.risk).toBe('perigo');
+  });
+
+  it('simulação que falharia sobe o risco para atenção, com o motivo', () => {
+    const v = analyzeWalletRequest(
+      {
+        method: 'eth_sendTransaction',
+        params: tx(USDC, encodeCall('transfer(address,uint256)', [OFICIAL, 900_000_000n])),
+        estado: { respostas: { saldo: hex(500_000_000n) }, simulacao: { ok: false, motivo: 'execution reverted: saldo insuficiente' } },
+      },
+      reg,
+    );
+    expect(v.risk).toBe('atencao');
+    expect(v.reasons.map((r) => r.reason).join(' ')).toMatch(/falharia.*saldo insuficiente/);
+    expect(v.efeitos[0]?.depois).toMatch(/saldo insuficiente/);
+    // a fala não pode dizer "Tudo certo" quando a simulação prevê falha
+    expect(v.summary).not.toMatch(/Tudo certo/);
+    expect(v.summary).toMatch(/falharia/);
+  });
+
+  it('estado com lixo é ignorado', () => {
+    const v = analyzeWalletRequest(
+      { method: 'eth_sendTransaction', params: tx(USDC, encodeCall('approve(address,uint256)', [DRAINER, 5n])), estado: { respostas: { allowance: '<img src=x>' } } as never },
+      reg,
+    );
+    expect(v.efeitos).toEqual([]);
+  });
+});

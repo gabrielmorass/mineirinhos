@@ -3,6 +3,7 @@ import { analyzeText } from '../heuristics.ts';
 import type { Registry, RegistryEntry } from '../registry.ts';
 import { verify } from '../verify.ts';
 import { arg, decodeCall, isHex, MAX_UINT256, parseQuantity, type DecodedCall } from './abi.ts';
+import { calcularEfeitos, type Efeito, type EstadoSimulado } from './simulate.ts';
 import { findToken, formatUnits, PERMIT2_ADDRESS, type KnownToken } from './tokens.ts';
 
 /**
@@ -17,6 +18,11 @@ export interface WalletRequest {
   params?: unknown;
   /** Site que pediu a assinatura (ex.: "https://app.lina-demo.example"). */
   origin?: string;
+  /**
+   * Leituras na rede feitas pela carteira da pessoa antes de assinar (só com a extensão).
+   * Passam pela página, que poderia forjá-las: servem para EXPLICAR o antes e depois, nunca para baixar o risco.
+   */
+  estado?: EstadoSimulado;
 }
 
 export interface WalletVerdict {
@@ -28,10 +34,15 @@ export interface WalletVerdict {
   reasons: Signal[];
   /** Campos decodificados, para quem quiser conferir. */
   details: { label: string; value: string }[];
+  /** Antes e depois na carteira (saldo, permissões), quando a carteira respondeu às leituras. */
+  efeitos: Efeito[];
   method: string;
 }
 
 export { ANALYZED_METHODS } from './methods.ts';
+
+/** O que os analisadores internos devolvem; os efeitos da simulação entram no fim. */
+type Base = Omit<WalletVerdict, 'method' | 'efeitos'>;
 
 const UNLIMITED_THRESHOLD = 1n << 255n;
 
@@ -90,7 +101,7 @@ interface TxParams {
   value?: unknown;
 }
 
-function analyzeTransaction(tx: TxParams, registry: Registry): Omit<WalletVerdict, 'method'> {
+function analyzeTransaction(tx: TxParams, registry: Registry): Base {
   if (!tx.to || !/^0x[0-9a-fA-F]{40}$/.test(tx.to)) {
     return {
       risk: 'perigo',
@@ -191,7 +202,7 @@ function partySignals(p: Party): Signal[] {
   return [];
 }
 
-function transferVerdict(dest: Party, what: string, details: WalletVerdict['details'], unknownContract?: Party): Omit<WalletVerdict, 'method'> {
+function transferVerdict(dest: Party, what: string, details: WalletVerdict['details'], unknownContract?: Party): Base {
   const extra: Signal[] = unknownContract ? [{ id: 'token-desconhecido', risk: 'atencao', reason: `Token desconhecido (${short(unknownContract.address)}).` }] : [];
   if (dest.official) {
     return {
@@ -220,7 +231,7 @@ function transferVerdict(dest: Party, what: string, details: WalletVerdict['deta
   };
 }
 
-function approvalVerdict(spender: Party, amount: bigint, token: KnownToken | undefined, contract: Party, details: WalletVerdict['details']): Omit<WalletVerdict, 'method'> {
+function approvalVerdict(spender: Party, amount: bigint, token: KnownToken | undefined, contract: Party, details: WalletVerdict['details']): Base {
   const tokenSignals: Signal[] = token ? [] : [{ id: 'token-desconhecido', risk: 'atencao', reason: `Token desconhecido (${short(contract.address)}).` }];
   if (amount === 0n) {
     return { risk: 'baixo', title: 'Cancelamento de permissão', summary: `Você está zerando a permissão de ${spender.label}. Isso só aumenta a sua segurança.`, reasons: [], details };
@@ -264,7 +275,7 @@ interface TypedData {
   message?: Record<string, unknown>;
 }
 
-function analyzeTypedData(raw: unknown, registry: Registry, fromOfficialSite: boolean): Omit<WalletVerdict, 'method'> {
+function analyzeTypedData(raw: unknown, registry: Registry, fromOfficialSite: boolean): Base {
   let td: TypedData;
   try {
     td = (typeof raw === 'string' ? JSON.parse(raw) : raw) as TypedData;
@@ -342,7 +353,7 @@ function decodePersonalMessage(raw: unknown): { text: string | null; hex: string
   }
 }
 
-function analyzePersonalSign(params: unknown[]): Omit<WalletVerdict, 'method'> {
+function analyzePersonalSign(params: unknown[]): Base {
   // personal_sign(mensagem, conta); algumas carteiras antigas invertem a ordem.
   const [a, b] = params;
   const msg = typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a) && typeof b === 'string' ? b : a;
@@ -376,7 +387,7 @@ function analyzePersonalSign(params: unknown[]): Omit<WalletVerdict, 'method'> {
 export function analyzeWalletRequest(req: WalletRequest, registry: Registry): WalletVerdict {
   const params = Array.isArray(req.params) ? req.params : [];
   const origin = originSignals(req.origin, registry);
-  let base: Omit<WalletVerdict, 'method'>;
+  let base: Base;
 
   try {
     switch (req.method) {
@@ -426,5 +437,32 @@ export function analyzeWalletRequest(req: WalletRequest, registry: Registry): Wa
   if (origin.signals[0]?.risk === 'perigo' && base.risk !== 'perigo') {
     summary = `${base.summary} Mas atenção: este pedido vem de um site com sinais de golpe. Cancele.`;
   }
-  return { ...base, risk, summary, reasons, method: req.method };
+  // Simulação: o antes e depois explica; uma falha prevista só pode SUBIR o risco, nunca baixar.
+  const efeitos = calcularEfeitos(req.method, req.params, validarEstado(req.estado));
+  const sim = validarEstado(req.estado)?.simulacao;
+  let riscoFinal = risk;
+  let falaFinal = summary;
+  if (sim && !sim.ok) {
+    falaFinal = `${summary.replace(/\s*Tudo certo\.$/, '')} Mas a simulação na rede indica que ela falharia: confira antes de continuar.`;
+    reasons.push({ id: 'simulacao-falharia', risk: 'atencao', reason: `A simulação na rede indica que esta transação falharia (${sim.motivo}). Você pagaria a taxa à toa.` });
+    riscoFinal = maxRisk(risk, 'atencao');
+  }
+  return { ...base, risk: riscoFinal, summary: falaFinal, reasons, efeitos, method: req.method };
+}
+
+/** O estado vem da página: aceitamos só o formato esperado, com textos curtos. */
+function validarEstado(e: unknown): EstadoSimulado | undefined {
+  if (!e || typeof e !== 'object') return undefined;
+  const { respostas, simulacao } = e as { respostas?: unknown; simulacao?: unknown };
+  const limpas: Record<string, string> = {};
+  if (respostas && typeof respostas === 'object') {
+    for (const [k, v] of Object.entries(respostas)) if (typeof v === 'string' && /^0x[0-9a-fA-F]{0,128}$/.test(v)) limpas[k] = v;
+  }
+  let sim: EstadoSimulado['simulacao'];
+  if (simulacao && typeof simulacao === 'object') {
+    const so = simulacao as { ok?: unknown; motivo?: unknown };
+    if (so.ok === true) sim = { ok: true };
+    else if (so.ok === false) sim = { ok: false, motivo: String(so.motivo ?? 'motivo desconhecido').slice(0, 160) };
+  }
+  return { respostas: limpas, simulacao: sim };
 }

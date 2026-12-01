@@ -90,6 +90,18 @@ export function renderWalletVerdict(v: WalletVerdict): HTMLElement {
     for (const s of v.reasons.slice(0, 5)) ul.append(el('li', `signal ${s.risk}`, s.reason));
     card.append(ul);
   }
+  if (v.efeitos.length > 0) {
+    const sim = el('div', 'efeitos');
+    sim.append(el('p', 'efeitos-titulo', 'Na sua carteira, se você assinar:'));
+    const tabela = el('table');
+    for (const e of v.efeitos) {
+      const tr = el('tr');
+      tr.append(el('td', 'efeito-rotulo', e.rotulo), el('td', 'efeito-antes', e.antes), el('td', 'efeito-seta', '→'), el('td', 'efeito-depois', e.depois));
+      tabela.append(tr);
+    }
+    sim.append(tabela);
+    card.append(sim);
+  }
   if (v.details.length > 0) {
     const det = el('details', 'tx-details');
     det.append(el('summary', undefined, 'O que a carteira vai receber (decodificado)'));

@@ -173,3 +173,13 @@ code { font-size: 0.95em; }
 .log li.ok::before { content: "✓ "; color: var(--ok); font-weight: 700; }
 .log li.cancelado::before { content: "✕ "; color: var(--bad); font-weight: 700; }
 .log:empty::after { content: "Nenhum pedido ainda."; color: var(--muted); }
+
+/* antes e depois na carteira (simulação) */
+.efeitos { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgb(127 127 127 / 0.12); }
+.efeitos-titulo { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.efeitos table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.efeitos td { padding: 3px 4px; vertical-align: top; }
+.efeito-rotulo { color: var(--muted); }
+.efeito-antes { white-space: nowrap; }
+.efeito-seta { color: var(--muted); }
+.efeito-depois { font-weight: 700; }

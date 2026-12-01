@@ -10,7 +10,8 @@ import { isAnalyzedMethod } from '../core/wallet/methods.ts';
  */
 
 export type Decisao = 'continuar' | 'cancelar';
-export type Perguntar = (method: string, params: unknown) => Promise<Decisao>;
+/** `consultar` é o request ORIGINAL da carteira: serve para ler o estado na rede antes de assinar. */
+export type Perguntar = (method: string, params: unknown, consultar: Eip1193['request']) => Promise<Decisao>;
 
 export interface Eip1193 {
   request: (args: { method: string; params?: unknown }) => Promise<unknown>;
@@ -40,7 +41,7 @@ export function protegerProvider(provider: unknown, perguntar: Perguntar): boole
   const original = p.request.bind(p);
   const protegido: Eip1193['request'] = async (args) => {
     if (args && isAnalyzedMethod(args.method)) {
-      const decisao = await perguntar(args.method, args.params);
+      const decisao = await perguntar(args.method, args.params, original);
       if (decisao !== 'continuar') throw new RecusadoPelaLina();
     }
     return original(args);

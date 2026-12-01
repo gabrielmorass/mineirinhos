@@ -117,17 +117,20 @@ try {
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, text }, s);
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk }, s);
   };
-  const clicarAcao = (i) => avaliar(`document.querySelectorAll('#acoes button')[${i}].click(), true`);
+  const clicarAcao = (texto) => avaliar(`[...document.querySelectorAll('#acoes button')].find((b) => b.textContent.startsWith(${JSON.stringify(texto)})).click(), true`);
+  const dadosDaTela = () => avaliar(`(() => { const h = document.querySelector('mineirinhos-lina'); return h ? { risco: h.dataset.risco, efeitos: Number(h.dataset.efeitos) } : null; })()`);
   const telaAberta = () => avaliar(`!!document.querySelector('mineirinhos-lina')`);
   const ultimoLog = () => avaliar(`(() => { const li = document.querySelector('#log li'); return li ? li.className + '|' + li.textContent : ''; })()`);
 
   conferir('a extensão protegeu o window.ethereum', await avaliar(`!!window.ethereum && Object.getOwnPropertySymbols(window.ethereum).some((x) => x.description === 'mineirinhos.protegido')`));
 
   // 1) Aprovação ilimitada para golpista: a Lina aparece e a pessoa cancela.
-  await clicarAcao(1);
+  await clicarAcao('Resgatar bônus');
   await esperar(1200);
   conferir('aprovação ilimitada: a tela da Lina aparece antes da carteira', await telaAberta());
   conferir('aprovação ilimitada: a "carteira" ainda não foi chamada', (await ultimoLog()) === '');
+  const t1 = await dadosDaTela();
+  conferir('aprovação ilimitada: perigo, com o antes e depois lido da carteira', t1?.risco === 'perigo' && t1.efeitos >= 1, JSON.stringify(t1));
   await print('e2e-1-aprovacao-ilimitada.png');
   await tecla('Escape', 'Escape', 27);
   await esperar(500);
@@ -136,7 +139,7 @@ try {
   conferir('cancelar: a tela some', !(await telaAberta()));
 
   // 2) Depósito na carteira oficial: risco baixo, foco no Continuar, a pessoa confirma.
-  await clicarAcao(0);
+  await clicarAcao('Depositar 50 USDC');
   await esperar(1200);
   conferir('depósito oficial: a tela da Lina aparece', await telaAberta());
   await print('e2e-2-deposito-oficial.png');
@@ -146,6 +149,15 @@ try {
   conferir('continuar: o pedido segue para a "carteira"', log2.startsWith('ok|'), log2.split('|')[1]);
 
   // 3) Método que não assina nada passa direto, sem tela.
+  // Simulação: transferência acima do saldo seria revertida pela rede; a Lina avisa antes.
+  await clicarAcao('Transferir 900 USDC');
+  await esperar(1200);
+  const t2 = await dadosDaTela();
+  conferir('transferência acima do saldo: a simulação prevê a falha e sobe para atenção', t2?.risco === 'atencao' && t2.efeitos >= 1, JSON.stringify(t2));
+  await print('e2e-2b-saldo-insuficiente.png');
+  await tecla('Escape', 'Escape', 27);
+  await esperar(400);
+
   const chain = await avaliar(`window.ethereum.request({ method: 'eth_chainId' })`);
   conferir('eth_chainId passa direto, sem tela', chain === '0xaa36a7' && !(await telaAberta()));
 

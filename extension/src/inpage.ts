@@ -1,4 +1,5 @@
-import { jaProtegido, protegerProvider, type Decisao } from './inpage/wrap.ts';
+import { planejarSimulacao, type EstadoSimulado } from './core/wallet/simulate.ts';
+import { jaProtegido, protegerProvider, type Decisao, type Eip1193 } from './inpage/wrap.ts';
 
 // Roda no mundo da PÁGINA (world: MAIN), em document_start, antes do código do site.
 // Não tem acesso às APIs da extensão: conversa com a ponte (ponte.ts) por window.postMessage.
@@ -8,6 +9,45 @@ import { jaProtegido, protegerProvider, type Decisao } from './inpage/wrap.ts';
 const FONTE_PAGINA = 'mineirinhos-inpage';
 const FONTE_PONTE = 'mineirinhos-ponte';
 const ESPERA_RECEBIDO_MS = 1500;
+const ESPERA_LEITURA_MS = 2500;
+
+function comTempo<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
+}
+
+/**
+ * Antes de mostrar a Lina, pergunta à própria carteira como está a conta hoje (saldo, permissões)
+ * e simula a transação com eth_call. Se a rede não responder a tempo, a Lina aparece sem o antes e depois.
+ */
+async function lerEstado(method: string, params: unknown, consultar: Eip1193['request']): Promise<EstadoSimulado> {
+  const respostas: Record<string, string> = {};
+  const plano = planejarSimulacao(method, params);
+  const tarefas = plano.leituras.map(async (l) => {
+    try {
+      const r = await comTempo(consultar({ method: l.metodo, params: l.params }), ESPERA_LEITURA_MS);
+      if (typeof r === 'string') respostas[l.id] = r;
+    } catch {
+      // sem resposta: este efeito não aparece
+    }
+  });
+  let simulacao: EstadoSimulado['simulacao'];
+  const tx = Array.isArray(params) ? params[0] : undefined;
+  if (method === 'eth_sendTransaction' && tx && typeof tx === 'object') {
+    tarefas.push(
+      (async () => {
+        try {
+          await comTempo(consultar({ method: 'eth_call', params: [tx, 'latest'] }), ESPERA_LEITURA_MS);
+          simulacao = { ok: true };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String((err as { message?: unknown })?.message ?? err);
+          if (msg !== 'tempo esgotado') simulacao = { ok: false, motivo: msg.slice(0, 160) };
+        }
+      })(),
+    );
+  }
+  await Promise.all(tarefas);
+  return { respostas, simulacao };
+}
 
 interface MsgPonte {
   fonte: typeof FONTE_PONTE;
@@ -31,7 +71,8 @@ window.addEventListener('message', (ev: MessageEvent) => {
   }
 });
 
-function perguntar(method: string, params: unknown): Promise<Decisao> {
+async function perguntar(method: string, params: unknown, consultar: Eip1193['request']): Promise<Decisao> {
+  const estado = await lerEstado(method, params, consultar).catch(() => undefined);
   return new Promise((resolver) => {
     const id = crypto.randomUUID();
     let parametros: unknown;
@@ -42,7 +83,7 @@ function perguntar(method: string, params: unknown): Promise<Decisao> {
     }
     const pendente = { recebido: false, resolver };
     pendentes.set(id, pendente);
-    window.postMessage({ fonte: FONTE_PAGINA, tipo: 'pedido', id, method, params: parametros }, location.origin);
+    window.postMessage({ fonte: FONTE_PAGINA, tipo: 'pedido', id, method, params: parametros, estado }, location.origin);
     setTimeout(() => {
       if (!pendente.recebido && pendentes.delete(id)) resolver('continuar');
     }, ESPERA_RECEBIDO_MS);

@@ -1,4 +1,4 @@
-import type { WalletVerdict } from './core/wallet/analyze.ts';
+import type { WalletRequest, WalletVerdict } from './core/wallet/analyze.ts';
 import type { Message, Response } from './messages.ts';
 import { deveAvisarNaPagina } from './core/badge.ts';
 import { mostrarFaixa } from './ui/faixa.ts';
@@ -21,6 +21,7 @@ interface Pedido {
   id: string;
   method: string;
   params: unknown;
+  estado?: unknown;
 }
 
 const responder = (id: string, tipo: 'recebido' | 'resposta', decisao?: Decisao) =>
@@ -40,7 +41,7 @@ window.addEventListener('message', (ev: MessageEvent) => {
 async function tratar(pedido: Pedido): Promise<Decisao> {
   let verdict: WalletVerdict | null = null;
   try {
-    const msg: Message = { type: 'wallet', request: { method: pedido.method, params: pedido.params, origin: location.href } };
+    const msg: Message = { type: 'wallet', request: { method: pedido.method, params: pedido.params, origin: location.href, estado: pedido.estado as WalletRequest['estado'] } };
     const res = (await chrome.runtime.sendMessage(msg)) as Response;
     if (res.ok && 'wallet' in res) verdict = res.wallet;
   } catch {
@@ -52,6 +53,9 @@ async function tratar(pedido: Pedido): Promise<Decisao> {
 function mostrarTela(v: WalletVerdict | null): Promise<Decisao> {
   return new Promise((resolve) => {
     const host = document.createElement('mineirinhos-lina');
+    // Para testes automatizados (o conteúdo fica fechado no shadow root): risco e quantos efeitos foram simulados.
+    host.dataset.risco = v?.risk ?? 'desconhecido';
+    host.dataset.efeitos = String(v?.efeitos.length ?? 0);
     const root = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
     style.textContent = overlayCss;

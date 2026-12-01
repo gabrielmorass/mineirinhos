@@ -13,3 +13,6 @@ keys/
 
 # Instruções locais do assistente
 CLAUDE.md
+
+# Laboratório: código do Juice Shop baixado localmente (nossas correções ficam em lab/correcoes/)
+lab/sistema/

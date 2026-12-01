@@ -41,7 +41,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 - [x] `docs/protocolo-investidor.md`: como o investidor confere em 10 segundos (página "Isto é oficial?", selo, código de sessão, comunicado assinado)
 - [x] `docs/resposta-30-minutos.md`: roteiro da empresa minuto a minuto, com responsável por etapa (base: o documento da proposta)
 - [x] `docs/mensagens-falsas.md`: 5 mensagens falsas classificadas, cada uma com o veredito da extensão e o motivo
-- [ ] `lab/revisao-inicial.md`: revisão do sistema vulnerável **sem código**, dizendo onde parece frágil e por quê (fazer logo depois da Etapa 3.1)
+- [x] `lab/revisao-inicial.md`: revisão do sistema vulnerável **sem código**, dizendo onde parece frágil e por quê (fazer logo depois da Etapa 3.1)
 
 **Pronto quando:** os quatro arquivos existem e as 5 mensagens também estão em `casos.ts`, com os testes passando.
 
@@ -57,7 +57,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 ## Etapa 3 · Laboratório de segurança (nível médio: pelo menos 3 falhas)
 
-- [ ] 3.1 Subir a nossa cópia do **OWASP Juice Shop** em `lab/sistema/` (Docker). Decisão de 30/11: o pacote da organização não foi encontrado e o guia permite uma aplicação de treino documentada como substituta. Registrar em `lab/README.md` como subir
+- [x] 3.1 Subir a nossa cópia do **OWASP Juice Shop** em `lab/sistema/` (Docker). Decisão de 30/11: o pacote da organização não foi encontrado e o guia permite uma aplicação de treino documentada como substituta. Registrar em `lab/README.md` como subir
 - [ ] 3.2 Varredura: OWASP ZAP contra a nossa cópia, gitleaks no código, revisão manual de login, painel, upload, banco e rotina que grava na rede de teste
 - [ ] 3.3 Para cada falha, criar `lab/falhas/NN-nome.md` com gravidade, prova na nossa cópia (requisição e print), impacto e correção
 - [ ] 3.4 Para cada falha: escrever um teste que **falha**, corrigir e mostrar o teste **passando** (commits separados ajudam na apresentação)

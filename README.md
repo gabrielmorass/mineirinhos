@@ -4,7 +4,7 @@ Solução do time **Mineirinhos** para o desafio 10 do Hacklab Glina 2026, **"N�
 
 > A criptografia diz o que é oficial; as heurísticas ajudam a desconfiar do resto; a Lina explica o que você está prestes a assinar.
 
-O investidor confere em segundos se um link, uma carteira, um perfil ou um comunicado é oficial. A resposta vem de um **registro assinado**, não de um palpite. Antes de qualquer assinatura na carteira, a Lina explica em português o que vai sair, para quem e com que risco. Em paralelo, encontramos, provamos e corrigimos falhas no sistema vulnerável do laboratório, com testes que provam que cada porta fechou.
+O investidor confere em segundos se um link, uma carteira, um perfil ou um comunicado é oficial. A resposta vem de um **registro assinado**, não de um palpite. Antes de qualquer assinatura na carteira, a Lina explica em português o que vai sair, para quem e com que risco. Em paralelo, montamos o laboratório de segurança, inclusive um sistema que grava comunicados numa cadeia de teste, e encontramos, provamos e corrigimos 11 falhas, com testes que provam que cada porta fechou.
 
 ## Links
 
@@ -39,6 +39,17 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 | Interceptar a assinatura antes de a carteira abrir | [extension/src/inpage.ts](extension/src/inpage.ts) | Pronto, com teste no Chrome |
 | Casos legítimos e maliciosos, com taxa de falsos positivos | [Testes e métricas](#testes-e-métricas) | Pronto |
 
+Nível avançado do enunciado:
+
+| Pedido | Situação |
+| --- | --- |
+| Simulação da transação (saldo e permissões antes e depois) | **Feito** para as funções conhecidas (`approve`, `transfer`, `setApprovalForAll`, envio de ETH, `Permit`), com leituras reais pela carteira e aviso quando a transação falharia |
+| Assinatura verificável dos comunicados oficiais | **Feito em parte:** os comunicados entram no registro assinado (código e resumo oficiais), e o cartório grava o hash de cada PDF numa cadeia assinada que qualquer um confere. Não publicamos numa rede de teste pública |
+| Testes automatizados das heurísticas e contra falsos positivos | **Feito** (seção [Testes e métricas](#testes-e-métricas)) |
+| Defesas de base: limite de requisições, validação de entrada, segredos fora do código, senhas e sessões | **Feito** nos dois sistemas do laboratório |
+| Teste de sobrecarga (negação de serviço) e monitoramento com alerta de incidente | **Não feito.** Há limite de requisições, mas não medimos carga nem montamos alertas |
+| Todas as falhas do sistema corrigidas | **Não:** 11 corrigidas; as restantes estão mapeadas na [revisão inicial](lab/revisao-inicial.md) |
+
 ## Como funciona
 
 1. **Registro assinado (a única fonte de "oficial").** A empresa lista domínios, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519 e o publica junto com a página. A chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Se a assinatura falhar ou o registro estiver vencido, a resposta é "não consigo confirmar", nunca um selo.
@@ -50,7 +61,7 @@ Tudo roda no navegador da pessoa: o que ela cola ou assina não é enviado para 
 
 ## Como reproduzir
 
-Pré-requisitos: Node.js 24. Para o laboratório: Docker. Para o teste de ponta a ponta: Google Chrome.
+Pré-requisitos: Node.js 24. Para o Juice Shop: Docker. Para o teste de ponta a ponta: Google Chrome.
 
 ### Extensão e página pública
 
@@ -68,7 +79,8 @@ npm run e2e         # Chrome de verdade com a extensão: tela da Lina, cancelar 
 
 ### Laboratório
 
-O passo a passo completo está em [lab/RELATORIO.md](lab/RELATORIO.md#como-reproduzir). Em resumo: sobe o OWASP Juice Shop original e a nossa versão corrigida, só em `127.0.0.1`, e roda os mesmos testes contra as duas.
+- **Cartório** (só Node, sem Docker): [lab/cartorio/README.md](lab/cartorio/README.md#como-rodar). Sobe a versão original e a corrigida, roda os mesmos testes nas duas e `node lab/cartorio/demo.mjs` mostra os ataques lado a lado.
+- **Juice Shop:** [lab/RELATORIO.md](lab/RELATORIO.md#como-reproduzir). Sobe o original e a nossa versão corrigida, só em `127.0.0.1`, e roda os mesmos testes contra as duas. `node lab/demo.mjs` mostra os ataques lado a lado.
 
 ## Testes e métricas
 
@@ -76,7 +88,7 @@ Tudo roda no CI do GitHub a cada push.
 
 | Camada | O que é testado | Resultado |
 | --- | --- | --- |
-| Registro assinado | Assinatura válida, adulteração, chave errada, registro vencido ou "do futuro", entrada revogada | Recusa todos os casos inválidos. É determinístico: se errar, é bug |
+| Registro assinado | Assinatura válida, adulteração, chave errada, registro vencido ou "do futuro", entrada revogada; registro publicado (mais novo vence, versão antiga recusada, cache não segura registro vencido) | Recusa todos os casos inválidos. É determinístico: se errar, é bug |
 | Verificação + heurísticas | 34 casos: 14 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Interceptação, simulação e faixa de aviso | 5 testes da interceptação + 11 da simulação + 13 conferências num Chrome real (`npm run e2e`) | Tudo passa |
@@ -140,7 +152,7 @@ No cartório, a correção é o diff entre [`original/`](lab/cartorio/original/)
 ## Dependências
 
 - **Extensão e página:** nenhuma dependência em execução. Para desenvolver: TypeScript, esbuild e vitest (ver [extension/package.json](extension/package.json)).
-- **Laboratório:** Docker, OWASP Juice Shop v20.5.0 (licença MIT, imagem fixada por digest) e Node.js 24 (`node:test`).
+- **Laboratório:** o cartório usa só Node.js 24 (`http`, `node:sqlite`, `crypto`). O Juice Shop usa Docker (v20.5.0, licença MIT, imagem fixada por digest). Os testes usam `node:test`.
 - **Teste de ponta a ponta:** Google Chrome, controlado pelo protocolo de depuração do próprio Chrome, sem bibliotecas extras.
 
 ## Fontes
@@ -165,7 +177,7 @@ O edital pede que as ferramentas e as contribuições de IA sejam documentadas.
 | Pasta | O que tem |
 | --- | --- |
 | [extension/](extension/) | Extensão (Chrome, Manifest V3), página pública, dapp de demonstração e testes |
-| [lab/](lab/) | Laboratório: revisão, falhas, correções, testes e relatório |
+| [lab/](lab/) | Laboratório: cartório (original e corrigido), Juice Shop (revisão, falhas, correções), testes e relatório |
 | [docs/](docs/) | Proposta, protocolo do investidor, resposta em 30 minutos e mensagens falsas |
 | [nlp/](nlp/) | Análise do modelo de NLP antigo e por que ele foi descartado |
 | [ROTEIRO.md](ROTEIRO.md) | Plano de trabalho, etapa por etapa |

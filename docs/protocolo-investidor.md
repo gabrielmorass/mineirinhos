@@ -23,7 +23,7 @@ Nenhuma análise automática transforma algo em "oficial". Só o registro assina
 
 | Situação | Como conferir | Contra qual golpe | Situação no projeto |
 | --- | --- | --- | --- |
-| Está num site | Olhe o **selo** no ícone da extensão: `✓` verde só em site oficial; `!` vermelho em perigo; `?` amarelo em sinais de atenção; sem selo em site comum | Site clonado, domínio parecido (`lina-dem0`, `linademo.com.br`) | Pronto |
+| Está num site | Se o site imita a Lina, uma **faixa vermelha** aparece sozinha no topo, com o botão **Sair daqui**. Além disso, olhe o **selo** no ícone da extensão: `✓` verde só em site oficial; `!` vermelho em perigo; `?` amarelo em sinais de atenção; sem selo em site comum | Site clonado, domínio parecido (`lina-dem0`, `linademo.com.br`) | Pronto |
 | Recebeu link, carteira, perfil ou mensagem | Cole no popup da extensão ou selecione o texto e use o botão direito → "Verificar se é oficial" | Link, carteira ou perfil falso; falso assessor | Pronto: na extensão e na página pública |
 | Recebeu um comunicado ou PDF | Cole o **código do comunicado** (`LN-XXXX-XXXX`). O verificador mostra o resumo oficial: se a mensagem diz outra coisa, não é nossa | Comunicado falso, inclusive com código real copiado | Pronto |
 | Alguém liga ou manda áudio "da Lina" | Peça o **código de sessão**: o app oficial mostra 6 dígitos que mudam a cada 30 s. O atendente fala o código e você confere no app | Voz clonada por IA, falso atendente | Proposto; não implementado nesta entrega |

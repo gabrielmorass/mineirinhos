@@ -38,6 +38,8 @@ Pendências anotadas:
 
 ## Como reproduzir
 
+Cartório: ver [cartorio/README.md](cartorio/README.md#como-rodar) (só Node, sem Docker). Abaixo, o Juice Shop.
+
 Pré-requisitos: Docker e Node.js 24. Na raiz do repositório:
 
 ```bash

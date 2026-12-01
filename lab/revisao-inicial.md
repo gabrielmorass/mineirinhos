@@ -31,7 +31,7 @@ O sistema confia demais no que chega do usuário. Monta consultas ao banco colan
 | Sessão expirada | O token vale 6 horas e fica num mapa em memória. Falta conferir se sair da conta invalida o token | 3 (a confirmar na 3.2) |
 | Segredo exposto no código de treino | Chave de assinatura das sessões e frase de recuperação da carteira | 3 |
 
-## O que vamos atacar primeiro (Etapa 3.2)
+## O que decidimos atacar primeiro
 
 Para o nível médio precisamos de pelo menos 3 falhas provadas, corrigidas e testadas. Começamos pelas que mais se parecem com o risco do enunciado ("fazer o sistema escrever a mentira") e que têm correção clara:
 
@@ -41,3 +41,7 @@ Para o nível médio precisamos de pelo menos 3 falhas provadas, corrigidas e te
 4. **Limite de requisições contornável** (6): limite no login e chave do limite pelo IP real.
 
 Depois, se der tempo: senhas com bcrypt (4), cadastro como admin (8) e upload (9).
+
+## O que aconteceu depois
+
+As suspeitas 1, 2, 3, 5 e 6 foram **confirmadas na nossa cópia, corrigidas e cobertas por testes**: viraram as falhas 01 a 05 do [relatório](RELATORIO.md). A revisão acima ficou como estava, para mostrar o raciocínio antes dos ataques.

@@ -40,9 +40,9 @@ Base: a seção "Resposta da empresa nos primeiros 30 minutos" da proposta do ti
 
 ## Como a contenção funciona no nosso sistema
 
-- **Revogar um canal oficial invadido (funciona hoje):** em `extension/registry/registry.source.json`, mudar a entrada para `"status": "revoked"` e preencher `revokedAt`; rodar `npm run sign` e publicar o `registry.signed.json`. A extensão passa a mostrar "desativado" com a data.
-- **Bloquear um item de golpe que nunca foi oficial:** precisa da lista de bloqueio dinâmica (Etapa 2.5, a fazer). Até lá, as heurísticas já marcam domínios parecidos e textos de golpe, mas não um domínio qualquer.
-- **Chegar à extensão sem atualização manual:** precisa da API do registro (`REGISTRY_URL`, Etapa 4.4). O registro baixado continua sendo conferido pela assinatura, e a extensão nunca aceita um registro mais antigo que o atual.
+- **Revogar um canal oficial invadido (funciona hoje):** em `extension/registry/registry.source.json`, mudar a entrada para `"status": "revoked"` e preencher `revokedAt`; rodar `npm run sign` e dar push na `main`. O GitHub Pages publica o novo registro, e cada extensão o busca em até 10 minutos, confere a assinatura e passa a mostrar "desativado" com a data. A página pública muda na hora.
+- **Bloquear um item de golpe que nunca foi oficial:** precisa de uma lista de bloqueio dentro do registro, que **ainda não implementamos**. Hoje as heurísticas já marcam domínios parecidos e textos de golpe, mas não um domínio qualquer.
+- **Chegar à extensão sem atualização manual (funciona hoje):** a extensão busca o registro publicado (`REGISTRY_URL`). Ele só vale se a assinatura conferir, e a extensão nunca troca por um registro mais antigo que o atual. Tem testes em `extension/test/registryLoader.test.ts`.
 
 ## Modelos de mensagem
 
@@ -56,4 +56,4 @@ Base: a seção "Resposta da empresa nos primeiros 30 minutos" da proposta do ti
 
 ## Na demo
 
-Simulamos o incidente ao vivo: um link falso é reportado, entra na lista de bloqueio e a extensão de outro usuário passa a alertar sem atualização manual. Depende das Etapas 2.5 e 4.4.
+O caminho de revogação (assinar e publicar) já funciona. A simulação completa, com um link de golpe entrando numa lista de bloqueio, depende da lista de bloqueio, que ainda não existe.

@@ -17,6 +17,14 @@ O investidor confere em segundos se um link, uma carteira, um perfil ou um comun
 
 Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC 2606), as carteiras são de teste e nada é enviado para uma rede real.
 
+## Como testar em 2 minutos
+
+1. Abra a [página pública](https://gabrielmorass.github.io/mineirinhos/) e clique em **Site oficial** (verde) e em **Site imitando** (vermelho, com o motivo).
+2. Clique em **Falso assessor**: a mensagem inteira é analisada, com os motivos em português.
+3. Na seção **Antes de assinar**, clique em **Aprovação ilimitada** e depois em **Depósito de 50 USDC na Lina**: a Lina explica cada pedido de assinatura.
+4. Com a extensão instalada ([como instalar](#extensão-e-página-pública)), abra a [dapp de demonstração](https://gabrielmorass.github.io/mineirinhos/dapp-demo.html) e peça "Resgatar bônus": a Lina aparece **antes** da carteira.
+5. Laboratório: o [relatório](lab/RELATORIO.md) tem as 5 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
+
 ## O que entregamos
 
 | Pedido do desafio | Onde está | Situação |
@@ -33,7 +41,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 
 ## Como funciona
 
-1. **Registro assinado (a única fonte de "oficial").** A empresa lista domínios, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519. A chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Se a assinatura falhar ou o registro estiver vencido, a resposta é "não consigo confirmar", nunca um selo.
+1. **Registro assinado (a única fonte de "oficial").** A empresa lista domínios, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519 e o publica junto com a página. A chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Se a assinatura falhar ou o registro estiver vencido, a resposta é "não consigo confirmar", nunca um selo.
 2. **Heurísticas (desconfiar do resto).** Só analisam o que **não** está no registro: domínio parecido (`lina-dem0`), domínio oficial embutido (`lina-demo.example.app-seguro.com`), truque do `@` na URL, perfil imitando, pedido de código ou de frase de recuperação, urgência junto com Pix. Elas graduam o risco, mas nunca dizem "oficial".
 3. **Lina na carteira.** A extensão envolve o `window.ethereum`. Quando um site pede uma assinatura, a extensão decodifica o pedido (`approve`, `setApprovalForAll`, `Permit`/`Permit2`, `eth_sign`, entre outros), classifica o risco e mostra a explicação **antes de a carteira abrir**. "Cancelar" devolve ao site o erro padrão de recusa (4001).
 
@@ -93,13 +101,14 @@ Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI ex
 
 ## Limitações
 
+- **Sem modelo de IA na segunda camada nesta entrega.** O modelo de NLP do nosso projeto antigo não foi retreinado a tempo. A segunda camada é feita por heurísticas explicáveis e testadas. Quando o modelo entrar, ele também só gradua o risco: nunca diz "oficial".
 - **Dados de demonstração.** O registro, as carteiras e os tokens são fictícios. Num uso real, a empresa publicaria o próprio registro assinado.
 - **"Não reconhecido" não é "golpe comprovado".** Significa só que o item não está no registro. A extensão diz isso com essas palavras.
 - **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Um site malicioso sofisticado pode tentar falar com a carteira por outro caminho. A carteira continua sendo a última palavra.
 - **Permissão ampla.** Para proteger a carteira em qualquer site, a extensão precisa de acesso a todos os sites `http` e `https`. Nada sai da máquina: a análise é local.
 - **Sem simulação na rede.** A Lina decodifica e classifica o pedido, mas ainda não simula saldo e permissões antes e depois, nem consulta a idade do contrato.
 - **Laboratório além do mínimo, mas não completo.** 5 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
-- **Página pública e extensão usam o registro que vai junto delas.** Ainda não há uma API publicando o registro. A troca é simples: o endereço fica em `extension/src/config.ts`, e o registro baixado continua sendo conferido pela assinatura.
+- **O registro é publicado como arquivo estático** (GitHub Pages), não por uma API própria. A extensão busca o publicado a cada 10 minutos e só o aceita se a assinatura conferir e se ele não for mais antigo que o atual. Uma lista de bloqueio para golpes reportados ainda não existe.
 
 ## Dependências
 

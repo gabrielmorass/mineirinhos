@@ -1,48 +1,48 @@
 import { REGISTRY_URL } from './config.ts';
 import { badgeFor } from './core/badge.ts';
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
-import { verifySignedRegistry, type Registry } from './core/registry.ts';
+import type { Registry } from './core/registry.ts';
+import { escolherRegistro, type FonteDeRegistro } from './core/registryLoader.ts';
 import { analyzeWalletRequest } from './core/wallet/analyze.ts';
 import { verify } from './core/verify.ts';
 import type { Message, RegistryInfo, Response } from './messages.ts';
 
 // ---------- registro ----------
 
-let registryPromise: Promise<Registry> | null = null;
+// O registro é escolhido entre o embutido e o publicado (REGISTRY_URL), sempre conferido pela assinatura.
+// Fica em memória por no máximo 10 minutos: depois disso, buscamos de novo. Assim uma revogação
+// publicada chega a todas as extensões em minutos, e o cache não segura informação velha.
+const RECARREGAR_MS = 10 * 60 * 1000;
+let cache: { registry: Registry; at: number } | null = null;
+let carregando: Promise<Registry> | null = null;
+
+function fonteHttp(nome: string, url: string): FonteDeRegistro {
+  return {
+    nome,
+    buscar: async () => {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  };
+}
 
 function getRegistry(): Promise<Registry> {
-  registryPromise ??= loadRegistry().catch((err) => {
-    registryPromise = null; // tenta de novo na próxima chamada
-    throw err;
-  });
-  return registryPromise;
-}
-
-async function fetchVerified(url: string): Promise<Registry | null> {
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const result = await verifySignedRegistry(await res.json(), REGISTRY_PUBLIC_KEY);
-    if (!result.ok) {
-      console.warn(`[mineirinhos] registro recusado (${url}): ${result.reason}`);
-      return null;
-    }
-    return result.registry;
-  } catch (err) {
-    console.warn(`[mineirinhos] falha ao buscar registro (${url})`, err);
-    return null;
+  const agora = Date.now();
+  if (cache && agora - cache.at < RECARREGAR_MS && Date.parse(cache.registry.expiresAt) > agora) {
+    return Promise.resolve(cache.registry);
   }
-}
-
-async function loadRegistry(): Promise<Registry> {
-  let best = await fetchVerified(chrome.runtime.getURL('registry.signed.json'));
-  if (REGISTRY_URL) {
-    const remote = await fetchVerified(REGISTRY_URL);
-    // Anti-rollback: nunca troca por um registro mais antigo que o que já temos.
-    if (remote && (!best || Date.parse(remote.issuedAt) >= Date.parse(best.issuedAt))) best = remote;
-  }
-  if (!best) throw new Error('Nenhum registro oficial válido disponível.');
-  return best;
+  const fontes = [fonteHttp('embutido', chrome.runtime.getURL('registry.signed.json'))];
+  if (REGISTRY_URL) fontes.push(fonteHttp('publicado', REGISTRY_URL));
+  carregando ??= escolherRegistro(fontes, REGISTRY_PUBLIC_KEY, cache?.registry ?? null, new Date(), (m) => console.warn(`[mineirinhos] ${m}`))
+    .then(({ registry }) => {
+      cache = { registry, at: Date.now() };
+      return registry;
+    })
+    .finally(() => {
+      carregando = null;
+    });
+  return carregando;
 }
 
 // ---------- selo no ícone ----------

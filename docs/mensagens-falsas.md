@@ -58,7 +58,7 @@ As cinco dão "perigo" e nenhuma virou "oficial". Na primeira versão, M2 e M3 f
 - **Veredito:** não reconhecido · **perigo**
 - **Motivos da extensão:** pede para "conectar" a carteira; "lina-demo.app" imita o endereço oficial "lina-demo.example".
 - **Fala da Lina:** "Essa mensagem tem sinais fortes de golpe. Pede para "conectar" ou "validar" a carteira, um golpe comum para roubar permissões. Não clique, não pague e não passe códigos."
-- **Por que é golpe:** a "autorização" costuma ser uma aprovação ilimitada que permite esvaziar a carteira. A camada da carteira (Etapa 6) vai explicar exatamente o que seria assinado.
+- **Por que é golpe:** a "autorização" costuma ser uma aprovação ilimitada que permite esvaziar a carteira. Com a extensão instalada, a Lina mostra exatamente o que seria assinado antes de a carteira abrir (teste na [dapp de demonstração](https://gabrielmorass.github.io/mineirinhos/dapp-demo.html)).
 
 ## Como corrigimos M2 e M3
 

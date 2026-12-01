@@ -12,9 +12,10 @@ A proposta completa está no documento compartilhado do time. Este arquivo guard
 
 ## Próximos passos da extensão
 
-- [ ] Ícones e selo visual dentro da página
+- [x] Ícones e selo no ícone da extensão
+- [ ] Faixa de aviso dentro da página ao abrir um domínio de perigo
 - [ ] Ler mensagens abertas no WhatsApp Web e no Gmail (content script)
 - [ ] Integrar o modelo de NLP do projeto antigo, retreinado para golpes financeiros e cripto
 - [ ] Código de sessão (TOTP) validado pela API
-- [ ] Camada 3: interceptar `window.ethereum` e decodificar a transação
-- [ ] Buscar o registro na API (`REGISTRY_URL`) quando ela existir
+- [x] Camada 3: interceptar `window.ethereum` e decodificar a transação
+- [x] Buscar o registro publicado (`REGISTRY_URL`, hoje no GitHub Pages), conferido pela assinatura

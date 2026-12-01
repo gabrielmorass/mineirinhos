@@ -3,7 +3,7 @@
 Recebeu um link, uma carteira, um perfil, um áudio ou um comunicado em nome da Lina? Antes de clicar, pagar ou passar qualquer dado, confira. São três passos.
 
 1. **Copie** o que recebeu: o link, o endereço da carteira, o @ do perfil, o código do comunicado (ex.: `LN-7K3P-Q9WD`) ou a mensagem inteira.
-2. **Cole** no verificador: o botão da extensão "É oficial?" ou a página "Isto é oficial?".
+2. **Cole** no verificador: a página [Isto é oficial?](https://gabrielmorass.github.io/mineirinhos/) (sem login, sem instalar nada) ou o botão da extensão "É oficial?".
 3. **Siga** a orientação da Lina que aparece no cartão.
 
 > **Regra de ouro:** só é oficial o que aparece como **Oficial** no verificador. Logo, tom de voz, urgência ou "parece verdadeiro" não provam nada.
@@ -19,14 +19,15 @@ Recebeu um link, uma carteira, um perfil, um áudio ou um comunicado em nome da 
 
 Nenhuma análise automática transforma algo em "oficial". Só o registro assinado faz isso. Uma mensagem colada também nunca vira "oficial": o texto não se prova sozinho. O verificador confere os links, carteiras e códigos que estão dentro dela.
 
-## Os quatro jeitos de conferir
+## Os jeitos de conferir
 
 | Situação | Como conferir | Contra qual golpe | Situação no projeto |
 | --- | --- | --- | --- |
 | Está num site | Olhe o **selo** no ícone da extensão: `✓` verde só em site oficial; `!` vermelho em perigo; `?` amarelo em sinais de atenção; sem selo em site comum | Site clonado, domínio parecido (`lina-dem0`, `linademo.com.br`) | Pronto |
-| Recebeu link, carteira, perfil ou mensagem | Cole no popup da extensão ou selecione o texto e use o botão direito → "Verificar se é oficial" | Link, carteira ou perfil falso; falso assessor | Pronto na extensão. Página web: Etapa 4 |
+| Recebeu link, carteira, perfil ou mensagem | Cole no popup da extensão ou selecione o texto e use o botão direito → "Verificar se é oficial" | Link, carteira ou perfil falso; falso assessor | Pronto: na extensão e na página pública |
 | Recebeu um comunicado ou PDF | Cole o **código do comunicado** (`LN-XXXX-XXXX`). O verificador mostra o resumo oficial: se a mensagem diz outra coisa, não é nossa | Comunicado falso, inclusive com código real copiado | Pronto |
-| Alguém liga ou manda áudio "da Lina" | Peça o **código de sessão**: o app oficial mostra 6 dígitos que mudam a cada 30 s. O atendente fala o código e você confere no app | Voz clonada por IA, falso atendente | A fazer (Etapa 4.3) |
+| Alguém liga ou manda áudio "da Lina" | Peça o **código de sessão**: o app oficial mostra 6 dígitos que mudam a cada 30 s. O atendente fala o código e você confere no app | Voz clonada por IA, falso atendente | Proposto; não implementado nesta entrega |
+| Um site pede para você assinar algo na carteira | Com a extensão instalada, a Lina aparece **antes** de a carteira abrir e diz, em português, o que sai, para quem e com que risco. Na dúvida, **Cancelar** | Aprovação ilimitada, `setApprovalForAll`, Permit, assinatura cega | Pronto |
 
 ## O que a Lina nunca pede
 

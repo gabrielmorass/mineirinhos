@@ -1,6 +1,7 @@
 /**
- * URL do registro assinado publicado pela API (quando existir).
- * Enquanto for null, a extensão usa só o registro embutido em static/registry.signed.json.
- * Mesmo vindo da rede, o registro só é aceito se a assinatura conferir com a chave embutida.
+ * Registro assinado publicado junto com a página pública (GitHub Pages, a cada push na main).
+ * A extensão compara com o registro embutido e fica com o mais recente, desde que a assinatura confira
+ * com a chave embutida. Nem quem controla o servidor consegue forjar um "oficial".
+ * null = usar só o registro embutido em static/registry.signed.json.
  */
-export const REGISTRY_URL: string | null = null;
+export const REGISTRY_URL: string | null = 'https://gabrielmorass.github.io/mineirinhos/registry.signed.json';

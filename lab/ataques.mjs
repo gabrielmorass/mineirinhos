@@ -103,3 +103,32 @@ export function chaveDaCarteiraVazada() {
   if (!m) throw new Error('não achei a frase no código publicado');
   return chavePrivadaDaFrase(m[1]);
 }
+
+// ---------- conta de teste com cartão (falha 04) ----------
+
+/** Cria uma conta descartável, faz login e cadastra um cartão de teste. Só na nossa cópia local. */
+export async function contaDeTesteComCartao(base) {
+  const email = `lab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@mineirinhos.test`;
+  const password = 'Senha-de-teste-1';
+  const json = { 'content-type': 'application/json' };
+  const cad = await fetch(`${base}/api/Users`, {
+    method: 'POST',
+    headers: json,
+    body: JSON.stringify({ email, password, passwordRepeat: password, securityQuestion: { id: 1 }, securityAnswer: 'teste' }),
+  });
+  if (cad.status !== 201) throw new Error(`cadastro falhou: HTTP ${cad.status}`);
+  const l = await login(base, email, password);
+  const headers = { ...json, Authorization: `Bearer ${JSON.parse(l.body).authentication.token}` };
+  const c = await fetch(`${base}/api/Cards`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ fullName: 'Conta de Teste', cardNum: 4111111111111111, expMonth: 12, expYear: 2090 }),
+  });
+  const cartao = (await c.json()).data.id;
+  const saldo = async () => (await (await fetch(`${base}/rest/wallet/balance`, { headers })).json()).data;
+  const recarregar = async (balance) => {
+    const r = await fetch(`${base}/rest/wallet/balance`, { method: 'PUT', headers, body: JSON.stringify({ balance, paymentId: cartao }) });
+    return { status: r.status, body: await r.text() };
+  };
+  return { saldo, recarregar };
+}

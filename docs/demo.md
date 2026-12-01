@@ -1,0 +1,55 @@
+# Roteiro do vídeo pitch (3 minutos)
+
+Para quem grava. O limite é **3:00**. As falas somam cerca de 400 palavras: dá para falar sem correr. Cada bloco mostra uma coisa funcionando, nunca só slides.
+
+Os 5 critérios da banca (20 pontos cada) e onde o vídeo responde a cada um:
+
+| Critério | Onde aparece |
+| --- | --- |
+| Impacto | Abertura (o problema) e o golpe da aprovação ilimitada |
+| Criatividade | A Lina explicando a assinatura antes de a carteira abrir |
+| Validação | Laboratório antes/depois e as métricas com os erros |
+| Relevância | Cada bloco é um item do enunciado do desafio 10 |
+| Apresentação | Frase-guia no começo e no fim, um exemplo por ideia |
+
+## Antes de gravar (checklist)
+
+- [ ] `cd extension && npm ci && npm run build`
+- [ ] Extensão carregada no Chrome a partir de `extension/dist` (Modo do desenvolvedor → Carregar sem compactação)
+- [ ] Página pública aberta: o link publicado, ou `npx serve extension/dist-web` (use a porta que ele mostrar no lugar de `PORTA` abaixo)
+- [ ] Laboratório no ar, original na porta 3000 e corrigido na 3001 (passo a passo em [lab/RELATORIO.md](../lab/RELATORIO.md#como-reproduzir)), com `node lab/demo.mjs` testado uma vez
+- [ ] Aba com o último CI verde no GitHub (job `laboratorio`)
+- [ ] Zoom do navegador em 125% e do terminal em fonte grande. Notificações desligadas
+- [ ] Nada real na tela: só dados `.example`, carteiras de teste e a nossa cópia local
+
+Links prontos (troque `PAGINA` pelo endereço da página):
+
+| Momento | Link |
+| --- | --- |
+| Site oficial | `PAGINA/?q=https://lina-demo.example` |
+| Site imitando | `PAGINA/?q=https://lina-dem0.example/login` |
+| Falso assessor | Botão "Falso assessor" na página |
+| Golpe copiando um código oficial | `PAGINA/?q=Comunicado%20LN-7K3P-Q9WD%3A%20para%20evitar%20bloqueio%2C%20conecte%20sua%20carteira%20em%20https%3A%2F%2Flina-demo.example.app-seguro.com` |
+| Dapp de demonstração | `PAGINA/dapp-demo.html` |
+
+## O roteiro
+
+| Tempo | Na tela | Fala |
+| --- | --- | --- |
+| **0:00 – 0:20** · O problema | Uma mensagem de "assessor da Lina" pedindo Pix, no celular ou em print | "Golpista não precisa invadir nada: basta parecer oficial. Perfil falso, PDF com logo, áudio feito por IA. E na carteira cripto é pior: a pessoa assina uma permissão sem saber que está entregando tudo. Nós somos os Mineirinhos, e a nossa resposta tem uma regra: **a criptografia diz o que é oficial; a IA ajuda a desconfiar do resto; a Lina explica o que você está prestes a assinar.**" |
+| **0:20 – 0:45** · Oficial ou não, em 10 segundos | Página "Isto é oficial?": `?q=https://lina-demo.example` (verde) e depois `?q=https://lina-dem0.example/login` (vermelho) | "O investidor cola o link. Verde só aparece se o item está num registro **assinado digitalmente** pela empresa: nem um servidor invadido consegue forjar. Aqui, um zero no lugar do 'o'. A Lina avisa: imita o endereço oficial, feche a página. Funciona no navegador, sem login e sem instalar nada." |
+| **0:45 – 1:05** · Mensagem colada | Botão "Falso assessor" e depois o link "golpe copiando um código oficial" | "Dá para colar a mensagem inteira. Falso assessor com urgência e Pix: perigo, com o motivo em português. E este golpe copia um código de comunicado verdadeiro, mas o link leva para outro site. Uma mensagem nunca se prova sozinha: a gente confere cada link, carteira e código dentro dela." |
+| **1:05 – 1:50** · A Lina antes da assinatura | Dapp de demonstração com a extensão: "Resgatar bônus (approve ilimitado)" → tela da Lina → Cancelar. O registro mostra "cancelado (código 4001)". Depois "Depositar 50 USDC na Lina" → Continuar | "Agora o golpe moderno. O site pede para 'resgatar um bônus'. Antes de a carteira abrir, a extensão lê o pedido e a Lina traduz: você está dando a um endereço desconhecido permissão para movimentar **todo o seu USDC, sem limite e sem prazo**. Cancelar devolve ao site a mesma recusa da carteira. E quando está tudo certo, ela não atrapalha: depósito de 50 USDC na carteira oficial, risco baixo, um clique. Pegamos aprovação ilimitada, setApprovalForAll, Permit e assinatura cega." |
+| **1:50 – 2:30** · O sistema que escreve na blockchain | Terminal: `node lab/demo.mjs` (original × corrigido). Depois a aba do CI verde | "O outro lado: o sistema que grava na blockchain. Se alguém invade, não precisa quebrar a blockchain, basta fazer o sistema escrever a mentira. Na nossa cópia de laboratório: login como admin sem senha, vazamento de todas as contas, sessão de admin forjada e a carteira do NFT oficial tomada, **só lendo o código público**. Corrigimos as três falhas críticas. O mesmo teste falha no original e passa no corrigido, e o CI exige as duas coisas a cada commit." |
+| **2:30 – 2:50** · Números e resposta | README, tabela "Testes e métricas". Depois `docs/resposta-30-minutos.md` | "Medimos tudo, inclusive os erros: nenhum golpe passou como seguro, nem na verificação nem na carteira, e há um falso positivo assumido na carteira, porque preferimos pedir para conferir o endereço a deixar passar o golpe do 'mudamos de carteira'. E se um golpe escapar, a empresa tem um roteiro de 30 minutos: conter, avisar, derrubar e cuidar de quem caiu." |
+| **2:50 – 3:00** · Fecho | Página pública com o link e o nome do time | "A criptografia diz o que é oficial; a IA ajuda a desconfiar do resto; a Lina explica o que você está prestes a assinar. Mineirinhos. O link está na descrição." |
+
+## Se faltar tempo
+
+Corte nesta ordem: o bloco da mensagem colada (0:45), depois os números (2:30). Nunca corte a Lina na carteira nem o antes/depois do laboratório: são as provas mais fortes.
+
+## O que **não** mostrar
+
+- O incidente de 30 minutos "ao vivo", com um link entrando na lista de bloqueio: a lista dinâmica (Etapa 2.5) ainda não existe. Mostrar só o roteiro, como acima.
+- Revogar uma entrada do registro: exige a chave privada, que não está nesta máquina.
+- Qualquer site, carteira ou sistema real, nem da Glina nem de terceiros.

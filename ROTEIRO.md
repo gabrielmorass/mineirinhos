@@ -107,7 +107,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 ## Etapa 8 · Demo e apresentação
 
-- [ ] 8.1 Roteiro da demo em `docs/demo.md`: um caso legítimo, um golpe de link, um falso assessor, uma aprovação ilimitada, uma falha do laboratório antes e depois, e o incidente simulado de 30 minutos
+- [x] 8.1 Roteiro da demo em `docs/demo.md`: um caso legítimo, um golpe de link, um falso assessor, uma aprovação ilimitada, uma falha do laboratório antes e depois, e o incidente simulado de 30 minutos. **Feito.** O incidente fica só no roteiro (a lista de bloqueio dinâmica não existe ainda); `lab/demo.mjs` mostra o antes/depois do laboratório
 - [ ] 8.2 Tabela final de métricas: acertos, erros e taxa de falsos positivos de cada camada
 - [ ] 8.3 Slides com a frase-guia: "a criptografia diz o que é oficial; a IA ajuda a desconfiar do resto; a Lina explica o que você está prestes a assinar"
 - [ ] 8.4 Ensaio cronometrado

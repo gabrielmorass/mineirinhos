@@ -37,6 +37,8 @@ JUICE_URL=http://127.0.0.1:3000 node --test lab/testes/*.test.mjs   # falhas apa
 JUICE_URL=http://127.0.0.1:3001 node --test lab/testes/*.test.mjs   # tudo passa
 ```
 
+Para ver os ataques lado a lado (usado no vídeo): `node lab/demo.mjs`.
+
 O CI faz o mesmo a cada push e exige as duas coisas: os testes **falham** na original (prova de que detectam a falha) e **passam** na corrigida.
 
 ### Como a imagem corrigida é montada

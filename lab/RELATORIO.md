@@ -1,9 +1,23 @@
 # Relatório do laboratório
 
-**Sistema:** OWASP Juice Shop v20.5.0, a nossa cópia local (ver [README](README.md)).
-**Situação em 01/12/2026:** 6 falhas corrigidas e provadas com testes no CI (3 críticas e 3 altas). O nível médio pede pelo menos 3.
+**Sistemas:** o [cartório](cartorio/), escrito pelo time, e o OWASP Juice Shop v20.5.0, nossa cópia local (ver [README](README.md)).
+**Situação em 01/12/2026:** 11 falhas corrigidas e provadas com testes no CI, em dois sistemas: o **cartório** (escrito pelo time, 5 falhas) e o **OWASP Juice Shop** (6 falhas). O nível médio pede pelo menos 3. A organização confirmou em 01/12 que o laboratório deve ser montado pela própria equipe.
 
-## Falhas por gravidade
+## Cartório: o sistema que grava na cadeia
+
+Escrito pelo time, com falhas plantadas de propósito. Detalhes, provas e correções em [cartorio/README.md](cartorio/README.md).
+
+| # | Falha | Gravidade | O que um invasor consegue | Teste |
+| --- | --- | --- | --- | --- |
+| C2 | Gravação na cadeia sem checar quem pede | Crítica | Sem login, gravar um comunicado "oficial" falso em nome do admin | [`cartorio.test.mjs`](cartorio/testes/cartorio.test.mjs) |
+| C1 | SQL injection no login | Crítica | Entrar como admin sem senha | idem |
+| C3 | Upload de qualquer arquivo e nome | Alta | HTML com script como "comunicado"; gravar fora da pasta | idem |
+| C4 | Login sem limite de tentativas | Alta | Força bruta sem freio | idem |
+| C5 | Painel sem controle de acesso, senhas em texto puro | Alta | A atendente vê todos os usuários e as senhas | idem |
+
+Original: 11 testes falham. Corrigido: 14 passam. Lado a lado: `node lab/cartorio/demo.mjs`.
+
+## Juice Shop: falhas por gravidade
 
 | # | Falha | Gravidade | O que um invasor consegue | Situação | Teste |
 | --- | --- | --- | --- | --- | --- |

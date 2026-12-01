@@ -23,7 +23,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 2. Clique em **Falso assessor**: a mensagem inteira é analisada, com os motivos em português.
 3. Na seção **Antes de assinar**, clique em **Aprovação ilimitada** e depois em **Depósito de 50 USDC na Lina**: a Lina explica cada pedido de assinatura.
 4. Com a extensão instalada ([como instalar](#extensão-e-página-pública)), abra a [dapp de demonstração](https://gabrielmorass.github.io/mineirinhos/dapp-demo.html) e peça "Resgatar bônus": a Lina aparece **antes** da carteira.
-5. Laboratório: o [relatório](lab/RELATORIO.md) tem as 6 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
+5. Laboratório: o [cartório](lab/cartorio/README.md) mostra o sistema que grava na cadeia "escrevendo a mentira" e a correção; o [relatório](lab/RELATORIO.md) tem as 11 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
 
 ## O que entregamos
 
@@ -34,7 +34,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 | 5 mensagens falsas classificadas | [docs/mensagens-falsas.md](docs/mensagens-falsas.md) | Pronto |
 | Revisão do sistema vulnerável, sem código | [lab/revisao-inicial.md](lab/revisao-inicial.md) | Pronto |
 | Serviço que diz "oficial" ou "não reconhecido" contra um registro assinado | Extensão e página pública | Pronto |
-| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 6 falhas (3 críticas, 3 altas), com testes no CI |
+| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 11 falhas (5 críticas, 6 altas) em dois sistemas, com testes no CI |
 | Decodificação de transações, risco (baixo, atenção, perigo) e resumo da Lina | [extension/src/core/wallet/](extension/src/core/wallet/) | Pronto |
 | Interceptar a assinatura antes de a carteira abrir | [extension/src/inpage.ts](extension/src/inpage.ts) | Pronto, com teste no Chrome |
 | Casos legítimos e maliciosos, com taxa de falsos positivos | [Testes e métricas](#testes-e-métricas) | Pronto |
@@ -81,7 +81,8 @@ Tudo roda no CI do GitHub a cada push.
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Interceptação, simulação e faixa de aviso | 5 testes da interceptação + 11 da simulação + 13 conferências num Chrome real (`npm run e2e`) | Tudo passa |
 | Interceptação com carteira real | MetaMask 13.59 na [dapp de teste oficial da MetaMask](https://metamask.github.io/test-dapp/), em 01/12/2026 | A Lina aparece **antes** da MetaMask: transação (atenção) e Permit (perigo). [Prints](#interceptação-com-a-metamask) |
-| Laboratório | 27 testes contra o Juice Shop original e o corrigido | Original: **18 falham** (as falhas existem). Corrigido: **27 passam** |
+| Laboratório · cartório | 14 testes contra o original e o corrigido | Original: **11 falham** (as falhas existem). Corrigido: **14 passam** |
+| Laboratório · Juice Shop | 27 testes contra o original e o corrigido | Original: **18 falham**. Corrigido: **27 passam** |
 
 **O falso positivo da carteira:** uma transferência para a carteira de um amigo recebe "atenção" ("confira o endereço"), porque o destino não está no registro. Preferimos esse aviso a deixar passar o golpe do "a Lina mudou de carteira".
 
@@ -97,7 +98,22 @@ Teste manual com a MetaMask 13.59 (versão oficial) na dapp de teste da própria
 
 ## Laboratório de segurança
 
-O pacote vulnerável da organização não estava disponível, então usamos o **OWASP Juice Shop v20.5.0** como substituto, como o guia do desafio permite. A escolha e a versão estão documentadas em [lab/README.md](lab/README.md).
+A organização não fornece sistema: **o laboratório é montado pela equipe** (confirmado em 01/12/2026). O nosso tem duas partes, detalhadas em [lab/README.md](lab/README.md):
+
+- **[Cartório](lab/cartorio/)**, escrito pelo time: o sistema que **publica comunicados oficiais e grava o hash numa cadeia de teste local**. É a parte central do enunciado ("basta fazer o sistema escrever a mentira").
+- **OWASP Juice Shop v20.5.0**, aplicação de treino citada no guia do desafio, para login, painel, upload e banco de dados.
+
+**Cartório** (escrito pelo time, falhas plantadas e corrigidas):
+
+| # | Falha | Gravidade | O que um invasor consegue |
+| --- | --- | --- | --- |
+| C2 | Gravação na cadeia sem checar quem pede | Crítica | **Sem login, gravar na cadeia um comunicado "oficial" falso em nome do admin** |
+| C1 | SQL injection no login | Crítica | Entrar como admin sem senha |
+| C3 | Upload de qualquer arquivo e qualquer nome | Alta | Publicar HTML com script como "comunicado"; gravar fora da pasta com `../` |
+| C4 | Login sem limite de tentativas | Alta | Força bruta sem freio |
+| C5 | Painel sem controle de acesso | Alta | A atendente vê todos os usuários, com senha em texto puro |
+
+**OWASP Juice Shop** (nossa cópia):
 
 | # | Falha | Gravidade | O que um invasor consegue |
 | --- | --- | --- | --- |
@@ -108,7 +124,7 @@ O pacote vulnerável da organização não estava disponível, então usamos o *
 | 05 | [Limite de requisições](lab/falhas/05-limite-de-requisicoes.md) | Alta | Força bruta no login sem freio; limite da redefinição de senha furado com um cabeçalho falso |
 | 06 | [Senhas em MD5 e hash no token](lab/falhas/06-senhas.md) | Alta | Ler o hash da senha e o segredo do 2FA dentro do token de sessão |
 
-Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI exige que os testes **falhem** no original e **passem** no corrigido. **Só testamos a nossa cópia local**, nunca sistemas da Glina ou de terceiros.
+No cartório, a correção é o diff entre [`original/`](lab/cartorio/original/) e [`corrigido/`](lab/cartorio/corrigido/). No Juice Shop, cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). Nos dois, o CI exige que os testes **falhem** no original e **passem** no corrigido. **Só testamos a nossa cópia local**, nunca sistemas da Glina ou de terceiros.
 
 ## Limitações
 
@@ -118,7 +134,7 @@ Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI ex
 - **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Um site malicioso sofisticado pode tentar falar com a carteira por outro caminho. A carteira continua sendo a última palavra.
 - **Permissão ampla.** Para proteger a carteira em qualquer site, a extensão precisa de acesso a todos os sites `http` e `https`. Nada sai da máquina: a análise é local.
 - **Simulação limitada às funções conhecidas.** O antes e depois (saldo e permissões) vem de leituras reais feitas pela carteira da pessoa, e o depois é calculado para `approve`, `transfer`, `setApprovalForAll`, envio de ETH e `Permit`. Efeitos de contratos arbitrários não são rastreados. Como esses dados passam pela página, eles explicam, mas nunca baixam o risco. A idade do contrato também não é consultada.
-- **Laboratório além do mínimo, mas não completo.** 6 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
+- **Laboratório além do mínimo, mas não completo.** 11 falhas corrigidas em dois sistemas. A cadeia do cartório é local e simulada, não a Sepolia. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
 - **O registro é publicado como arquivo estático** (GitHub Pages), não por uma API própria. A extensão busca o publicado a cada 10 minutos e só o aceita se a assinatura conferir e se ele não for mais antigo que o atual. Uma lista de bloqueio para golpes reportados ainda não existe.
 
 ## Dependências
@@ -141,7 +157,7 @@ O edital pede que as ferramentas e as contribuições de IA sejam documentadas.
 
 - **Ferramenta:** Claude Code (Anthropic), usado como assistente de programação no editor.
 - **O que a IA fez:** escreveu a maior parte do código e dos testes, dos documentos (protocolo, roteiro de 30 minutos, mensagens classificadas, revisão e relatório do laboratório) e deste README. Também rodou as provas na nossa cópia local do laboratório.
-- **O que o time fez:** definiu a proposta, as três camadas e as prioridades; escolheu o Juice Shop como substituto; aprovou cada etapa antes de ela ir para o repositório. _(Time: completar com quem revisou o quê.)_
+- **O que o time fez:** definiu a proposta, as três camadas e as prioridades; escolheu montar o laboratório com o Juice Shop e um cartório próprio; aprovou cada etapa antes de ela ir para o repositório. _(Time: completar com quem revisou o quê.)_
 - **Como controlamos o resultado:** toda regra tem teste. Cada falha do laboratório tem um teste que falha antes e passa depois. O CI roda tudo a cada push. O gitleaks confere se nenhum segredo entrou no repositório.
 
 ## Estrutura

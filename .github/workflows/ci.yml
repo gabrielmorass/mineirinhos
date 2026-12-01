@@ -87,6 +87,25 @@ jobs:
         run: JUICE_URL=http://127.0.0.1:3001 JUICE_CONTAINER=juice-corrigido node --test lab/testes/*.test.mjs
       - name: Demonstração lado a lado (falha se algum ataque passar no corrigido)
         run: node lab/demo.mjs
+      - name: Cartório no ar (original 4000, corrigido 4001)
+        run: |
+          PORT=4000 nohup node --no-warnings lab/cartorio/original/servidor.mjs > cartorio-original.log 2>&1 &
+          PORT=4001 nohup node --no-warnings lab/cartorio/corrigido/servidor.mjs > cartorio-corrigido.log 2>&1 &
+          for porta in 4000 4001; do
+            for i in $(seq 1 30); do curl -sf "http://127.0.0.1:$porta/" > /dev/null && break; sleep 1; done
+          done
+      - name: Cartório · testes FALHAM no original
+        run: |
+          saida=$(CARTORIO_URL=http://127.0.0.1:4000 node --test lab/cartorio/testes/*.test.mjs 2>&1 || true)
+          echo "$saida" | grep -E "^ℹ (pass|fail)"
+          falhas=$(echo "$saida" | sed -n 's/^ℹ fail \([0-9]*\)/\1/p')
+          acertos=$(echo "$saida" | sed -n 's/^ℹ pass \([0-9]*\)/\1/p')
+          if [ "${falhas:-0}" -eq 0 ]; then echo "::error::Nenhum teste falhou no cartório original."; exit 1; fi
+          if [ "${acertos:-0}" -eq 0 ]; then echo "::error::Nenhum teste passou no cartório original: ele estava no ar?"; exit 1; fi
+      - name: Cartório · testes PASSAM no corrigido
+        run: CARTORIO_URL=http://127.0.0.1:4001 node --test lab/cartorio/testes/*.test.mjs
+      - name: Cartório · demonstração lado a lado
+        run: node lab/cartorio/demo.mjs
       - name: Logs em caso de erro
         if: failure()
         run: docker logs --tail 50 juice-corrigido || true

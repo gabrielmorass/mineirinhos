@@ -58,6 +58,7 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 ## Etapa 3 · Laboratório de segurança (nível médio: pelo menos 3 falhas)
 
 - [x] 3.1 Subir a nossa cópia do **OWASP Juice Shop** em `lab/sistema/` (Docker). Decisão de 30/11: o pacote da organização não foi encontrado e o guia permite uma aplicação de treino documentada como substituta. Registrar em `lab/README.md` como subir
+- [x] 3.1b **Cartório** (`lab/cartorio/`): sistema escrito pelo time que grava comunicados numa cadeia de teste local, com 5 falhas plantadas (C1 a C5) e corrigidas; versões `original/` e `corrigido/` lado a lado, 14 testes no CI. Decisão de 01/12, depois que a organização confirmou que o laboratório é montado pela equipe
 - [ ] 3.2 Varredura: OWASP ZAP contra a nossa cópia, gitleaks no código, revisão manual de login, painel, upload, banco e rotina que grava na rede de teste
 - [ ] 3.3 Para cada falha, criar `lab/falhas/NN-nome.md` com gravidade, prova na nossa cópia (requisição e print), impacto e correção. **Feitas: 01 (SQLi no login), 02 (SQLi na busca), 03 (segredos no código), 04 (saldo sem validação), 05 (limite de requisições) e 06 (senhas)**
 - [ ] 3.4 Para cada falha: escrever um teste que **falha**, corrigir e mostrar o teste **passando** (commits separados ajudam na apresentação). **Feitas: 01 a 06, no CI (job `laboratorio`). Correções em `lab/correcoes/*.patch`, imagem montada por `lab/construir.mjs`**
@@ -135,6 +136,6 @@ Pedidos do guia que ainda não cobrimos:
 
 ## Perguntas em aberto
 
-- ~~Repositório vulnerável~~: decidido em 30/11 usar o OWASP Juice Shop como substituto, documentado em `lab/README.md`
+- ~~Repositório vulnerável~~: a organização confirmou em 01/12 que não fornece sistema. Laboratório montado pelo time: OWASP Juice Shop + cartório próprio (`lab/README.md`)
 - **Dados "oficiais":** o guia pede dados sintéticos (`.example`, carteiras de teste). Mantemos os nossos fictícios
 - **Chave privada do registro:** quem guarda `keys/registry-private.pem`?

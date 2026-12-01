@@ -4,18 +4,21 @@
 
 ## Qual sistema usamos e por quê
 
-O enunciado do desafio 10 diz que a organização publica um sistema propositalmente vulnerável. Em 30/11/2026 não encontramos esse pacote no site do Hacklab. O guia do desafio prevê esse caso: "se não houver pacote fornecido pela organização, documente uma aplicação de treino escolhida como substituta". Escolhemos o **OWASP Juice Shop**, que o próprio guia cita.
+Em 01/12/2026 a organização confirmou: **ela não fornece sistema para os testes de segurança do desafio 10, e o laboratório deve ser montado pela própria equipe.** O nosso tem duas partes:
+
+1. **OWASP Juice Shop v20.5.0**, uma aplicação de treino citada no guia do desafio. Ela cobre login, painel, envio de arquivos e banco de dados. Corrigimos 6 falhas, com testes (ver [RELATORIO.md](RELATORIO.md)).
+2. **[Cartório](cartorio/)**, um sistema pequeno **escrito pelo time**, com falhas plantadas de propósito. Ele cobre o que o Juice Shop não tem: **a rotina que grava na cadeia** ("fazer o sistema escrever a mentira"). Corrigimos 5 falhas, com testes.
 
 | Item | Valor |
 | --- | --- |
 | Aplicação | [OWASP Juice Shop](https://owasp.org/projects/juice-shop) (licença MIT) |
 | Versão examinada | **v20.5.0** (tag `v20.5.0`, commit `ab1f993`) |
 | Imagem Docker | `bkimminich/juice-shop:v20.5.0` · `sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09` |
-| Por que serve | Tem as mesmas áreas do enunciado: login, painel de administração, envio de arquivos, banco de dados (SQLite) e rotinas que falam com a rede de teste Sepolia (carteira, NFT) |
+| Por que serve | Tem as mesmas áreas do enunciado: login, painel de administração, envio de arquivos, banco de dados (SQLite). As rotinas de carteira e NFT só **leem** a rede de teste Sepolia: não há rotina que grava, e por isso existe o cartório |
 
-Se a organização publicar o pacote oficial antes da entrega, avaliamos migrar e registramos a decisão aqui.
+## Como subir a nossa cópia do Juice Shop
 
-## Como subir a nossa cópia
+(O cartório não precisa de Docker: ver [cartorio/README.md](cartorio/README.md#como-rodar).)
 
 Pré-requisito: Docker.
 

@@ -10,7 +10,7 @@ Para copiar e colar em hacklabglina.com/times → **Meu projeto**. Prazo: **sext
 | Link para o repositório público | https://github.com/gabrielmorass/mineirinhos |
 | Link da solução | https://gabrielmorass.github.io/mineirinhos/ |
 
-## Resumo do projeto (1.495 de 1.500 caracteres)
+## Resumo do projeto (1.477 de 1.500 caracteres)
 
 ```text
 Golpista não precisa invadir nada: basta parecer oficial. E na carteira cripto a pessoa assina uma permissão sem saber que está entregando tudo. Nossa resposta tem três camadas.
@@ -21,7 +21,7 @@ Golpista não precisa invadir nada: basta parecer oficial. E na carteira cripto 
 
 3) Lina na carteira: antes de a carteira abrir, a extensão decodifica o pedido de assinatura e a Lina explica em português o que sai, para quem e com que risco. Barra aprovação ilimitada, setApprovalForAll, Permit e assinatura cega.
 
-No laboratório (OWASP Juice Shop, nossa cópia local), provamos e corrigimos 6 falhas: login como admin sem senha, vazamento de todas as contas, segredos no código que deixavam forjar sessões e tomar uma carteira, saldo criado do nada, força bruta sem freio e hash de senha no token. O mesmo teste falha no original e passa no corrigido, a cada commit.
+No laboratório, montado por nós, corrigimos 11 falhas em dois sistemas: um cartório nosso, que grava comunicados numa cadeia de teste e, sem login, aceitava gravar um comunicado oficial falso (a "mentira"), e o OWASP Juice Shop (admin sem senha, contas vazadas, segredos no código). Cada teste falha no original e passa no corrigido.
 
 Medimos os erros também: nenhum golpe passou como seguro nos casos testados. Inclui protocolo do investidor e roteiro de resposta em 30 minutos.
 ```
@@ -43,21 +43,21 @@ Todos os dados são fictícios (domínios .example, carteiras de teste).
 
 O QUE ENTREGAMOS, POR NÍVEL
 Fácil: protocolo do investidor, roteiro de resposta em 30 minutos, 5 mensagens falsas classificadas e revisão do sistema vulnerável sem código (pasta docs/ e lab/revisao-inicial.md).
-Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 6 falhas (3 críticas e 3 altas) demonstradas, corrigidas e testadas (lab/RELATORIO.md).
+Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 11 falhas (5 críticas e 6 altas), em dois sistemas, demonstradas, corrigidas e testadas (lab/RELATORIO.md).
 Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, simulação do antes e depois na carteira (saldo e permissões lidos da rede; aviso quando a transação falharia), interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
 
 VALIDAÇÃO
 - Verificação + heurísticas: 34 casos (14 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
 - Carteira: 21 pedidos (9 legítimos, 12 golpes): 1 falso positivo assumido (transferência para um amigo pede para conferir o endereço), 0 falso negativo.
 - Extensão num Chrome real (npm run e2e): a tela da Lina aparece antes da carteira; cancelar devolve ao site a recusa padrão (4001).
-- Laboratório: 27 testes. No Juice Shop original, 18 falham (as falhas existem). No corrigido, os 27 passam. O CI exige as duas coisas a cada commit.
+- Laboratório: no cartório, 11 de 14 testes falham no original e os 14 passam no corrigido; no Juice Shop, 18 de 27 falham no original e os 27 passam no corrigido. O CI exige as duas coisas a cada commit.
 - Erros que os testes acharam: na primeira versão, 2 das 5 mensagens falsas ficavam só em "atenção". Corrigimos com casos novos primeiro, o que revelou e eliminou um falso positivo antigo (detalhado em docs/mensagens-falsas.md).
 
 POR QUE CONFIAR NO "OFICIAL"
 O registro é assinado com Ed25519 e a chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Mensagem colada nunca vira "oficial": a gente confere cada link, carteira e código dentro dela. As heurísticas nunca promovem nada a oficial.
 
 LABORATÓRIO
-O pacote vulnerável da organização não estava disponível. Usamos o OWASP Juice Shop v20.5.0 como substituto, como o guia do desafio permite, e testamos só a nossa cópia local. Falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas), segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público) saldo da carteira sem validação (recarga de 1 bilhão sem pagar; a tela limitava o valor só no navegador) e limite de requisições (login sem freio contra força bruta; limite da redefinição de senha furado com um cabeçalho X-Forwarded-For falso) e senhas (MD5 sem sal, com o hash e o segredo do 2FA dentro do token; trocamos por scrypt com sal e limpamos o token). Cada correção é um patch pequeno e legível.
+A organização confirmou que não fornece sistema: o laboratório é montado pela equipe. O nosso tem duas partes, testadas só na nossa cópia local. (1) Um cartório escrito por nós, o sistema que publica comunicados e grava o hash numa cadeia de teste local, com 5 falhas plantadas e corrigidas: a principal é que, sem login, qualquer pessoa gravava na cadeia um comunicado "oficial" falso em nome do admin. (2) O OWASP Juice Shop v20.5.0, com 6 falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas), segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público), saldo da carteira sem validação, limite de requisições furado e senhas em MD5 dentro do token. Cada correção vem com um teste que falha antes e passa depois.
 
 LIMITAÇÕES
 Dados de demonstração; a interceptação é proteção de interface (como as extensões de segurança de carteira do mercado); a extensão pede acesso a todos os sites para proteger a carteira em qualquer lugar, mas nada sai da máquina; a simulação de saldo e permissões cobre as funções conhecidas (approve, transfer, setApprovalForAll, Permit, envio de ETH), não contratos arbitrários.
@@ -76,7 +76,7 @@ Ferramenta: Claude Code (Anthropic), usado como assistente de programação no e
 
 O que a IA fez: escreveu a maior parte do código e dos testes, dos documentos (protocolo, roteiro de 30 minutos, mensagens classificadas, revisão e relatório do laboratório) e do README. Também rodou as provas na nossa cópia local do laboratório.
 
-O que o time fez: definiu a proposta, as três camadas e as prioridades; escolheu o Juice Shop como substituto; aprovou cada etapa antes de ela ir para o repositório. [Time: completar com quem revisou o quê.]
+O que o time fez: definiu a proposta, as três camadas e as prioridades; escolheu montar o laboratório com o Juice Shop e um cartório próprio; aprovou cada etapa antes de ela ir para o repositório. [Time: completar com quem revisou o quê.]
 
 Como controlamos o resultado: toda regra tem teste; cada falha do laboratório tem um teste que falha antes e passa depois; o CI roda tudo a cada push; o gitleaks confere que nenhum segredo entrou no repositório.
 ```

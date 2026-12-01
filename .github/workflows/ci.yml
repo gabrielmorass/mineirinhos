@@ -8,6 +8,17 @@ permissions:
   contents: read
 
 jobs:
+  segredos:
+    # Nenhum segredo no git: o histórico inteiro passa pelo gitleaks a cada push.
+    # Alertas já revisados (e explicados) ficam em .gitleaksignore.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks no histórico inteiro
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --redact -v
+
   extensao:
     runs-on: ubuntu-latest
     defaults:

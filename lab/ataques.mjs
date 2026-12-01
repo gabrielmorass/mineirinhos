@@ -132,3 +132,46 @@ export async function contaDeTesteComCartao(base) {
   };
   return { saldo, recarregar };
 }
+
+// ---------- contas de teste e banco da nossa cópia (falha 06) ----------
+
+/** Cria uma conta descartável na nossa cópia e faz login. */
+export async function contaDeTeste(base, password = 'Senha-de-teste-1') {
+  const email = `lab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@mineirinhos.test`;
+  const cad = await fetch(`${base}/api/Users`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password, passwordRepeat: password, securityQuestion: { id: 1 }, securityAnswer: 'teste' }),
+  });
+  if (cad.status !== 201) throw new Error(`cadastro falhou: HTTP ${cad.status}`);
+  const l = await login(base, email, password);
+  const token = JSON.parse(l.body).authentication.token;
+  return { email, password, token, headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` } };
+}
+
+/** Conteúdo (payload) de um token JWT. Não confere assinatura: é só para ver o que vai junto. */
+export const conteudoDoToken = (token) => JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+
+/**
+ * Lê a tabela de usuários direto do banco do contêiner (só a nossa cópia local).
+ * Usa docker cp e o node:sqlite, sem dependências.
+ */
+export async function usuariosNoBanco(container) {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { DatabaseSync } = await import('node:sqlite');
+  const pasta = mkdtempSync(join(tmpdir(), 'juice-banco-'));
+  try {
+    const arquivo = join(pasta, 'juiceshop.sqlite');
+    execFileSync('docker', ['cp', `${container}:/juice-shop/data/juiceshop.sqlite`, arquivo], { env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
+    const db = new DatabaseSync(arquivo, { readOnly: true });
+    try {
+      return db.prepare('SELECT email, password FROM Users').all();
+    } finally {
+      db.close();
+    }
+  } finally {
+    rmSync(pasta, { recursive: true, force: true });
+  }
+}

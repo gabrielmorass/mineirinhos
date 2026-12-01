@@ -1,49 +1,136 @@
 # Mineirinhos · É oficial?
 
-Solução do grupo **Mineirinhos** para o desafio de verificação de comunicações e segurança do sistema que grava na blockchain.
+Solução do time **Mineirinhos** para o desafio 10 do Hacklab Glina 2026, **"Não caia no golpe nem deixe invadir"**.
 
 > A criptografia diz o que é oficial; a IA ajuda a desconfiar do resto; a Lina explica o que você está prestes a assinar.
 
-## Estrutura
+O investidor confere em segundos se um link, uma carteira, um perfil ou um comunicado é oficial. A resposta vem de um **registro assinado**, não de um palpite. Antes de qualquer assinatura na carteira, a Lina explica em português o que vai sair, para quem e com que risco. Em paralelo, encontramos, provamos e corrigimos falhas no sistema vulnerável do laboratório, com testes que provam que cada porta fechou.
 
-| Pasta | O que tem | Status |
+## Links
+
+| | |
+| --- | --- |
+| Página pública "Isto é oficial?" (sem login, sem instalar nada) | _a publicar_ |
+| Dapp de demonstração (a extensão barrando golpes na carteira) | _a publicar_ |
+| Vídeo pitch (3 min) | _a publicar_ |
+
+Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC 2606), as carteiras são de teste e nada é enviado para uma rede real.
+
+## O que entregamos
+
+| Pedido do desafio | Onde está | Situação |
 | --- | --- | --- |
-| [`extension/`](extension/) | Extensão de navegador (Chrome, Manifest V3): selo, verificação, heurísticas | Em desenvolvimento |
-| `api/` | Serviço que publica o registro assinado e a página "Isto é oficial?" | A fazer |
-| `lab/` | Nossa cópia do sistema vulnerável, relatório, correções e testes | A fazer |
-| `wallet/` | Decodificação e simulação de transações (camada 3) | A fazer |
-| [`docs/`](docs/) | Proposta, protocolo e roteiro de resposta | Em andamento |
+| Protocolo de verificação do investidor | [docs/protocolo-investidor.md](docs/protocolo-investidor.md) | Pronto |
+| Resposta da empresa nos primeiros 30 minutos | [docs/resposta-30-minutos.md](docs/resposta-30-minutos.md) | Pronto |
+| 5 mensagens falsas classificadas | [docs/mensagens-falsas.md](docs/mensagens-falsas.md) | Pronto |
+| Revisão do sistema vulnerável, sem código | [lab/revisao-inicial.md](lab/revisao-inicial.md) | Pronto |
+| Serviço que diz "oficial" ou "não reconhecido" contra um registro assinado | Extensão e página pública | Pronto |
+| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 3 falhas críticas, com testes no CI |
+| Decodificação de transações, risco (baixo, atenção, perigo) e resumo da Lina | [extension/src/core/wallet/](extension/src/core/wallet/) | Pronto |
+| Interceptar a assinatura antes de a carteira abrir | [extension/src/inpage.ts](extension/src/inpage.ts) | Pronto, com teste no Chrome |
+| Casos legítimos e maliciosos, com taxa de falsos positivos | [Testes e métricas](#testes-e-métricas) | Pronto |
 
-## As três camadas
+## Como funciona
 
-1. **Registro assinado:** a única fonte de "oficial". A empresa assina com Ed25519 e a chave pública vai embutida na extensão. Nem um servidor invadido consegue forjar um "oficial".
-2. **Heurísticas + NLP:** só analisam o que **não** está no registro. Graduam o risco (baixo, atenção, perigo), mas nunca dizem "oficial".
-3. **Carteira:** intercepta o pedido de assinatura, decodifica e explica em português (a fazer).
+1. **Registro assinado (a única fonte de "oficial").** A empresa lista domínios, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519. A chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Se a assinatura falhar ou o registro estiver vencido, a resposta é "não consigo confirmar", nunca um selo.
+2. **Heurísticas (desconfiar do resto).** Só analisam o que **não** está no registro: domínio parecido (`lina-dem0`), domínio oficial embutido (`lina-demo.example.app-seguro.com`), truque do `@` na URL, perfil imitando, pedido de código ou de frase de recuperação, urgência junto com Pix. Elas graduam o risco, mas nunca dizem "oficial".
+3. **Lina na carteira.** A extensão envolve o `window.ethereum`. Quando um site pede uma assinatura, a extensão decodifica o pedido (`approve`, `setApprovalForAll`, `Permit`/`Permit2`, `eth_sign`, entre outros), classifica o risco e mostra a explicação **antes de a carteira abrir**. "Cancelar" devolve ao site o erro padrão de recusa (4001).
 
-## Rodando a extensão
+Tudo roda no navegador da pessoa: o que ela cola ou assina não é enviado para servidor nenhum.
 
-Pré-requisito: Node.js 24 ou mais novo.
+## Como reproduzir
+
+Pré-requisitos: Node.js 24. Para o laboratório: Docker. Para o teste de ponta a ponta: Google Chrome.
+
+### Extensão e página pública
 
 ```bash
 cd extension
-npm install
-npm test          # testes automatizados
-npm run build     # gera extension/dist/
+npm ci
+npm run typecheck
+npm test            # testes do registro, das heurísticas e da carteira
+npm run build       # dist/ (extensão) e dist-web/ (página pública + dapp de demonstração)
+npm run e2e         # Chrome de verdade com a extensão: tela da Lina, cancelar (4001) e continuar
 ```
 
-No Chrome: `chrome://extensions` → ative o **Modo do desenvolvedor** → **Carregar sem compactação** → escolha `extension/dist`.
+- **Extensão:** `chrome://extensions` → ative o **Modo do desenvolvedor** → **Carregar sem compactação** → `extension/dist`.
+- **Página pública:** qualquer servidor estático na pasta `extension/dist-web` (por exemplo, `npx serve extension/dist-web`). Para ver a interceptação, abra `dapp-demo.html` com a extensão instalada.
 
-Para testar, abra o popup e cole os exemplos de [`extension/test/fixtures/casos.ts`](extension/test/fixtures/casos.ts). Todos os dados são fictícios: os domínios `.example` são reservados e não abrem nenhum site.
+### Laboratório
+
+O passo a passo completo está em [lab/RELATORIO.md](lab/RELATORIO.md#como-reproduzir). Em resumo: sobe o OWASP Juice Shop original e a nossa versão corrigida, só em `127.0.0.1`, e roda os mesmos testes contra as duas.
+
+## Testes e métricas
+
+Tudo roda no CI do GitHub a cada push.
+
+| Camada | O que é testado | Resultado |
+| --- | --- | --- |
+| Registro assinado | Assinatura válida, adulteração, chave errada, registro vencido ou "do futuro", entrada revogada | Recusa todos os casos inválidos. É determinístico: se errar, é bug |
+| Verificação + heurísticas | 31 casos: 11 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
+| Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
+| Interceptação | 5 testes da lógica + 8 conferências num Chrome real (`npm run e2e`) | Tudo passa |
+| Laboratório | 11 testes contra o Juice Shop original e o corrigido | Original: **7 falham** (as falhas existem). Corrigido: **11 passam** |
+
+**O falso positivo da carteira:** uma transferência para a carteira de um amigo recebe "atenção" ("confira o endereço"), porque o destino não está no registro. Preferimos esse aviso a deixar passar o golpe do "a Lina mudou de carteira".
+
+**Onde a extensão ainda erra para menos:** duas das 5 mensagens falsas ficam em "atenção" quando uma pessoa diria "perigo": o link encurtado dentro de uma mensagem e a mensagem "mudamos de carteira". Detalhes em [docs/mensagens-falsas.md](docs/mensagens-falsas.md#pontos-a-melhorar).
+
+## Laboratório de segurança
+
+O pacote vulnerável da organização não estava disponível, então usamos o **OWASP Juice Shop v20.5.0** como substituto, como o guia do desafio permite. A escolha e a versão estão documentadas em [lab/README.md](lab/README.md).
+
+| # | Falha | Gravidade | O que um invasor consegue |
+| --- | --- | --- | --- |
+| 01 | [SQL injection no login](lab/falhas/01-login-sqli.md) | Crítica | Entrar como administrador sem senha |
+| 02 | [SQL injection na busca](lab/falhas/02-busca-sqli.md) | Crítica | Ler e-mails e hashes de senha de todos, sem login |
+| 03 | [Segredos no código](lab/falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público |
+
+Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI exige que os testes **falhem** no original e **passem** no corrigido. **Só testamos a nossa cópia local**, nunca sistemas da Glina ou de terceiros.
+
+## Limitações
+
+- **Dados de demonstração.** O registro, as carteiras e os tokens são fictícios. Num uso real, a empresa publicaria o próprio registro assinado.
+- **"Não reconhecido" não é "golpe comprovado".** Significa só que o item não está no registro. A extensão diz isso com essas palavras.
+- **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Um site malicioso sofisticado pode tentar falar com a carteira por outro caminho. A carteira continua sendo a última palavra.
+- **Permissão ampla.** Para proteger a carteira em qualquer site, a extensão precisa de acesso a todos os sites `http` e `https`. Nada sai da máquina: a análise é local.
+- **Sem simulação na rede.** A Lina decodifica e classifica o pedido, mas ainda não simula saldo e permissões antes e depois, nem consulta a idade do contrato.
+- **Laboratório no nível médio.** 3 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
+- **Página pública e extensão usam o registro que vai junto delas.** Ainda não há uma API publicando o registro. A troca é simples: o endereço fica em `extension/src/config.ts`, e o registro baixado continua sendo conferido pela assinatura.
+
+## Dependências
+
+- **Extensão e página:** nenhuma dependência em execução. Para desenvolver: TypeScript, esbuild e vitest (ver [extension/package.json](extension/package.json)).
+- **Laboratório:** Docker, OWASP Juice Shop v20.5.0 (licença MIT, imagem fixada por digest) e Node.js 24 (`node:test`).
+- **Teste de ponta a ponta:** Google Chrome, controlado pelo protocolo de depuração do próprio Chrome, sem bibliotecas extras.
+
+## Fontes
+
+- [Guia do desafio 10 do Hacklab Glina](https://hacklabglina.com/) (revisão de 28/10/2026)
+- [OWASP Juice Shop](https://owasp.org/projects/juice-shop), aplicação de treino usada no laboratório
+- [EIP-1193](https://eips.ethereum.org/EIPS/eip-1193) (provedor de carteira), [EIP-6963](https://eips.ethereum.org/EIPS/eip-6963) (vários provedores), [EIP-2612](https://eips.ethereum.org/EIPS/eip-2612) (Permit) e [Permit2](https://github.com/Uniswap/permit2)
+- [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) e [BIP-32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki), usados para provar a falha 03
+- [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032) (Ed25519) e [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606) (domínios `.example`)
+
+## Uso de IA
+
+O edital pede que as ferramentas e as contribuições de IA sejam documentadas.
+
+- **Ferramenta:** Claude Code (Anthropic), usado como assistente de programação no editor.
+- **O que a IA fez:** escreveu a maior parte do código e dos testes, dos documentos (protocolo, roteiro de 30 minutos, mensagens classificadas, revisão e relatório do laboratório) e deste README. Também rodou as provas na nossa cópia local do laboratório.
+- **O que o time fez:** definiu a proposta, as três camadas e as prioridades; escolheu o Juice Shop como substituto; aprovou cada etapa antes de ela ir para o repositório. _(Time: completar com quem revisou o quê.)_
+- **Como controlamos o resultado:** toda regra tem teste. Cada falha do laboratório tem um teste que falha antes e passa depois. O CI roda tudo a cada push. O gitleaks confere se nenhum segredo entrou no repositório.
+
+## Estrutura
+
+| Pasta | O que tem |
+| --- | --- |
+| [extension/](extension/) | Extensão (Chrome, Manifest V3), página pública, dapp de demonstração e testes |
+| [lab/](lab/) | Laboratório: revisão, falhas, correções, testes e relatório |
+| [docs/](docs/) | Proposta, protocolo do investidor, resposta em 30 minutos e mensagens falsas |
+| [ROTEIRO.md](ROTEIRO.md) | Plano de trabalho, etapa por etapa |
 
 ## Registro e chaves
 
-- Itens oficiais: [`extension/registry/registry.source.json`](extension/registry/registry.source.json)
-- Depois de editar: `npm run sign`, que gera `extension/static/registry.signed.json`
-- A chave privada fica em `keys/registry-private.pem`, **fora do git**. Só quem tem a chave consegue assinar. Para gerar uma nova: `npm run keygen -- --force` (isso troca a chave pública embutida e exige assinar de novo).
-
-## Regras do time
-
-- **Laboratório:** testamos **só a nossa cópia** do sistema vulnerável. Nunca a de outro time nem a da organização.
-- Nenhum segredo no código. Use `.env` (fora do git).
-- Todo bug corrigido ganha um teste que falha antes e passa depois.
-- Caso novo de golpe ou de falso positivo: adicione em `casos.ts` antes de mexer na regra.
+- Itens oficiais: [extension/registry/registry.source.json](extension/registry/registry.source.json). Depois de editar: `npm run sign`, que gera `extension/static/registry.signed.json`.
+- A chave privada fica em `keys/registry-private.pem`, **fora do git**. Só quem tem a chave consegue assinar.

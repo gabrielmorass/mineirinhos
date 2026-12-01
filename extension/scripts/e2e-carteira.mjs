@@ -49,6 +49,8 @@ const chrome = spawn(
     '--no-first-run',
     '--no-default-browser-check',
     '--window-size=1000,900',
+    // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
+    ...(process.env.CI ? ['--no-sandbox'] : []),
     'about:blank',
   ],
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },

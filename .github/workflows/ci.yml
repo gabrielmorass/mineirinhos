@@ -24,6 +24,15 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Ponta a ponta no Chrome (a Lina aparece antes da carteira)
+        run: npm run e2e -- ../e2e-prints
+      - name: Prints do teste de ponta a ponta
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-prints
+          path: e2e-prints
+          if-no-files-found: ignore
 
   laboratorio:
     # Prova de cada correção: os mesmos testes falham no Juice Shop original e passam no corrigido.

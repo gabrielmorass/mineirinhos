@@ -52,7 +52,10 @@ function perguntar(method: string, params: unknown): Promise<Decisao> {
 // ---------- window.ethereum ----------
 
 function proteger(provider: unknown): void {
-  if (provider && !jaProtegido(provider) && !protegerProvider(provider, perguntar)) {
+  if (!provider || jaProtegido(provider)) return;
+  if (protegerProvider(provider, perguntar)) {
+    console.info('[Mineirinhos] carteira protegida: a Lina vai aparecer antes de cada pedido de assinatura.');
+  } else {
     console.warn('[Mineirinhos] não consegui proteger este provedor de carteira.');
   }
 }

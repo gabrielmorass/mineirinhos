@@ -14,7 +14,7 @@ Descobrir senhas de verdade a partir de qualquer vazamento, e **sem quebrar nada
 
 - **O token de sessão leva o hash MD5 da senha e o `totpSecret`**, o segredo que gera os códigos do segundo fator. O token é só base64, não é cifrado. Quem o vê (num log, numa extensão maliciosa, num XSS) lê os dois.
 - **A troca de senha devolve o usuário inteiro na resposta**, com o hash da senha nova.
-- **No banco, a senha é MD5 sem sal.** MD5 é rápido demais: `0192023a7bbd73250516f069df18b500` é `admin123` e aparece em qualquer busca na internet. Sem sal, duas pessoas com a mesma senha têm o mesmo hash: quebrou uma, quebrou todas.
+- **No banco, a senha é MD5 sem sal.** MD5 é rápido demais: o hash do admin (`0192023a…`) é `admin123` e aparece em qualquer busca na internet. Sem sal, duas pessoas com a mesma senha têm o mesmo hash: quebrou uma, quebrou todas.
 
 Somado à falha 02 (que vazava a tabela de usuários), isso transformava um vazamento de banco em senhas na mão do invasor.
 
@@ -33,9 +33,9 @@ const token = security.authorize(authenticatedUser)
 
 | O que olhamos | O que aparece |
 | --- | --- |
-| Conteúdo do token do admin (base64) | `"password":"0192023a7bbd73250516f069df18b500"` (MD5 de `admin123`) e `"totpSecret"` |
-| Resposta de `GET /rest/user/change-password` | `{"user":{…,"password":"5ff4548895c2aa0ea7c5e7e5331b8a26",…}}` |
-| Banco da nossa cópia (`docker cp` + `node:sqlite`) | Admin: `0192023a7bbd73250516f069df18b500`. Duas contas com a mesma senha: o mesmo hash |
+| Conteúdo do token do admin (base64) | `"password":"0192023a…"` (o MD5 de `admin123`, truncado aqui) e `"totpSecret"` |
+| Resposta de `GET /rest/user/change-password` | `{"user":{…,"password":"5ff45488…",…}}` (hash truncado aqui) |
+| Banco da nossa cópia (`docker cp` + `node:sqlite`) | Admin: `0192023a…` (MD5, truncado aqui). Duas contas com a mesma senha: o mesmo hash |
 
 ## Correção
 

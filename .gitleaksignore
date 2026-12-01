@@ -1,0 +1,7 @@
+# Alertas do gitleaks já revisados pelo time. Não são segredos.
+#
+# Commit 1e1e5c0 (lab/falhas/06-senhas.md, linhas 36 e 37): hashes MD5 citados como evidência da falha 06.
+# Um é o MD5 da senha de treino pública do Juice Shop ("admin123"); o outro, de uma conta de teste
+# criada na nossa cópia local. Foram truncados no commit seguinte.
+1e1e5c0c988c6315d43a37d902401ea8a684e059:lab/falhas/06-senhas.md:generic-api-key:36
+1e1e5c0c988c6315d43a37d902401ea8a684e059:lab/falhas/06-senhas.md:generic-api-key:37

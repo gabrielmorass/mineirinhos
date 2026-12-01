@@ -1,5 +1,6 @@
 import type { Registry } from '../core/registry.ts';
 import type { Verdict } from '../core/verify.ts';
+import type { WalletVerdict } from '../core/wallet/analyze.ts';
 
 // Cartão do veredito, usado pelo popup e pela página "Isto é oficial?".
 // Todo texto entra via textContent: nada vindo de fora é interpretado como HTML.
@@ -66,6 +67,36 @@ export function renderVerdict(v: Verdict, opts: RenderOptions = {}): HTMLElement
   }
   if (!compact && v.status === 'oficial' && registry) {
     card.append(el('p', 'card-registry', registryLine(registry)));
+  }
+  return card;
+}
+
+/** Tela da Lina antes da carteira abrir: o que vai acontecer, o risco e os motivos. */
+export function renderWalletVerdict(v: WalletVerdict): HTMLElement {
+  const card = el('div', 'card wallet');
+  card.dataset.risk = v.risk;
+
+  const head = el('div', 'card-head');
+  head.append(el('span', 'pill risk', RISK_LABEL[v.risk]), el('span', 'pill method', v.method));
+  card.append(head);
+  card.append(el('p', 'card-title', v.title));
+
+  const msg = el('p', 'card-msg');
+  msg.append(el('strong', undefined, 'Lina: '), document.createTextNode(v.summary));
+  card.append(msg);
+
+  if (v.reasons.length > 0) {
+    const ul = el('ul', 'signals');
+    for (const s of v.reasons.slice(0, 5)) ul.append(el('li', `signal ${s.risk}`, s.reason));
+    card.append(ul);
+  }
+  if (v.details.length > 0) {
+    const det = el('details', 'tx-details');
+    det.append(el('summary', undefined, 'O que a carteira vai receber (decodificado)'));
+    const dl = el('dl');
+    for (const d of v.details) dl.append(el('dt', undefined, d.label), el('dd', undefined, d.value));
+    det.append(dl);
+    card.append(det);
   }
   return card;
 }

@@ -153,3 +153,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .foot { font-size: 13px; color: var(--muted); margin-top: 24px; }
 .foot p { margin: 4px 0; }
 code { font-size: 0.95em; }
+
+/* camada da carteira */
+.section-title { font-size: 20px; margin: 0 0 4px; }
+.lead.small { font-size: 15px; margin: 0 0 12px; }
+#tx-result { margin: 14px 0 0; }
+.pill.method { color: var(--muted) !important; font-family: ui-monospace, Consolas, monospace; font-weight: 500; }
+.tx-details { margin-top: 10px; font-size: 13px; }
+.tx-details summary { cursor: pointer; color: var(--muted); }
+.tx-details dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; }
+.tx-details dt { color: var(--muted); }
+.tx-details dd { margin: 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.form-error { color: var(--bad); margin: 0; }

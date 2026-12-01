@@ -46,6 +46,26 @@
 
       <p id="registry-status" class="registry-status">Carregando o registro oficial…</p>
 
+      <section class="panel" aria-labelledby="tx-title">
+        <h2 id="tx-title" class="section-title">Antes de assinar na carteira</h2>
+        <p class="lead small">
+          Um site pediu para você assinar algo? A Lina lê o pedido e diz, em português, o que sai da sua carteira, para
+          quem e por quê. Na extensão isso acontece antes de a carteira abrir; aqui você testa com pedidos de exemplo.
+        </p>
+        <form id="tx-form" autocomplete="off">
+          <label for="tx-input">Pedido de assinatura (JSON, como o site envia para a carteira)</label>
+          <textarea id="tx-input" rows="6" maxlength="20000" spellcheck="false" placeholder='{"method": "eth_sendTransaction", "origin": "https://…", "params": [{"to": "0x…", "data": "0x…"}]}'></textarea>
+          <div class="actions">
+            <button type="submit">Explicar</button>
+          </div>
+          <div class="examples-wrap">
+            <span class="hint">Exemplos:</span>
+            <div id="tx-examples" class="examples"></div>
+          </div>
+        </form>
+        <div id="tx-result" class="result" aria-live="polite"></div>
+      </section>
+
       <section class="panel how">
         <h2>Como ler a resposta</h2>
         <ul class="legend">

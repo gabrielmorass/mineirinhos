@@ -68,14 +68,14 @@ Tudo roda no CI do GitHub a cada push.
 | Camada | O que é testado | Resultado |
 | --- | --- | --- |
 | Registro assinado | Assinatura válida, adulteração, chave errada, registro vencido ou "do futuro", entrada revogada | Recusa todos os casos inválidos. É determinístico: se errar, é bug |
-| Verificação + heurísticas | 31 casos: 11 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
+| Verificação + heurísticas | 34 casos: 14 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Interceptação | 5 testes da lógica + 8 conferências num Chrome real (`npm run e2e`) | Tudo passa |
 | Laboratório | 11 testes contra o Juice Shop original e o corrigido | Original: **7 falham** (as falhas existem). Corrigido: **11 passam** |
 
 **O falso positivo da carteira:** uma transferência para a carteira de um amigo recebe "atenção" ("confira o endereço"), porque o destino não está no registro. Preferimos esse aviso a deixar passar o golpe do "a Lina mudou de carteira".
 
-**Onde a extensão ainda erra para menos:** duas das 5 mensagens falsas ficam em "atenção" quando uma pessoa diria "perigo": o link encurtado dentro de uma mensagem e a mensagem "mudamos de carteira". Detalhes em [docs/mensagens-falsas.md](docs/mensagens-falsas.md#pontos-a-melhorar).
+**Um erro que os testes acharam e corrigimos:** na primeira versão, 2 das 5 mensagens falsas ficavam só em "atenção" (link encurtado e "mudamos de carteira"). Ao corrigir, os casos legítimos novos revelaram um falso positivo antigo: "urgente" sozinho, numa conversa comum, gerava alerta. Detalhes em [docs/mensagens-falsas.md](docs/mensagens-falsas.md#como-corrigimos-m2-e-m3).
 
 ## Laboratório de segurança
 

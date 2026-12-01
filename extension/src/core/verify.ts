@@ -191,17 +191,43 @@ function verifyText(raw: string, text: string, registry: Registry): Verdict {
     .map((item) => verify(item, registry))
     // Um "@fulano" qualquer na conversa não é suspeito; só importa se for oficial ou imitação.
     .filter((d) => d.kind !== 'profile' || d.status !== 'nao_reconhecido' || d.risk === 'perigo');
-  const signals: Signal[] = [...analyzeText(text)];
+  let signals: Signal[] = [...analyzeText(text)];
+  let linkQueEsconde = false;
+  let carteiraDesconhecida = false;
 
   for (const d of details) {
     if (d.status === 'oficial') continue;
     const top = d.signals[0];
     if (d.risk === 'perigo' && top) signals.push({ ...top, id: `${top.id}:${d.input}` });
     else if (d.kind === 'url') {
-      signals.push({ id: `link-nao-oficial:${d.input}`, risk: 'atencao', reason: `Link fora da lista oficial: ${d.input}` });
+      // Encurtador, terminação suspeita, IP...: o motivo do próprio link aparece para o investidor.
+      if (top) linkQueEsconde = true;
+      const reason = top ? `${top.reason} (${d.input})` : `Link fora da lista oficial: ${d.input}`;
+      signals.push({ id: `link-nao-oficial:${d.input}`, risk: 'atencao', reason });
     } else if (d.kind === 'wallet') {
+      if (d.status === 'nao_reconhecido') carteiraDesconhecida = true;
       signals.push({ id: `carteira:${d.input}`, risk: 'atencao', reason: 'Traz uma carteira que não é da Lina.' });
     }
+  }
+
+  const ids = new Set(signals.map((s) => s.id));
+  if (ids.has('troca-de-carteira') && carteiraDesconhecida) {
+    signals.push({
+      id: 'troca-de-carteira-com-endereco',
+      risk: 'perigo',
+      reason: 'Diz que a carteira mudou e já traz um endereço fora do registro oficial. É golpe clássico: a carteira oficial só muda no registro.',
+    });
+  }
+  if (ids.has('urgencia') && linkQueEsconde) {
+    signals.push({
+      id: 'pressa-mais-link-escondido',
+      risk: 'perigo',
+      reason: 'Junta pressa com um link que esconde o destino real.',
+    });
+  }
+  // Pressa sozinha (sem link, carteira ou pedido) não é golpe: "a reunião começou, entra!".
+  if (signals.length === 1 && signals[0]?.id === 'urgencia' && details.every((d) => d.status === 'oficial')) {
+    signals = [];
   }
 
   const sorted = sortSignals(signals);

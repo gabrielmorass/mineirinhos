@@ -47,11 +47,11 @@ Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro
 Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
 
 VALIDAÇÃO
-- Verificação + heurísticas: 31 casos (11 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
+- Verificação + heurísticas: 34 casos (14 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
 - Carteira: 21 pedidos (9 legítimos, 12 golpes): 1 falso positivo assumido (transferência para um amigo pede para conferir o endereço), 0 falso negativo.
 - Extensão num Chrome real (npm run e2e): a tela da Lina aparece antes da carteira; cancelar devolve ao site a recusa padrão (4001).
 - Laboratório: 11 testes. No Juice Shop original, 7 falham (as falhas existem). No corrigido, os 11 passam. O CI exige as duas coisas a cada commit.
-- Erros que mostramos: 2 das 5 mensagens falsas ficam em "atenção", não em "perigo" (detalhado em docs/mensagens-falsas.md).
+- Erros que os testes acharam: na primeira versão, 2 das 5 mensagens falsas ficavam só em "atenção". Corrigimos com casos novos primeiro, o que revelou e eliminou um falso positivo antigo (detalhado em docs/mensagens-falsas.md).
 
 POR QUE CONFIAR NO "OFICIAL"
 O registro é assinado com Ed25519 e a chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Mensagem colada nunca vira "oficial": a gente confere cada link, carteira e código dentro dela. Heurística e IA nunca promovem nada a oficial.

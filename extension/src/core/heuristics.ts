@@ -185,6 +185,12 @@ const TEXT_RULES: TextRule[] = [
     reason: 'Pede para "conectar" ou "validar" a carteira, um golpe comum para roubar permissões.',
   },
   {
+    id: 'troca-de-carteira',
+    risk: 'atencao',
+    re: /(mud(ou|amos|aram|amos de)|troc(ou|amos|aram)) (de |a |o |nossa |nosso |sua |seu )?(carteira|wallet|endere[cç]o (de dep[oó]sito|da carteira)|chave pix)|nova carteira|novo endere[cç]o (de dep[oó]sito|da carteira)/iu,
+    reason: 'Diz que a carteira ou o endereço de depósito mudou.',
+  },
+  {
     id: 'urgencia',
     risk: 'atencao',
     re: /urgente|imediatamente|[uú]ltimas? horas|expira (hoje|em \d)|ser[aá] (bloquead|suspens|cancelad|encerrad)|bloqueio (da|de) (sua )?conta|prazo final|agora mesmo/iu,

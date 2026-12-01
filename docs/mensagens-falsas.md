@@ -8,12 +8,12 @@ Todas estão em [`extension/test/fixtures/casos.ts`](../extension/test/fixtures/
 | # | Golpe | Classificação manual | Extensão | Acertou? |
 | --- | --- | --- | --- | --- |
 | M1 | Falso suporte pedindo código SMS | Perigo | **Perigo** | Sim |
-| M2 | Atualização cadastral com link encurtado | Perigo | **Atenção** | Parcial: alerta, mas abaixo do esperado |
-| M3 | "Mudamos de carteira" | Perigo | **Atenção** | Parcial: alerta, mas abaixo do esperado |
+| M2 | Atualização cadastral com link encurtado | Perigo | **Perigo** | Sim (depois do ajuste de 01/12) |
+| M3 | "Mudamos de carteira" | Perigo | **Perigo** | Sim (depois do ajuste de 01/12) |
 | M4 | Bônus com perfil imitando | Perigo | **Perigo** | Sim |
 | M5 | Reembolso pedindo para conectar a carteira | Perigo | **Perigo** | Sim |
 
-Nenhuma das cinco passou como "baixo" (0 falso negativo) e nenhuma virou "oficial". Duas ficaram em "atenção" quando um humano diria "perigo". Os detalhes estão em [Pontos a melhorar](#pontos-a-melhorar).
+As cinco dão "perigo" e nenhuma virou "oficial". Na primeira versão, M2 e M3 ficavam só em "atenção". O ajuste, e o falso positivo que ele revelou, estão em [Como corrigimos M2 e M3](#como-corrigimos-m2-e-m3).
 
 ## M1 · Falso suporte pedindo código SMS
 
@@ -28,18 +28,18 @@ Nenhuma das cinco passou como "baixo" (0 falso negativo) e nenhuma virou "oficia
 
 > Lina informa: seu cadastro está desatualizado e sua conta será suspensa. Atualize em https://bit.ly/lina-cadastro
 
-- **Veredito:** não reconhecido · **atenção**
-- **Motivos da extensão:** cria urgência ("será suspensa"); link fora da lista oficial.
-- **Fala da Lina:** "Fique atento: Cria urgência para você agir sem pensar. Antes de agir, confira cada link e código aqui."
+- **Veredito:** não reconhecido · **perigo**
+- **Motivos da extensão:** junta pressa com um link que esconde o destino real; cria urgência ("será suspensa"); link encurtado (bit.ly).
+- **Fala da Lina:** "Essa mensagem tem sinais fortes de golpe. Junta pressa com um link que esconde o destino real. Não clique, não pague e não passe códigos."
 - **Por que é golpe:** ameaça de suspensão mais link escondido por encurtador. O destino real fica oculto.
 
 ## M3 · "Mudamos de carteira"
 
 > A Lina mudou de carteira! A partir de hoje, envie seus depósitos em USDT para 0x9f2c4e8a1b3d5f7e9a0c2b4d6f8e1a3c5b7d9f0e. A antiga não funciona mais.
 
-- **Veredito:** não reconhecido · **atenção**
-- **Motivo da extensão:** traz uma carteira que não é da Lina.
-- **Fala da Lina:** "Fique atento: Traz uma carteira que não é da Lina. Antes de agir, confira cada link e código aqui."
+- **Veredito:** não reconhecido · **perigo**
+- **Motivos da extensão:** diz que a carteira mudou e já traz um endereço fora do registro; traz uma carteira que não é da Lina.
+- **Fala da Lina:** "Essa mensagem tem sinais fortes de golpe. Diz que a carteira mudou e já traz um endereço fora do registro oficial. É golpe clássico: a carteira oficial só muda no registro. Não clique, não pague e não passe códigos."
 - **Por que é golpe:** troca de carteira de depósito é anunciada pelo registro oficial, não por mensagem. Quem envia para essa carteira perde o dinheiro.
 
 ## M4 · Bônus com perfil imitando
@@ -60,11 +60,20 @@ Nenhuma das cinco passou como "baixo" (0 falso negativo) e nenhuma virou "oficia
 - **Fala da Lina:** "Essa mensagem tem sinais fortes de golpe. Pede para "conectar" ou "validar" a carteira, um golpe comum para roubar permissões. Não clique, não pague e não passe códigos."
 - **Por que é golpe:** a "autorização" costuma ser uma aprovação ilimitada que permite esvaziar a carteira. A camada da carteira (Etapa 6) vai explicar exatamente o que seria assinado.
 
-## Pontos a melhorar
+## Como corrigimos M2 e M3
 
-Seguindo o princípio 5 do roteiro, os casos já estão em `casos.ts` com o veredito atual. Para mudar a regra, primeiro trocamos o risco esperado no caso, vemos o teste falhar e então ajustamos a heurística.
+Seguimos o princípio 5 do roteiro: primeiro mudamos o risco esperado de M2 e M3 para "perigo" em `casos.ts` e vimos o teste falhar. Junto, acrescentamos 3 mensagens **legítimas** parecidas, para a correção não criar alarmes falsos:
 
-- **M2:** o sinal de encurtador existe para links soltos, mas dentro de uma mensagem colada o link aparece só como "fora da lista oficial". Proposta: repassar o sinal `encurtador` do link para a mensagem e tratar "urgência + link não oficial" como perigo.
-- **M3:** "mudamos de carteira" / "nova carteira" + carteira fora do registro é um padrão clássico. Proposta: regra de texto `troca-de-carteira` que, junto de uma carteira não reconhecida, vira perigo.
+- "Lembrete da Lina: nunca mudamos de carteira por mensagem…" (negação)
+- "Urgente: a reunião do time começou agora mesmo…" (pressa, sem link)
+- "Lina informa: o novo app já está disponível. Atualize em https://lina-demo.example/app" (link oficial)
 
-Antes de subir qualquer uma das duas, conferir que os casos legítimos continuam em "baixo" (o teste de métricas já cobre isso).
+**Isso revelou um falso positivo que já existia:** a conversa sobre a reunião recebia "atenção" só por ter "urgente". Pressa sozinha não é golpe.
+
+As regras novas, em `extension/src/core/`:
+
+- **Troca de carteira:** "mudamos de carteira", "nova carteira" e parecidos. Junto de uma carteira fora do registro, vira perigo. Respeita a negação ("nunca mudamos").
+- **Pressa + link que esconde o destino** (encurtador, terminação suspeita, IP): perigo. O motivo do próprio link passa a aparecer na mensagem.
+- **Pressa sozinha**, sem link, carteira ou pedido, deixa de ser alerta.
+
+Resultado: 34 casos (14 legítimos e 20 golpes), com 0 falso positivo e 0 falso negativo.

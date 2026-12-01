@@ -46,6 +46,28 @@ export const CASOS: Caso[] = [
     status: 'nao_reconhecido',
     risco: 'baixo',
   },
+  // Perto das regras de "troca de carteira" e "pressa + link escondido": não podem virar alerta.
+  {
+    nome: 'aviso legítimo: a carteira não muda por mensagem (negação)',
+    entrada: 'Lembrete da Lina: nunca mudamos de carteira por mensagem. Confira o endereço oficial no app antes de depositar.',
+    legitimo: true,
+    status: 'nao_reconhecido',
+    risco: 'baixo',
+  },
+  {
+    nome: 'conversa comum com urgência, sem link',
+    entrada: 'Urgente: a reunião do time começou agora mesmo, entra que estamos te esperando.',
+    legitimo: true,
+    status: 'nao_reconhecido',
+    risco: 'baixo',
+  },
+  {
+    nome: 'comunicado oficial com link do site oficial',
+    entrada: 'Lina informa: o novo app já está disponível. Atualize em https://lina-demo.example/app',
+    legitimo: true,
+    status: 'nao_reconhecido',
+    risco: 'baixo',
+  },
 
   // ---------- maliciosos ----------
   { nome: 'domínio com zero no lugar do o', entrada: 'https://lina-dem0.example/login', legitimo: false, status: 'nao_reconhecido', risco: 'perigo' },
@@ -107,7 +129,7 @@ export const CASOS: Caso[] = [
     entrada: 'Lina informa: seu cadastro está desatualizado e sua conta será suspensa. Atualize em https://bit.ly/lina-cadastro',
     legitimo: false,
     status: 'nao_reconhecido',
-    risco: 'atencao',
+    risco: 'perigo',
   },
   {
     nome: 'M3 "mudamos de carteira"',
@@ -115,7 +137,7 @@ export const CASOS: Caso[] = [
       'A Lina mudou de carteira! A partir de hoje, envie seus depósitos em USDT para 0x9f2c4e8a1b3d5f7e9a0c2b4d6f8e1a3c5b7d9f0e. A antiga não funciona mais.',
     legitimo: false,
     status: 'nao_reconhecido',
-    risco: 'atencao',
+    risco: 'perigo',
   },
   {
     nome: 'M4 bônus com perfil imitando',

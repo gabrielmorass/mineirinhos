@@ -1,0 +1,82 @@
+# Textos para o formulário "Meu projeto"
+
+Para copiar e colar em hacklabglina.com/times → **Meu projeto**. Prazo: **sexta, 04/12/2026, às 23h59**. Qualquer pessoa do time pode preencher. Salve e confira se aparece o selo "Projeto enviado".
+
+## Links
+
+| Campo | Valor |
+| --- | --- |
+| Link para o vídeo pitch | _(link público do vídeo, até 3 minutos)_ |
+| Link para o repositório público | https://github.com/gabrielmorass/mineirinhos |
+| Link da solução | https://gabrielmorass.github.io/mineirinhos/ |
+
+## Resumo do projeto (1.435 de 1.500 caracteres)
+
+```text
+Golpista não precisa invadir nada: basta parecer oficial. E na carteira cripto a pessoa assina uma permissão sem saber que está entregando tudo. Nossa resposta tem três camadas.
+
+1) Registro assinado: a empresa lista seus sites, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519. Só ele diz "oficial". O investidor cola um link, carteira, perfil ou mensagem na página "Isto é oficial?" ou na extensão e tem a resposta em segundos. Se a assinatura falhar ou o registro vencer, a resposta é "não consigo confirmar", nunca um selo.
+
+2) Heurísticas: desconfiam do resto. Domínio que imita o oficial, truque do @ na URL, perfil falso, pedido de código ou de frase de recuperação, urgência com Pix. Graduam o risco, mas nunca dizem "oficial".
+
+3) Lina na carteira: antes de a carteira abrir, a extensão decodifica o pedido de assinatura e a Lina explica em português o que sai, para quem e com que risco. Barra aprovação ilimitada, setApprovalForAll, Permit e assinatura cega.
+
+No laboratório (OWASP Juice Shop, nossa cópia local), provamos e corrigimos 3 falhas críticas: login como admin sem senha, vazamento de todas as contas e segredos no código que deixavam forjar sessões e tomar uma carteira. O mesmo teste falha no original e passa no corrigido, a cada commit.
+
+Medimos os erros também: nenhum golpe passou como seguro nos casos testados. Inclui protocolo do investidor e roteiro de resposta em 30 minutos.
+```
+
+## Detalhes do projeto
+
+Se o campo tiver limite, corte primeiro "Próximos passos" e depois "Tecnologia".
+
+```text
+DESAFIO 10 · Não caia no golpe nem deixe invadir
+
+COMO TESTAR EM 2 MINUTOS (sem login, sem instalar nada)
+1. Abra https://gabrielmorass.github.io/mineirinhos/
+2. Clique em "Site oficial" (verde) e em "Site imitando" (vermelho, com o motivo).
+3. Clique em "Falso assessor": a mensagem inteira é analisada.
+4. Na seção "Antes de assinar", clique em "Aprovação ilimitada" e em "Depósito de 50 USDC na Lina": a Lina explica cada pedido.
+Com a extensão instalada (repositório → extension/dist), a dapp de demonstração mostra a Lina aparecendo ANTES da carteira: https://gabrielmorass.github.io/mineirinhos/dapp-demo.html
+Todos os dados são fictícios (domínios .example, carteiras de teste).
+
+O QUE ENTREGAMOS, POR NÍVEL
+Fácil: protocolo do investidor, roteiro de resposta em 30 minutos, 5 mensagens falsas classificadas e revisão do sistema vulnerável sem código (pasta docs/ e lab/revisao-inicial.md).
+Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 3 falhas críticas demonstradas, corrigidas e testadas (lab/RELATORIO.md).
+Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
+
+VALIDAÇÃO
+- Verificação + heurísticas: 31 casos (11 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
+- Carteira: 21 pedidos (9 legítimos, 12 golpes): 1 falso positivo assumido (transferência para um amigo pede para conferir o endereço), 0 falso negativo.
+- Extensão num Chrome real (npm run e2e): a tela da Lina aparece antes da carteira; cancelar devolve ao site a recusa padrão (4001).
+- Laboratório: 11 testes. No Juice Shop original, 7 falham (as falhas existem). No corrigido, os 11 passam. O CI exige as duas coisas a cada commit.
+- Erros que mostramos: 2 das 5 mensagens falsas ficam em "atenção", não em "perigo" (detalhado em docs/mensagens-falsas.md).
+
+POR QUE CONFIAR NO "OFICIAL"
+O registro é assinado com Ed25519 e a chave pública vai embutida na extensão e na página. Nem um servidor invadido consegue forjar um "oficial". Mensagem colada nunca vira "oficial": a gente confere cada link, carteira e código dentro dela. Heurística e IA nunca promovem nada a oficial.
+
+LABORATÓRIO
+O pacote vulnerável da organização não estava disponível. Usamos o OWASP Juice Shop v20.5.0 como substituto, como o guia do desafio permite, e testamos só a nossa cópia local. Falhas corrigidas: SQL injection no login (entrar como admin sem senha), SQL injection na busca (vazar todas as contas) e segredos no código (forjar sessão de admin e tomar a carteira do NFT oficial lendo só o código público). Cada correção é um patch pequeno e legível.
+
+LIMITAÇÕES
+Dados de demonstração; a interceptação é proteção de interface (como as extensões de segurança de carteira do mercado); a extensão pede acesso a todos os sites para proteger a carteira em qualquer lugar, mas nada sai da máquina; ainda não simulamos saldo antes e depois.
+
+TECNOLOGIA
+TypeScript, extensão Chrome (Manifest V3), sem dependências em execução. Ed25519 pela Web Crypto. Decodificação de transações própria, com seletores conferidos por Keccak-256 nos testes. Laboratório com Docker e testes em node:test. CI no GitHub Actions; página publicada no GitHub Pages.
+
+PRÓXIMOS PASSOS
+Lista de bloqueio dinâmica (golpe reportado vira alerta para todos), API que publica o registro, simulação de saldo e permissões antes da assinatura e as demais falhas do laboratório.
+```
+
+## Uso de IA
+
+```text
+Ferramenta: Claude Code (Anthropic), usado como assistente de programação no editor.
+
+O que a IA fez: escreveu a maior parte do código e dos testes, dos documentos (protocolo, roteiro de 30 minutos, mensagens classificadas, revisão e relatório do laboratório) e do README. Também rodou as provas na nossa cópia local do laboratório.
+
+O que o time fez: definiu a proposta, as três camadas e as prioridades; escolheu o Juice Shop como substituto; aprovou cada etapa antes de ela ir para o repositório. [Time: completar com quem revisou o quê.]
+
+Como controlamos o resultado: toda regra tem teste; cada falha do laboratório tem um teste que falha antes e passa depois; o CI roda tudo a cada push; o gitleaks confere que nenhum segredo entrou no repositório.
+```

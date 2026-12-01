@@ -10,9 +10,10 @@ O investidor confere em segundos se um link, uma carteira, um perfil ou um comun
 
 | | |
 | --- | --- |
-| Página pública "Isto é oficial?" (sem login, sem instalar nada) | _a publicar_ |
-| Dapp de demonstração (a extensão barrando golpes na carteira) | _a publicar_ |
+| Página pública "Isto é oficial?" (sem login, sem instalar nada) | https://gabrielmorass.github.io/mineirinhos/ |
+| Dapp de demonstração (a extensão barrando golpes na carteira) | https://gabrielmorass.github.io/mineirinhos/dapp-demo.html |
 | Vídeo pitch (3 min) | _a publicar_ |
+| Repositório | https://github.com/gabrielmorass/mineirinhos |
 
 Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC 2606), as carteiras são de teste e nada é enviado para uma rede real.
 

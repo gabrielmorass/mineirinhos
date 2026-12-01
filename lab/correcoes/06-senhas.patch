@@ -1,0 +1,142 @@
+diff --git a/lib/insecurity.ts b/lib/insecurity.ts
+index be6ffa2..d5a98bd 100644
+--- a/lib/insecurity.ts
++++ b/lib/insecurity.ts
+@@ -54,6 +54,43 @@ interface IAuthenticatedUsers {
+ }
+ 
+ export const hash = (data: string) => crypto.createHash('md5').update(data).digest('hex')
++
++// Correção Mineirinhos (falha 06): senhas com scrypt (lento, com sal por usuário), em vez de MD5 sem sal.
++// scrypt está na lista da OWASP para guardar senhas (com Argon2id e bcrypt) e já vem no Node:
++// não exige instalar nada na imagem. Formato: scrypt$N$r$p$sal$hash (base64).
++const SCRYPT = { N: 16384, r: 8, p: 1, tamanho: 32 }
++
++export function hashSenha (senha: string): string {
++  const sal = crypto.randomBytes(16)
++  const h = crypto.scryptSync(senha, sal, SCRYPT.tamanho, { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p })
++  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${sal.toString('base64')}$${h.toString('base64')}`
++}
++
++// Hash de uma senha qualquer: quando o e-mail não existe, comparamos com ele mesmo assim,
++// para a resposta demorar o mesmo tempo e não entregar quais e-mails estão cadastrados.
++const HASH_FALSO = hashSenha(crypto.randomBytes(16).toString('hex'))
++
++export function verificarSenha (senha: string, guardado: string | undefined | null): boolean {
++  const partes = (typeof guardado === 'string' && guardado.startsWith('scrypt$') ? guardado : HASH_FALSO).split('$')
++  const [, N, r, p, sal, esperado] = partes
++  const alvo = Buffer.from(esperado ?? '', 'base64')
++  const h = crypto.scryptSync(String(senha), Buffer.from(sal ?? '', 'base64'), alvo.length, { N: Number(N), r: Number(r), p: Number(p) })
++  return guardado === partes.join('$') && crypto.timingSafeEqual(h, alvo)
++}
++
++// O token de sessão vai para o navegador (é só base64, não é cifrado): nada de senha nem segredo do 2FA.
++export function semSegredos<T> (obj: T): T {
++  if (!obj || typeof obj !== 'object') return obj
++  const copia = JSON.parse(JSON.stringify(obj))
++  for (const alvo of [copia, copia.data]) {
++    if (alvo && typeof alvo === 'object') {
++      delete alvo.password
++      delete alvo.totpSecret
++    }
++  }
++  return copia
++}
++
+ {{linha-original:lib/insecurity.ts:42}}
+ 
+ export const cutOffPoisonNullByte = (str: string) => {
+@@ -66,7 +103,7 @@ export const cutOffPoisonNullByte = (str: string) => {
+ 
+ export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)
+ export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)
+-export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
++export const authorize = (user = {}) => jwt.sign(semSegredos(user), privateKey, { expiresIn: '6h', algorithm: 'RS256' })
+ export const verify = (token: string) => token ? (jws.verify as ((token: string, secret: string) => boolean))(token, publicKey) : false
+ export const decode = (token: string) => { return jws.decode(token)?.payload }
+ 
+diff --git a/models/user.ts b/models/user.ts
+index 054fd23..b7d4685 100644
+--- a/models/user.ts
++++ b/models/user.ts
+@@ -70,7 +70,8 @@ const UserModelInit = (sequelize: Sequelize) => { // vuln-code-snippet start wea
+       password: {
+         type: DataTypes.STRING,
+         set (clearTextPassword: string) {
+-          this.setDataValue('password', security.hash(clearTextPassword)) // vuln-code-snippet vuln-line weakPasswordChallenge
++          // Correção Mineirinhos (falha 06): scrypt com sal, em vez de MD5 sem sal.
++          this.setDataValue('password', security.hashSenha(clearTextPassword))
+         }
+       }, // vuln-code-snippet end weakPasswordChallenge
+       role: {
+diff --git a/routes/2fa.ts b/routes/2fa.ts
+index 389714b..a61fa4c 100644
+--- a/routes/2fa.ts
++++ b/routes/2fa.ts
+@@ -104,7 +104,7 @@ export async function setup (req: Request, res: Response) {
+ 
+     const { password, setupToken, initialToken } = req.body
+ 
+-    if (user.password !== security.hash(password)) {
++    if (!security.verificarSenha(password, user.password)) { // Correção Mineirinhos (falha 06)
+       throw new Error('Password doesnt match stored password')
+     }
+ 
+@@ -149,7 +149,7 @@ export async function disable (req: Request, res: Response) {
+ 
+     const { password } = req.body
+ 
+-    if (user.password !== security.hash(password)) {
++    if (!security.verificarSenha(password, user.password)) { // Correção Mineirinhos (falha 06)
+       throw new Error('Password doesnt match stored password')
+     }
+ 
+diff --git a/routes/changePassword.ts b/routes/changePassword.ts
+index bef4d8e..4d2eaa6 100644
+--- a/routes/changePassword.ts
++++ b/routes/changePassword.ts
+@@ -36,7 +36,8 @@ export function changePassword () {
+       return
+     }
+ 
+-    if (currentPassword && security.hash(currentPassword) !== loggedInUser.data.password) {
++    // Correção Mineirinhos (falha 06): confere a senha atual com scrypt.
++    if (currentPassword && !security.verificarSenha(currentPassword, loggedInUser.data.password)) {
+       res.status(401).send(res.__('Current password is not correct.'))
+       return
+     }
+@@ -53,7 +54,8 @@ export function changePassword () {
+         challenges.changePasswordBenderChallenge,
+         () => user.id === 3 && !currentPassword && user.password === security.hash('slurmCl4ssic')
+       )
+-      res.json({ user })
++      // Correção Mineirinhos (falha 06): a resposta não devolve o hash da senha nem o segredo do 2FA.
++      res.json({ user: security.semSegredos(user.toJSON()) })
+     } catch (error) {
+       next(error)
+     }
+diff --git a/routes/login.ts b/routes/login.ts
+index a9b7043..4170451 100644
+--- a/routes/login.ts
++++ b/routes/login.ts
+@@ -33,13 +33,17 @@ export function login () {
+     verifyPreLoginChallenges(req) // vuln-code-snippet hide-line
+     // Correção Mineirinhos (falha 01): parâmetros no lugar de texto colado no SQL.
+     // O e-mail digitado é sempre tratado como dado, nunca como parte do comando.
+-    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', {
+-      replacements: { email: String(req.body.email ?? ''), password: security.hash(String(req.body.password ?? '')) },
++    // Correção Mineirinhos (falha 06): busca pelo e-mail e confere a senha com scrypt (tempo constante),
++    // em vez de comparar um MD5 dentro do SQL.
++    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND deletedAt IS NULL', {
++      replacements: { email: String(req.body.email ?? '') },
+       model: UserModel,
+       plain: true
+     })
+       .then((authenticatedUser) => { // vuln-code-snippet neutral-line loginAdminChallenge loginBenderChallenge loginJimChallenge
+-        const user = utils.queryResultToJson(authenticatedUser)
++        const encontrado = utils.queryResultToJson(authenticatedUser)
++        const senhaConfere = security.verificarSenha(String(req.body.password ?? ''), encontrado.data?.password)
++        const user = senhaConfere ? encontrado : { data: undefined as any }
+         if (user.data?.id && user.data.totpSecret !== '') {
+           res.status(401).json({
+             status: 'totp_token_required',

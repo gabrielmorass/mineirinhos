@@ -66,14 +66,14 @@ jobs:
       - name: Testes FALHAM no original (detectam as falhas)
         # Exige falhas (os testes detectam) E acertos (o original estava no ar: login e busca normais passam).
         run: |
-          saida=$(JUICE_URL=http://127.0.0.1:3000 node --test lab/testes/*.test.mjs 2>&1 || true)
+          saida=$(JUICE_URL=http://127.0.0.1:3000 JUICE_CONTAINER=juice-original node --test lab/testes/*.test.mjs 2>&1 || true)
           echo "$saida" | grep -E "^ℹ (pass|fail)"
           falhas=$(echo "$saida" | sed -n 's/^ℹ fail \([0-9]*\)/\1/p')
           acertos=$(echo "$saida" | sed -n 's/^ℹ pass \([0-9]*\)/\1/p')
           if [ "${falhas:-0}" -eq 0 ]; then echo "::error::Nenhum teste falhou no original: eles não detectam as falhas."; exit 1; fi
           if [ "${acertos:-0}" -eq 0 ]; then echo "::error::Nenhum teste passou no original: o servidor estava no ar?"; exit 1; fi
       - name: Testes PASSAM no corrigido
-        run: JUICE_URL=http://127.0.0.1:3001 node --test lab/testes/*.test.mjs
+        run: JUICE_URL=http://127.0.0.1:3001 JUICE_CONTAINER=juice-corrigido node --test lab/testes/*.test.mjs
       - name: Demonstração lado a lado (falha se algum ataque passar no corrigido)
         run: node lab/demo.mjs
       - name: Logs em caso de erro

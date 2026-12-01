@@ -1,7 +1,7 @@
 // Demonstração para o vídeo: os mesmos ataques contra o Juice Shop ORIGINAL e o CORRIGIDO, lado a lado.
 // Uso (com as duas cópias no ar, ver RELATORIO.md): node lab/demo.mjs
 // Alvos: ORIGINAL_URL (padrão http://127.0.0.1:3000) e CORRIGIDO_URL (padrão http://127.0.0.1:3001).
-import { abrirCarteira, alvoLocal, buscar, chaveDaCarteiraVazada, contaDeTesteComCartao, listarUsuarios, login, tokenDeAdminForjado, UNION_USUARIOS } from './ataques.mjs';
+import { abrirCarteira, alvoLocal, buscar, chaveDaCarteiraVazada, contaDeTesteComCartao, conteudoDoToken, listarUsuarios, login, tokenDeAdminForjado, UNION_USUARIOS } from './ataques.mjs';
 
 const ALVOS = [
   ['ORIGINAL', alvoLocal(process.env.ORIGINAL_URL ?? 'http://127.0.0.1:3000')],
@@ -56,6 +56,27 @@ const ATAQUES = [
       return saldo >= 1_000_000_000
         ? [true, `SALDO CRIADO DO NADA: ${saldo.toLocaleString('pt-BR')}`]
         : [false, `recusada (HTTP ${r.status}), saldo ${saldo}`];
+    },
+  },
+  {
+    titulo: '05 · 15 senhas erradas seguidas no login (força bruta)',
+    async rodar(base) {
+      const email = `forca-bruta-${Date.now()}@mineirinhos.test`;
+      for (let i = 0; i < 15; i++) {
+        const r = await login(base, email, `chute-${i}`);
+        if (r.status === 429) return [false, `bloqueado na tentativa ${i + 1} (HTTP 429)`];
+      }
+      return [true, '15 TENTATIVAS SEM BLOQUEIO'];
+    },
+  },
+  {
+    titulo: '06 · O que vai dentro do token de sessão do admin',
+    async rodar(base) {
+      const l = await login(base, 'admin@juice-sh.op', 'admin123');
+      const { data } = conteudoDoToken(JSON.parse(l.body).authentication.token);
+      return data.password
+        ? [true, `HASH DA SENHA NO TOKEN: ${data.password} (MD5 de "admin123")`]
+        : [false, 'token sem senha e sem segredo do 2FA'];
     },
   },
 ];

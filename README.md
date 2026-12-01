@@ -23,7 +23,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 2. Clique em **Falso assessor**: a mensagem inteira é analisada, com os motivos em português.
 3. Na seção **Antes de assinar**, clique em **Aprovação ilimitada** e depois em **Depósito de 50 USDC na Lina**: a Lina explica cada pedido de assinatura.
 4. Com a extensão instalada ([como instalar](#extensão-e-página-pública)), abra a [dapp de demonstração](https://gabrielmorass.github.io/mineirinhos/dapp-demo.html) e peça "Resgatar bônus": a Lina aparece **antes** da carteira.
-5. Laboratório: o [relatório](lab/RELATORIO.md) tem as 5 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
+5. Laboratório: o [relatório](lab/RELATORIO.md) tem as 6 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
 
 ## O que entregamos
 
@@ -34,7 +34,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 | 5 mensagens falsas classificadas | [docs/mensagens-falsas.md](docs/mensagens-falsas.md) | Pronto |
 | Revisão do sistema vulnerável, sem código | [lab/revisao-inicial.md](lab/revisao-inicial.md) | Pronto |
 | Serviço que diz "oficial" ou "não reconhecido" contra um registro assinado | Extensão e página pública | Pronto |
-| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 5 falhas (3 críticas, 2 altas), com testes no CI |
+| Laboratório: pelo menos 3 falhas demonstradas, corrigidas e testadas | [lab/RELATORIO.md](lab/RELATORIO.md) | 6 falhas (3 críticas, 3 altas), com testes no CI |
 | Decodificação de transações, risco (baixo, atenção, perigo) e resumo da Lina | [extension/src/core/wallet/](extension/src/core/wallet/) | Pronto |
 | Interceptar a assinatura antes de a carteira abrir | [extension/src/inpage.ts](extension/src/inpage.ts) | Pronto, com teste no Chrome |
 | Casos legítimos e maliciosos, com taxa de falsos positivos | [Testes e métricas](#testes-e-métricas) | Pronto |
@@ -79,7 +79,7 @@ Tudo roda no CI do GitHub a cada push.
 | Verificação + heurísticas | 34 casos: 14 legítimos e 20 maliciosos (links, carteiras, perfis, códigos, mensagens) | **0 falso positivo, 0 falso negativo** |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Interceptação | 5 testes da lógica + 8 conferências num Chrome real (`npm run e2e`) | Tudo passa |
-| Laboratório | 21 testes contra o Juice Shop original e o corrigido | Original: **15 falham** (as falhas existem). Corrigido: **21 passam** |
+| Laboratório | 27 testes contra o Juice Shop original e o corrigido | Original: **18 falham** (as falhas existem). Corrigido: **27 passam** |
 
 **O falso positivo da carteira:** uma transferência para a carteira de um amigo recebe "atenção" ("confira o endereço"), porque o destino não está no registro. Preferimos esse aviso a deixar passar o golpe do "a Lina mudou de carteira".
 
@@ -96,6 +96,7 @@ O pacote vulnerável da organização não estava disponível, então usamos o *
 | 03 | [Segredos no código](lab/falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público |
 | 04 | [Saldo da carteira sem validação](lab/falhas/04-saldo-sem-validacao.md) | Alta | Criar saldo do nada: uma recarga de 1 bilhão, sem pagar |
 | 05 | [Limite de requisições](lab/falhas/05-limite-de-requisicoes.md) | Alta | Força bruta no login sem freio; limite da redefinição de senha furado com um cabeçalho falso |
+| 06 | [Senhas em MD5 e hash no token](lab/falhas/06-senhas.md) | Alta | Ler o hash da senha e o segredo do 2FA dentro do token de sessão |
 
 Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI exige que os testes **falhem** no original e **passem** no corrigido. **Só testamos a nossa cópia local**, nunca sistemas da Glina ou de terceiros.
 
@@ -107,7 +108,7 @@ Cada correção é um patch pequeno em [lab/correcoes/](lab/correcoes/). O CI ex
 - **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Um site malicioso sofisticado pode tentar falar com a carteira por outro caminho. A carteira continua sendo a última palavra.
 - **Permissão ampla.** Para proteger a carteira em qualquer site, a extensão precisa de acesso a todos os sites `http` e `https`. Nada sai da máquina: a análise é local.
 - **Sem simulação na rede.** A Lina decodifica e classifica o pedido, mas ainda não simula saldo e permissões antes e depois, nem consulta a idade do contrato.
-- **Laboratório além do mínimo, mas não completo.** 5 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
+- **Laboratório além do mínimo, mas não completo.** 6 falhas corrigidas. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
 - **O registro é publicado como arquivo estático** (GitHub Pages), não por uma API própria. A extensão busca o publicado a cada 10 minutos e só o aceita se a assinatura conferir e se ele não for mais antigo que o atual. Uma lista de bloqueio para golpes reportados ainda não existe.
 
 ## Dependências

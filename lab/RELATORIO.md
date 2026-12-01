@@ -1,7 +1,7 @@
 # Relatório do laboratório
 
 **Sistema:** OWASP Juice Shop v20.5.0, a nossa cópia local (ver [README](README.md)).
-**Situação em 01/12/2026:** 5 falhas corrigidas e provadas com testes no CI (3 críticas e 2 altas). O nível médio pede pelo menos 3.
+**Situação em 01/12/2026:** 6 falhas corrigidas e provadas com testes no CI (3 críticas e 3 altas). O nível médio pede pelo menos 3.
 
 ## Falhas por gravidade
 
@@ -12,13 +12,15 @@
 | 03 | [Segredos no código](falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público | Corrigida | [`segredos.test.mjs`](testes/segredos.test.mjs) |
 | 04 | [Saldo da carteira sem validação](falhas/04-saldo-sem-validacao.md) | Alta | Criar saldo do nada (1 bilhão), recarga negativa, texto virando número | Corrigida | [`carteira.test.mjs`](testes/carteira.test.mjs) |
 | 05 | [Limite de requisições](falhas/05-limite-de-requisicoes.md) | Alta | Força bruta no login sem freio; limite da redefinição de senha furado trocando o `X-Forwarded-For` | Corrigida | [`limite.test.mjs`](testes/limite.test.mjs) |
+| 06 | [Senhas em MD5 e hash no token](falhas/06-senhas.md) | Alta | Ler o hash da senha (e o segredo do 2FA) dentro do token de sessão; MD5 sem sal quebrado numa busca | Corrigida | [`senhas.test.mjs`](testes/senhas.test.mjs) |
 
-Ainda abertas, da [revisão inicial](revisao-inicial.md): senhas em MD5 (alta), cadastro como admin (alta, a confirmar), upload de arquivos (alta) e arquivos expostos (média).
+Ainda abertas, da [revisão inicial](revisao-inicial.md): cadastro como admin (alta, a confirmar), upload de arquivos (alta) e arquivos expostos (média).
 
 Pendências anotadas:
 
 - O tratador de erros genérico mostra detalhes internos (mensagens do banco) para quem está de fora.
 - A biblioteca de sessão é antiga e não fixa o algoritmo do token (risco de troca de algoritmo).
+- Outra chave escrita no código: a do HMAC, em `lib/insecurity.ts`.
 
 ## Como reproduzir
 
@@ -35,8 +37,8 @@ node lab/construir.mjs                         # aplica lab/correcoes/*.patch �
 docker run -d --name juice-corrigido -p 127.0.0.1:3001:3000 mineirinhos/juice-shop:corrigido
 
 # mesmos testes nas duas versões
-JUICE_URL=http://127.0.0.1:3000 node --test lab/testes/*.test.mjs   # falhas aparecem (testes de segurança falham)
-JUICE_URL=http://127.0.0.1:3001 node --test lab/testes/*.test.mjs   # tudo passa
+JUICE_URL=http://127.0.0.1:3000 JUICE_CONTAINER=juice-original  node --test lab/testes/*.test.mjs   # falhas aparecem
+JUICE_URL=http://127.0.0.1:3001 JUICE_CONTAINER=juice-corrigido node --test lab/testes/*.test.mjs   # tudo passa
 ```
 
 Para ver os ataques lado a lado (usado no vídeo): `node lab/demo.mjs`.

@@ -1,0 +1,49 @@
+diff --git a/lib/insecurity.ts b/lib/insecurity.ts
+index b6039a8..be6ffa2 100644
+--- a/lib/insecurity.ts
++++ b/lib/insecurity.ts
+@@ -17,8 +17,23 @@ import * as utils from './utils'
+ // @ts-expect-error FIXME no typescript definitions for z85 :(
+ import * as z85 from 'z85'
+ 
+-export const publicKey = fs ? fs.readFileSync('encryptionkeys/jwt.pub', 'utf8') : 'placeholder-public-key'
+-{{linha-original:lib/insecurity.ts:21}}
++// Correção Mineirinhos (falha 03): a chave que assina as sessões não fica mais no código.
++// Vem de JWT_PRIVATE_KEY/JWT_PUBLIC_KEY (.env, cofre). Sem elas, gera um par novo a cada execução:
++// ninguém conhece a chave, e o custo é que as sessões caem quando o servidor reinicia.
++function carregarChavesDeSessao (): { privateKey: string, publicKey: string } {
++  const privada = process.env.JWT_PRIVATE_KEY
++  const publica = process.env.JWT_PUBLIC_KEY
++  // No .env a chave costuma vir numa linha só, com "\n" escrito: volta para quebras de linha de verdade.
++  if (privada && publica) return { privateKey: privada.replace(/\\n/g, '\n'), publicKey: publica.replace(/\\n/g, '\n') }
++  return crypto.generateKeyPairSync('rsa', {
++    modulusLength: 2048,
++    publicKeyEncoding: { type: 'spki', format: 'pem' },
++    privateKeyEncoding: { type: 'pkcs1', format: 'pem' }
++  })
++}
++const chavesDeSessao = carregarChavesDeSessao()
++export const publicKey = chavesDeSessao.publicKey
++const privateKey = chavesDeSessao.privateKey
+ 
+ interface ResponseWithUser {
+   status?: string
+diff --git a/routes/checkKeys.ts b/routes/checkKeys.ts
+index 43bd553..d2bfe64 100644
+--- a/routes/checkKeys.ts
++++ b/routes/checkKeys.ts
+@@ -7,7 +7,13 @@ export function checkKeys () {
+   return async (req: Request, res: Response) => {
+     try {
+       const { HDNodeWallet } = await import('ethers')
+-{{linha-original:routes/checkKeys.ts:10}}
++      // Correção Mineirinhos (falha 03): a frase de recuperação da carteira não fica no código.
++      // Vem de WALLET_MNEMONIC (.env, cofre). Sem ela, a rota se recusa a funcionar.
++      const mnemonic = process.env.WALLET_MNEMONIC
++      if (!mnemonic) {
++        res.status(503).json({ success: false, message: 'Carteira de treino não configurada neste servidor.' })
++        return
++      }
+       const mnemonicWallet = HDNodeWallet.fromPhrase(mnemonic)
+       const privateKey = mnemonicWallet.privateKey
+       const publicKey = mnemonicWallet.publicKey

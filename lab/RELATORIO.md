@@ -1,7 +1,7 @@
 # Relatório do laboratório
 
 **Sistema:** OWASP Juice Shop v20.5.0, a nossa cópia local (ver [README](README.md)).
-**Situação em 30/11/2026:** 2 falhas críticas corrigidas e provadas com testes. A meta do nível médio é 3.
+**Situação em 30/11/2026:** 3 falhas críticas corrigidas e provadas com testes no CI. Isso cumpre a meta do nível médio (pelo menos 3).
 
 ## Falhas por gravidade
 
@@ -9,10 +9,14 @@
 | --- | --- | --- | --- | --- | --- |
 | 01 | [SQL injection no login](falhas/01-login-sqli.md) | Crítica | Entrar como admin sem senha | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
 | 02 | [SQL injection na busca](falhas/02-busca-sqli.md) | Crítica | Ler e-mails e hashes de senha de todos, sem login | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
+| 03 | [Segredos no código](falhas/03-segredos-no-codigo.md) | Crítica | Forjar sessão de admin e tomar a carteira do NFT oficial só lendo o código público | Corrigida | [`segredos.test.mjs`](testes/segredos.test.mjs) |
 
-Próximas, da [revisão inicial](revisao-inicial.md): segredos no código (crítica), saldo da carteira sem validação (alta), limite de requisições contornável (alta).
+Próximas, da [revisão inicial](revisao-inicial.md): saldo da carteira sem validação (alta) e limite de requisições contornável (alta).
 
-Pendência anotada: o tratador de erros genérico mostra detalhes internos (mensagens do banco) para quem está de fora.
+Pendências anotadas:
+
+- O tratador de erros genérico mostra detalhes internos (mensagens do banco) para quem está de fora.
+- A biblioteca de sessão é antiga e não fixa o algoritmo do token (risco de troca de algoritmo).
 
 ## Como reproduzir
 

@@ -43,7 +43,16 @@ try {
   }
   execFileSync('git', ['init', '-q'], { cwd: src });
   for (const p of patches) {
-    execFileSync('git', ['apply', '--whitespace=nowarn', join(PATCHES, p)], { cwd: src, stdio: 'inherit' });
+    // Linhas removidas que continham segredo ficam no patch como {{linha-original:arquivo:N}}:
+    // assim nenhum segredo do sistema vulnerável entra no nosso git. Recolocamos a linha a partir da tag.
+    const texto = readFileSync(join(PATCHES, p), 'utf8').replace(/\{\{linha-original:([^:}]+):(\d+)\}\}/g, (_, arq, n) => {
+      const linha = git('show', `${TAG}:${arq}`).split('\n')[Number(n) - 1];
+      if (linha === undefined) throw new Error(`${p}: linha ${n} de ${arq} não existe na ${TAG}`);
+      return linha;
+    });
+    const resolvido = join(work, p);
+    writeFileSync(resolvido, texto);
+    execFileSync('git', ['apply', '--whitespace=nowarn', resolvido], { cwd: src, stdio: 'inherit' });
     console.log(`patch aplicado: ${p}`);
   }
 

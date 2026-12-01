@@ -24,3 +24,47 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  laboratorio:
+    # Prova de cada correção: os mesmos testes falham no Juice Shop original e passam no corrigido.
+    # Tudo roda dentro do runner, só em 127.0.0.1.
+    runs-on: ubuntu-latest
+    env:
+      JUICE_TAG: v20.5.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Dependências (esbuild da extensão)
+        run: npm ci
+        working-directory: extension
+      - name: Código-fonte do Juice Shop na versão examinada
+        run: git clone --depth 1 --branch "$JUICE_TAG" https://github.com/juice-shop/juice-shop.git lab/sistema/juice-shop
+      - name: Subir original (3000) e corrigido (3001)
+        run: |
+          docker run -d --name juice-original -p 127.0.0.1:3000:3000 bkimminich/juice-shop:v20.5.0
+          node lab/construir.mjs
+          docker run -d --name juice-corrigido -p 127.0.0.1:3001:3000 mineirinhos/juice-shop:corrigido
+          for porta in 3000 3001; do
+            for i in $(seq 1 90); do
+              curl -sf "http://127.0.0.1:$porta/rest/admin/application-version" && break
+              sleep 2
+            done
+          done
+      - name: Testes FALHAM no original (detectam as falhas)
+        # Exige falhas (os testes detectam) E acertos (o original estava no ar: login e busca normais passam).
+        run: |
+          saida=$(JUICE_URL=http://127.0.0.1:3000 node --test lab/testes/*.test.mjs 2>&1 || true)
+          echo "$saida" | grep -E "^ℹ (pass|fail)"
+          falhas=$(echo "$saida" | sed -n 's/^ℹ fail \([0-9]*\)/\1/p')
+          acertos=$(echo "$saida" | sed -n 's/^ℹ pass \([0-9]*\)/\1/p')
+          if [ "${falhas:-0}" -eq 0 ]; then echo "::error::Nenhum teste falhou no original: eles não detectam as falhas."; exit 1; fi
+          if [ "${acertos:-0}" -eq 0 ]; then echo "::error::Nenhum teste passou no original: o servidor estava no ar?"; exit 1; fi
+      - name: Testes PASSAM no corrigido
+        run: JUICE_URL=http://127.0.0.1:3001 node --test lab/testes/*.test.mjs
+      - name: Logs em caso de erro
+        if: failure()
+        run: docker logs --tail 50 juice-corrigido || true

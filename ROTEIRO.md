@@ -59,8 +59,8 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 
 - [x] 3.1 Subir a nossa cópia do **OWASP Juice Shop** em `lab/sistema/` (Docker). Decisão de 30/11: o pacote da organização não foi encontrado e o guia permite uma aplicação de treino documentada como substituta. Registrar em `lab/README.md` como subir
 - [ ] 3.2 Varredura: OWASP ZAP contra a nossa cópia, gitleaks no código, revisão manual de login, painel, upload, banco e rotina que grava na rede de teste
-- [ ] 3.3 Para cada falha, criar `lab/falhas/NN-nome.md` com gravidade, prova na nossa cópia (requisição e print), impacto e correção
-- [ ] 3.4 Para cada falha: escrever um teste que **falha**, corrigir e mostrar o teste **passando** (commits separados ajudam na apresentação)
+- [ ] 3.3 Para cada falha, criar `lab/falhas/NN-nome.md` com gravidade, prova na nossa cópia (requisição e print), impacto e correção. **Feitas: 01 (SQLi no login) e 02 (SQLi na busca)**
+- [ ] 3.4 Para cada falha: escrever um teste que **falha**, corrigir e mostrar o teste **passando** (commits separados ajudam na apresentação). **Feitas: 01 e 02, no CI (job `laboratorio`). Correções em `lab/correcoes/*.patch`, imagem montada por `lab/construir.mjs`**
 - [ ] 3.5 Defesas de base: limite de requisições, validação de entrada com esquema, segredos em `.env`, senhas com bcrypt ou argon2, sessões com cookie `HttpOnly`/`Secure`/`SameSite` e expiração
 - [ ] 3.6 `lab/RELATORIO.md`: falhas ordenadas por gravidade, com link para o commit e o teste de cada uma
 

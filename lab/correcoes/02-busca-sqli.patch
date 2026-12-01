@@ -1,0 +1,21 @@
+diff --git a/routes/search.ts b/routes/search.ts
+index 52e1a60..9dea39b 100644
+--- a/routes/search.ts
++++ b/routes/search.ts
+@@ -18,9 +18,13 @@ class ErrorWithParent extends Error {
+ // vuln-code-snippet start unionSqlInjectionChallenge dbSchemaChallenge
+ export function searchProducts () {
+   return (req: Request, res: Response, next: NextFunction) => {
+-    let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''
+-    criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)
+-    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`) // vuln-code-snippet vuln-line unionSqlInjectionChallenge dbSchemaChallenge
++    // Correção Mineirinhos (falha 02): o termo vira texto (mesmo que venha repetido na URL),
++    // é limitado a 200 caracteres e vai para o banco como parâmetro, nunca colado no SQL.
++    let criteria = req.query.q === 'undefined' ? '' : String(req.query.q ?? '')
++    criteria = criteria.substring(0, 200)
++    models.sequelize.query('SELECT * FROM Products WHERE ((name LIKE :pattern OR description LIKE :pattern) AND deletedAt IS NULL) ORDER BY name', {
++      replacements: { pattern: `%${criteria}%` }
++    })
+       .then(([products]: any) => {
+         const dataString = JSON.stringify(products)
+         if (challengeUtils.notSolved(challenges.unionSqlInjectionChallenge)) { // vuln-code-snippet hide-start

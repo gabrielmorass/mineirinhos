@@ -1,0 +1,46 @@
+# Relatório do laboratório
+
+**Sistema:** OWASP Juice Shop v20.5.0, a nossa cópia local (ver [README](README.md)).
+**Situação em 30/11/2026:** 2 falhas críticas corrigidas e provadas com testes. A meta do nível médio é 3.
+
+## Falhas por gravidade
+
+| # | Falha | Gravidade | O que um invasor consegue | Situação | Teste |
+| --- | --- | --- | --- | --- | --- |
+| 01 | [SQL injection no login](falhas/01-login-sqli.md) | Crítica | Entrar como admin sem senha | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
+| 02 | [SQL injection na busca](falhas/02-busca-sqli.md) | Crítica | Ler e-mails e hashes de senha de todos, sem login | Corrigida | [`sqli.test.mjs`](testes/sqli.test.mjs) |
+
+Próximas, da [revisão inicial](revisao-inicial.md): segredos no código (crítica), saldo da carteira sem validação (alta), limite de requisições contornável (alta).
+
+Pendência anotada: o tratador de erros genérico mostra detalhes internos (mensagens do banco) para quem está de fora.
+
+## Como reproduzir
+
+Pré-requisitos: Docker e Node.js 24. Na raiz do repositório:
+
+```bash
+# código-fonte da versão examinada (fica fora do git)
+git clone --depth 1 --branch v20.5.0 https://github.com/juice-shop/juice-shop.git lab/sistema/juice-shop
+(cd extension && npm ci)                       # traz o esbuild usado na montagem
+
+# original na porta 3000, corrigida na 3001 (as duas só em 127.0.0.1)
+docker run -d --name juice-original  -p 127.0.0.1:3000:3000 bkimminich/juice-shop:v20.5.0
+node lab/construir.mjs                         # aplica lab/correcoes/*.patch → mineirinhos/juice-shop:corrigido
+docker run -d --name juice-corrigido -p 127.0.0.1:3001:3000 mineirinhos/juice-shop:corrigido
+
+# mesmos testes nas duas versões
+JUICE_URL=http://127.0.0.1:3000 node --test lab/testes/*.test.mjs   # falhas aparecem (testes de segurança falham)
+JUICE_URL=http://127.0.0.1:3001 node --test lab/testes/*.test.mjs   # tudo passa
+```
+
+O CI faz o mesmo a cada push e exige as duas coisas: os testes **falham** na original (prova de que detectam a falha) e **passam** na corrigida.
+
+### Como a imagem corrigida é montada
+
+[`construir.mjs`](construir.mjs) pega os arquivos originais da tag `v20.5.0`, aplica os patches de [`correcoes/`](correcoes/) e transpila só os arquivos alterados. Depois monta uma imagem a partir da original, fixada pelo digest, com esses arquivos por cima. Assim o repositório guarda só o que mudamos, e cada correção pode ser lida como um diff.
+
+Limitação: os arquivos alterados são transpilados sem a checagem de tipos do projeto Juice Shop. A checagem de comportamento fica com os testes.
+
+## Uso de ferramentas
+
+Revisão manual do código e testes próprios com `node:test`. O OWASP ZAP e o gitleaks (este já usado no nosso próprio repositório) entram na varredura das próximas falhas.

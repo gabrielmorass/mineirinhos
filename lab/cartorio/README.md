@@ -15,13 +15,17 @@ Sistema de treino **montado pelo time** para o laboratório. Ele cobre a parte d
 
 A cadeia é **local e simulada**: não usa a Sepolia nem rede pública nenhuma. Assim não precisamos de chave com saldo, e tudo roda em segundos, inclusive no CI. Só Node.js 24 (`http`, `node:sqlite`, `crypto`), **sem dependências**.
 
+## Monitoramento e sobrecarga (versão corrigida)
+
+A versão corrigida também **registra tentativas suspeitas** (SQL injection, força bruta, pico de requisições, tentativa de gravar na cadeia, upload recusado), sem guardar senha nem token. Quando passa de um limite, abre um **incidente**, que aparece no painel do admin (`GET /painel/incidentes`) e é enviado ao webhook `ALERTA_WEBHOOK` (Discord/Slack). Contra sobrecarga, há limite por IP antes de qualquer conta cara. O teste de carga, com gráficos, está em [lab/carga/](../carga/).
+
 ## Duas versões lado a lado
 
 | Pasta | O que é |
 | --- | --- |
 | [`original/servidor.mjs`](original/servidor.mjs) | A versão com **falhas plantadas de propósito**, marcadas no código com `FALHA PLANTADA` |
 | [`corrigido/servidor.mjs`](corrigido/servidor.mjs) | A versão corrigida. O diff entre as duas pastas é a própria correção |
-| [`testes/cartorio.test.mjs`](testes/cartorio.test.mjs) | Os mesmos 14 testes contra as duas versões |
+| [`testes/cartorio.test.mjs`](testes/cartorio.test.mjs) | Os mesmos 17 testes contra as duas versões |
 | [`demo.mjs`](demo.mjs) | Os ataques lado a lado, para o vídeo |
 
 ## Falhas, prova e correção
@@ -42,8 +46,8 @@ Também corrigidos, sem número próprio: **a chave que assina os blocos estava 
 
 | | Testes de segurança | Testes de funcionamento (login do admin, publicar comunicado, admin continua entrando) |
 | --- | --- | --- |
-| Original | **11 falham** | 3 passam |
-| Corrigida | 11 passam | 3 passam |
+| Original | **13 falham** | 4 passam |
+| Corrigida | 13 passam | 4 passam |
 
 ## Como rodar
 
@@ -53,8 +57,8 @@ Na raiz do repositório, com Node.js 24:
 PORT=4000 node lab/cartorio/original/servidor.mjs    # original, só em 127.0.0.1
 PORT=4001 node lab/cartorio/corrigido/servidor.mjs   # corrigida
 
-CARTORIO_URL=http://127.0.0.1:4000 node --test lab/cartorio/testes/*.test.mjs   # 11 falham
-CARTORIO_URL=http://127.0.0.1:4001 node --test lab/cartorio/testes/*.test.mjs   # 14 passam
+CARTORIO_URL=http://127.0.0.1:4000 node --test lab/cartorio/testes/*.test.mjs   # 13 falham
+CARTORIO_URL=http://127.0.0.1:4001 node --test lab/cartorio/testes/*.test.mjs   # 17 passam
 node lab/cartorio/demo.mjs                                                      # lado a lado
 ```
 

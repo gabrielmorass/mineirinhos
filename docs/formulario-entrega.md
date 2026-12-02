@@ -44,13 +44,14 @@ Todos os dados são fictícios (domínios .example, carteiras de teste).
 O QUE ENTREGAMOS, POR NÍVEL
 Fácil: protocolo do investidor, roteiro de resposta em 30 minutos, 5 mensagens falsas classificadas e revisão do sistema vulnerável sem código (pasta docs/ e lab/revisao-inicial.md).
 Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro assinado (página e extensão) e laboratório com 11 falhas (5 críticas e 6 altas), em dois sistemas, demonstradas, corrigidas e testadas (lab/RELATORIO.md).
-Difícil (parte): decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, simulação do antes e depois na carteira (saldo e permissões lidos da rede; aviso quando a transação falharia), interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
+Difícil (parte): teste de sobrecarga com o serviço de pé e alerta de incidente por webhook (cartório), decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, simulação do antes e depois na carteira (saldo e permissões lidos da rede; aviso quando a transação falharia), interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
 
 VALIDAÇÃO
 - Verificação + heurísticas: 34 casos (14 legítimos, 20 golpes): 0 falso positivo, 0 falso negativo.
 - Carteira: 21 pedidos (9 legítimos, 12 golpes): 1 falso positivo assumido (transferência para um amigo pede para conferir o endereço), 0 falso negativo.
 - Extensão num Chrome real (npm run e2e): a tela da Lina aparece antes da carteira; cancelar devolve ao site a recusa padrão (4001).
-- Laboratório: no cartório, 11 de 14 testes falham no original e os 14 passam no corrigido; no Juice Shop, 18 de 27 falham no original e os 27 passam no corrigido. O CI exige as duas coisas a cada commit.
+- Sobrecarga: sob ataque, o cartório corrigido atendeu 100% do cliente legítimo (p95 até 17 ms), reduziu as senhas testadas pelo atacante de 20.542 para 7,5 por segundo e disparou alertas de incidente por webhook.
+- Laboratório: no cartório, 13 de 17 testes falham no original e os 17 passam no corrigido; no Juice Shop, 18 de 27 falham no original e os 27 passam no corrigido. O CI exige as duas coisas a cada commit.
 - Erros que os testes acharam: na primeira versão, 2 das 5 mensagens falsas ficavam só em "atenção". Corrigimos com casos novos primeiro, o que revelou e eliminou um falso positivo antigo (detalhado em docs/mensagens-falsas.md).
 
 POR QUE CONFIAR NO "OFICIAL"

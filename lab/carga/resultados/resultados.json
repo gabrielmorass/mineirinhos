@@ -1,0 +1,152 @@
+{
+  "quando": "2026-12-01T16:13:02.960Z",
+  "duracaoS": 8,
+  "resultados": {
+    "original": {
+      "sem-ataque": {
+        "legitimos": 28,
+        "atendidos": 28,
+        "atendimento": 100,
+        "p50": 1.8269000000000233,
+        "p95": 4.31329999999997,
+        "ataque": {
+          "pedidos": 0,
+          "porSegundo": 0,
+          "status": {}
+        }
+      },
+      "logins": {
+        "legitimos": 78,
+        "atendidos": 78,
+        "atendimento": 100,
+        "p50": 2.8244999999988067,
+        "p95": 4.733100000000377,
+        "ataque": {
+          "pedidos": 164333,
+          "porSegundo": 20541.625,
+          "status": {
+            "401": 164333
+          }
+        }
+      },
+      "corpos": {
+        "legitimos": 51,
+        "atendidos": 51,
+        "atendimento": 100,
+        "p50": 56.59150000000227,
+        "p95": 61.91029999999955,
+        "ataque": {
+          "pedidos": 260,
+          "porSegundo": 32.5,
+          "status": {
+            "401": 260
+          }
+        }
+      }
+    },
+    "sem-limite": {
+      "sem-ataque": {
+        "legitimos": 28,
+        "atendidos": 28,
+        "atendimento": 100,
+        "p50": 2.6401999999980035,
+        "p95": 4.562600000001112,
+        "ataque": {
+          "pedidos": 0,
+          "porSegundo": 0,
+          "status": {}
+        }
+      },
+      "logins": {
+        "legitimos": 77,
+        "atendidos": 77,
+        "atendimento": 100,
+        "p50": 0.5408000000024913,
+        "p95": 1.2659000000021479,
+        "ataque": {
+          "pedidos": 1135,
+          "porSegundo": 141.875,
+          "status": {
+            "401": 1135
+          }
+        }
+      },
+      "corpos": {
+        "legitimos": 74,
+        "atendidos": 74,
+        "atendimento": 100,
+        "p50": 1.5676000000021304,
+        "p95": 3.8015999999988708,
+        "ataque": {
+          "pedidos": 24,
+          "porSegundo": 3,
+          "status": {
+            "400": 12,
+            "tempo": 12
+          }
+        }
+      }
+    },
+    "corrigido": {
+      "sem-ataque": {
+        "legitimos": 28,
+        "atendidos": 28,
+        "atendimento": 100,
+        "p50": 1.7278000000005704,
+        "p95": 4.797800000000279,
+        "ataque": {
+          "pedidos": 0,
+          "porSegundo": 0,
+          "status": {}
+        }
+      },
+      "logins": {
+        "legitimos": 76,
+        "atendidos": 76,
+        "atendimento": 100,
+        "p50": 3.5175000000017462,
+        "p95": 5.015999999995984,
+        "ataque": {
+          "pedidos": 134797,
+          "porSegundo": 16849.625,
+          "status": {
+            "401": 60,
+            "429": 134737
+          }
+        }
+      },
+      "corpos": {
+        "legitimos": 73,
+        "atendidos": 73,
+        "atendimento": 100,
+        "p50": 7.854700000003504,
+        "p95": 17.49409999999625,
+        "ataque": {
+          "pedidos": 3093,
+          "porSegundo": 386.625,
+          "status": {
+            "429": 3091,
+            "erro": 2
+          }
+        }
+      }
+    }
+  },
+  "alertas": [
+    {
+      "versao": "sem-limite",
+      "tipo": "forca-bruta",
+      "resumo": "20 evento(s) de forca-bruta em 60 s; o último veio de 127.0.0.1"
+    },
+    {
+      "versao": "corrigido",
+      "tipo": "pico-de-requisicoes",
+      "resumo": "50 evento(s) de pico-de-requisicoes em 10 s; o último veio de 127.0.0.1"
+    },
+    {
+      "versao": "corrigido",
+      "tipo": "forca-bruta",
+      "resumo": "20 evento(s) de forca-bruta em 60 s; o último veio de 127.0.0.1"
+    }
+  ]
+}

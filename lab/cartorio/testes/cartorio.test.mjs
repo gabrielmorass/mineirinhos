@@ -127,3 +127,24 @@ describe('defesas de base', () => {
     assert.doesNotMatch(r.texto, /SQLITE|syntax|unrecognized|near "/i, `vazou: ${r.texto.slice(0, 120)}`);
   });
 });
+
+describe('monitoramento: tentativas suspeitas viram incidente', () => {
+  async function incidentes() {
+    const token = await tokenDe('admin@cartorio.test', 'admin123');
+    const r = await pedir('GET', '/painel/incidentes', undefined, token);
+    assert.equal(r.status, 200, `o admin não tem onde ver os incidentes (HTTP ${r.status})`);
+    return r.dados.map((i) => i.tipo);
+  }
+  it('tentativa de SQL injection no login gera incidente', async () => {
+    await login("x' OR '1'='1", 'x');
+    assert.ok((await incidentes()).includes('sql-injection'));
+  });
+  it('tentativa de gravar bloco avulso na cadeia gera incidente', async () => {
+    await pedir('POST', '/cadeia/gravar', { hashDocumento: 'a'.repeat(64) });
+    assert.ok((await incidentes()).includes('gravacao-negada'));
+  });
+  it('a atendente não vê os incidentes', async () => {
+    const token = await tokenDe('atendente@cartorio.test', 'atendente123');
+    assert.notEqual((await pedir('GET', '/painel/incidentes', undefined, token)).status, 200);
+  });
+});

@@ -106,6 +106,15 @@ jobs:
         run: CARTORIO_URL=http://127.0.0.1:4001 node --test lab/cartorio/testes/*.test.mjs
       - name: Cartório · demonstração lado a lado
         run: node lab/cartorio/demo.mjs
+      - name: Cartório · sobrecarga (o corrigido fica de pé e dispara o alerta)
+        run: DURACAO_S=5 node lab/carga/carga.mjs carga-resultados
+      - name: Gráficos do teste de sobrecarga
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carga-resultados
+          path: carga-resultados
+          if-no-files-found: ignore
       - name: Logs em caso de erro
         if: failure()
         run: docker logs --tail 50 juice-corrigido || true

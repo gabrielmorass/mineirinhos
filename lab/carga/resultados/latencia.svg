@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="760" height="340" fill="#ffffff"/>
+<text x="56" y="26" font-size="16" font-weight="700" fill="#1f2328">Cliente legítimo: tempo de resposta durante o ataque (p95)</text>
+<text x="56" y="46" font-size="12" fill="#59636e">Consulta à cadeia a cada 100 ms, de outro endereço. 95% das consultas responderam em até este tempo</text>
+<line x1="56" x2="744" y1="270" y2="270" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="274" font-size="11" fill="#59636e" text-anchor="end">0 ms</text>
+<line x1="56" x2="744" y1="220" y2="220" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="224" font-size="11" fill="#59636e" text-anchor="end">25 ms</text>
+<line x1="56" x2="744" y1="170" y2="170" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="174" font-size="11" fill="#59636e" text-anchor="end">50 ms</text>
+<line x1="56" x2="744" y1="120" y2="120" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="124" font-size="11" fill="#59636e" text-anchor="end">75 ms</text>
+<line x1="56" x2="744" y1="70" y2="70" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="74" font-size="11" fill="#59636e" text-anchor="end">100 ms</text>
+<path d="M98.66666666666667,270 V265.37340000000006 Q98.66666666666667,261.37340000000006 102.66666666666667,261.37340000000006 H140.66666666666669 Q144.66666666666669,261.37340000000006 144.66666666666669,265.37340000000006 V270 Z" fill="#257de0"><title>Original · Sem ataque: 4 ms</title></path>
+<text x="121.66666666666667" y="255.37340000000006" font-size="11" fill="#1f2328" text-anchor="middle">4 ms</text>
+<path d="M146.66666666666669,270 V264.8747999999978 Q146.66666666666669,260.8747999999978 150.66666666666669,260.8747999999978 H188.66666666666669 Q192.66666666666669,260.8747999999978 192.66666666666669,264.8747999999978 V270 Z" fill="#f47230"><title>Corrigido sem limite por IP · Sem ataque: 5 ms</title></path>
+<text x="169.66666666666669" y="254.87479999999778" font-size="11" fill="#1f2328" text-anchor="middle">5 ms</text>
+<path d="M194.66666666666669,270 V264.40439999999944 Q194.66666666666669,260.40439999999944 198.66666666666669,260.40439999999944 H236.66666666666669 Q240.66666666666669,260.40439999999944 240.66666666666669,264.40439999999944 V270 Z" fill="#00b894"><title>Corrigido · Sem ataque: 5 ms</title></path>
+<text x="217.66666666666669" y="254.40439999999944" font-size="11" fill="#1f2328" text-anchor="middle">5 ms</text>
+<text x="170.66666666666669" y="290" font-size="12" fill="#1f2328" text-anchor="middle">Sem ataque</text>
+<path d="M328.00000000000006,270 V264.53379999999925 Q328.00000000000006,260.53379999999925 332.00000000000006,260.53379999999925 H370.00000000000006 Q374.00000000000006,260.53379999999925 374.00000000000006,264.53379999999925 V270 Z" fill="#257de0"><title>Original · Enxurrada de logins: 5 ms</title></path>
+<text x="351.00000000000006" y="254.53379999999925" font-size="11" fill="#1f2328" text-anchor="middle">5 ms</text>
+<path d="M376.00000000000006,270 V270 Q376.00000000000006,267.4681999999957 378.53180000000435,267.4681999999957 H419.46819999999576 Q422.00000000000006,267.4681999999957 422.00000000000006,270 V270 Z" fill="#f47230"><title>Corrigido sem limite por IP · Enxurrada de logins: 1 ms</title></path>
+<text x="399.00000000000006" y="261.4681999999957" font-size="11" fill="#1f2328" text-anchor="middle">1 ms</text>
+<path d="M424.00000000000006,270 V263.96800000000803 Q424.00000000000006,259.96800000000803 428.00000000000006,259.96800000000803 H466.00000000000006 Q470.00000000000006,259.96800000000803 470.00000000000006,263.96800000000803 V270 Z" fill="#00b894"><title>Corrigido · Enxurrada de logins: 5 ms</title></path>
+<text x="447.00000000000006" y="253.96800000000803" font-size="11" fill="#1f2328" text-anchor="middle">5 ms</text>
+<text x="400.00000000000006" y="290" font-size="12" fill="#1f2328" text-anchor="middle">Enxurrada de logins</text>
+<path d="M557.3333333333334,270 V150.1794000000009 Q557.3333333333334,146.1794000000009 561.3333333333334,146.1794000000009 H599.3333333333334 Q603.3333333333334,146.1794000000009 603.3333333333334,150.1794000000009 V270 Z" fill="#257de0"><title>Original · Corpos gigantes: 62 ms</title></path>
+<text x="580.3333333333334" y="140.1794000000009" font-size="11" fill="#1f2328" text-anchor="middle">62 ms</text>
+<path d="M605.3333333333334,270 V266.39680000000226 Q605.3333333333334,262.39680000000226 609.3333333333334,262.39680000000226 H647.3333333333334 Q651.3333333333334,262.39680000000226 651.3333333333334,266.39680000000226 V270 Z" fill="#f47230"><title>Corrigido sem limite por IP · Corpos gigantes: 4 ms</title></path>
+<text x="628.3333333333334" y="256.39680000000226" font-size="11" fill="#1f2328" text-anchor="middle">4 ms</text>
+<path d="M653.3333333333334,270 V239.0118000000075 Q653.3333333333334,235.0118000000075 657.3333333333334,235.0118000000075 H695.3333333333334 Q699.3333333333334,235.0118000000075 699.3333333333334,239.0118000000075 V270 Z" fill="#00b894"><title>Corrigido · Corpos gigantes: 17 ms</title></path>
+<text x="676.3333333333334" y="229.0118000000075" font-size="11" fill="#1f2328" text-anchor="middle">17 ms</text>
+<text x="629.3333333333334" y="290" font-size="12" fill="#1f2328" text-anchor="middle">Corpos gigantes</text>
+<line x1="56" x2="744" y1="270" y2="270" stroke="#8c959f" stroke-width="1"/>
+<rect x="56" y="316" width="12" height="12" rx="3" fill="#257de0"/><text x="74" y="326" font-size="12" fill="#1f2328">Original</text>
+<rect x="142" y="316" width="12" height="12" rx="3" fill="#f47230"/><text x="160" y="326" font-size="12" fill="#1f2328">Corrigido sem limite por IP</text>
+<rect x="361" y="316" width="12" height="12" rx="3" fill="#00b894"/><text x="379" y="326" font-size="12" fill="#1f2328">Corrigido</text>
+</svg>

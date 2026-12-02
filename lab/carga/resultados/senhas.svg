@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="230" viewBox="0 0 760 230" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="760" height="230" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="700" fill="#1f2328">Senhas que o atacante conseguiu testar, por segundo</text>
+<text x="16" y="46" font-size="12" fill="#59636e">Enxurrada de logins com e-mails trocados; conta só as tentativas que chegaram a ser conferidas (escala logarítmica)</text>
+<line x1="210" x2="210" y1="58" y2="194" stroke="#e6e8eb"/><text x="210" y="210" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<line x1="306" x2="306" y1="58" y2="194" stroke="#e6e8eb"/><text x="306" y="210" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<line x1="402" x2="402" y1="58" y2="194" stroke="#e6e8eb"/><text x="402" y="210" font-size="11" fill="#59636e" text-anchor="middle">100</text>
+<line x1="498" x2="498" y1="58" y2="194" stroke="#e6e8eb"/><text x="498" y="210" font-size="11" fill="#59636e" text-anchor="middle">1.000</text>
+<line x1="594" x2="594" y1="58" y2="194" stroke="#e6e8eb"/><text x="594" y="210" font-size="11" fill="#59636e" text-anchor="middle">10.000</text>
+<line x1="690" x2="690" y1="58" y2="194" stroke="#e6e8eb"/><text x="690" y="210" font-size="11" fill="#59636e" text-anchor="middle">100.000</text>
+<text x="200" y="89.66666666666667" font-size="12" fill="#1f2328" text-anchor="end">Original</text>
+<path d="M210,70.66666666666667 H620.0129404777146 Q624.0129404777146,70.66666666666667 624.0129404777146,74.66666666666667 V96.66666666666667 Q624.0129404777146,100.66666666666667 620.0129404777146,100.66666666666667 H210 Z" fill="#257de0"><title>Original: 20541.6 senhas por segundo</title></path>
+<text x="632.0129404777146" y="89.66666666666667" font-size="12" font-weight="600" fill="#1f2328">20.542/s</text>
+<text x="200" y="133" font-size="12" fill="#1f2328" text-anchor="end">Corrigido sem limite por IP</text>
+<path d="M210,114.00000000000001 H412.582963955571 Q416.582963955571,114.00000000000001 416.582963955571,118.00000000000001 V140 Q416.582963955571,144 412.582963955571,144 H210 Z" fill="#f47230"><title>Corrigido sem limite por IP: 141.9 senhas por segundo</title></path>
+<text x="424.582963955571" y="133" font-size="12" font-weight="600" fill="#1f2328">142/s</text>
+<text x="200" y="176.33333333333334" font-size="12" fill="#1f2328" text-anchor="end">Corrigido</text>
+<path d="M210,157.33333333333334 H290.0058812856032 Q294.0058812856032,157.33333333333334 294.0058812856032,161.33333333333334 V183.33333333333334 Q294.0058812856032,187.33333333333334 290.0058812856032,187.33333333333334 H210 Z" fill="#00b894"><title>Corrigido: 7.5 senhas por segundo</title></path>
+<text x="302.0058812856032" y="176.33333333333334" font-size="12" font-weight="600" fill="#1f2328">7,5/s</text>
+</svg>

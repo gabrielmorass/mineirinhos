@@ -47,7 +47,7 @@ Nível avançado do enunciado:
 | Assinatura verificável dos comunicados oficiais | **Feito em parte:** os comunicados entram no registro assinado (código e resumo oficiais), e o cartório grava o hash de cada PDF numa cadeia assinada que qualquer um confere. Não publicamos numa rede de teste pública |
 | Testes automatizados das heurísticas e contra falsos positivos | **Feito** (seção [Testes e métricas](#testes-e-métricas)) |
 | Defesas de base: limite de requisições, validação de entrada, segredos fora do código, senhas e sessões | **Feito** nos dois sistemas do laboratório |
-| Teste de sobrecarga (negação de serviço) e monitoramento com alerta de incidente | **Não feito.** Há limite de requisições, mas não medimos carga nem montamos alertas |
+| Teste de sobrecarga (negação de serviço) e monitoramento com alerta de incidente | **Feito no cartório** ([lab/carga](lab/carga/README.md)): serviço de pé sob ataque, registro de tentativas suspeitas e alerta por webhook (Discord/Slack). Medido numa máquina só, não contra ataque distribuído |
 | Todas as falhas do sistema corrigidas | **Não:** 11 corrigidas; as restantes estão mapeadas na [revisão inicial](lab/revisao-inicial.md) |
 
 ## Como funciona
@@ -93,7 +93,8 @@ Tudo roda no CI do GitHub a cada push.
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Interceptação, simulação e faixa de aviso | 5 testes da interceptação + 11 da simulação + 13 conferências num Chrome real (`npm run e2e`) | Tudo passa |
 | Interceptação com carteira real | MetaMask 13.59 na [dapp de teste oficial da MetaMask](https://metamask.github.io/test-dapp/), em 01/12/2026 | A Lina aparece **antes** da MetaMask: transação (atenção) e Permit (perigo). [Prints](#interceptação-com-a-metamask) |
-| Laboratório · cartório | 14 testes contra o original e o corrigido | Original: **11 falham** (as falhas existem). Corrigido: **14 passam** |
+| Laboratório · cartório | 17 testes contra o original e o corrigido | Original: **13 falham** (as falhas existem). Corrigido: **17 passam** |
+| Sobrecarga e alerta (cartório) | Enxurrada de logins e pedidos de 8 MB, com um cliente legítimo medindo o serviço ([lab/carga](lab/carga/README.md)) | Corrigido: **100% atendido**, p95 até 17 ms; senhas testadas pelo atacante: **20.542/s → 7,5/s**; alertas de incidente entregues ao webhook |
 | Laboratório · Juice Shop | 27 testes contra o original e o corrigido | Original: **18 falham**. Corrigido: **27 passam** |
 
 **O falso positivo da carteira:** uma transferência para a carteira de um amigo recebe "atenção" ("confira o endereço"), porque o destino não está no registro. Preferimos esse aviso a deixar passar o golpe do "a Lina mudou de carteira".

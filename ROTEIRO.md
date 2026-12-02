@@ -102,8 +102,8 @@ Carregar no Chrome: `chrome://extensions` → Modo do desenvolvedor → Carregar
 ## Etapa 7 · Nível difícil: ir além
 
 - [ ] 7.1 Hash dos comunicados oficiais publicado em um contrato de registro na rede de teste, verificável por qualquer pessoa
-- [ ] 7.2 Teste de carga (k6 ou Locust) na nossa cópia e na API, antes e depois do limite de requisições, com gráfico
-- [ ] 7.3 Registro de tentativas suspeitas (SQLi, força bruta, picos) com alerta de incidente (Discord, Slack ou e-mail)
+- [x] 7.2 Teste de carga (k6 ou Locust) na nossa cópia e na API, antes e depois do limite de requisições, com gráfico. **Feito no cartório** (`lab/carga/`, sem k6/Locust: gerador próprio em Node); gráficos em `lab/carga/resultados/`
+- [x] 7.3 Registro de tentativas suspeitas (SQLi, força bruta, picos) com alerta de incidente (Discord, Slack ou e-mail). **Feito no cartório:** `suspeitas.log`, incidentes no painel do admin e webhook Discord/Slack com novas tentativas
 - [ ] 7.4 Todas as falhas do laboratório corrigidas e cobertas por testes
 
 ## Etapa 8 · Demo e apresentação

@@ -10,8 +10,9 @@
 //   C4 freio no login: 10 erros em 5 minutos por IP e por conta
 //   C5 painel só para admin, sem senha na resposta; senhas com scrypt
 //   + chave da cadeia fora do código, sessões que expiram, cabeçalhos de segurança, limite de tamanho, erro genérico
-import { createHash, generateKeyPairSync, createPrivateKey, createPublicKey, randomBytes, randomUUID, scryptSync, sign, timingSafeEqual, verify } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash, generateKeyPairSync, createPrivateKey, createPublicKey, randomBytes, randomUUID, scrypt, scryptSync, sign, timingSafeEqual, verify } from 'node:crypto';
+import { promisify } from 'node:util';
+import { createWriteStream, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,6 +24,13 @@ const ARQUIVOS = join(PASTA, 'arquivos');
 mkdirSync(ARQUIVOS, { recursive: true });
 
 const SESSAO_MS = Number(process.env.SESSAO_MINUTOS ?? 60) * 60 * 1000;
+
+// Camada contra sobrecarga: limite por IP. LIMITE_POR_IP=0 desliga, só para o experimento de carga (lab/carga).
+const LIMITE_POR_IP = process.env.LIMITE_POR_IP !== '0';
+const MAX_POR_IP = Number(process.env.MAX_POR_IP ?? 300); // pedidos por IP a cada 10 s
+const MAX_LOGIN_POR_IP = Number(process.env.MAX_LOGIN_POR_IP ?? 60); // tentativas de login por IP por minuto
+// Alerta de incidente: webhook no formato Discord/Slack (os dois campos vão juntos: "content" e "text").
+const ALERTA_WEBHOOK = /^https?:\/\//.test(process.env.ALERTA_WEBHOOK ?? '') ? process.env.ALERTA_WEBHOOK : '';
 const MAX_CORPO = 3 * 1024 * 1024; // 3 MB por pedido
 const MAX_PDF = 2 * 1024 * 1024; // 2 MB por documento
 
@@ -36,12 +44,15 @@ const CHAVE_PUBLICA = createPublicKey(CHAVE_DA_CADEIA);
 
 function hashSenha(senha) {
   const sal = randomBytes(16);
-  return `scrypt$${sal.toString('base64')}$${scryptSync(senha, sal, 32).toString('base64')}`;
+  return `scrypt$${sal.toString('base64')}$${scryptSync(senha, sal, 32).toString('base64')}`; // só na partida
 }
 const HASH_FALSO = hashSenha(randomBytes(16).toString('hex'));
-function confereSenha(senha, guardado) {
+// No pedido, o scrypt é ASSÍNCRONO: roda em outra thread e não trava o servidor.
+// (Com scryptSync, uma rajada de logins congelava até quem só queria ler a cadeia: medido em lab/carga.)
+const scryptAsync = promisify(scrypt);
+async function confereSenha(senha, guardado) {
   const [, sal, esperado] = (typeof guardado === 'string' && guardado.startsWith('scrypt$') ? guardado : HASH_FALSO).split('$');
-  const h = scryptSync(String(senha), Buffer.from(sal, 'base64'), 32);
+  const h = await scryptAsync(String(senha), Buffer.from(sal, 'base64'), 32);
   return guardado !== undefined && timingSafeEqual(h, Buffer.from(esperado, 'base64'));
 }
 
@@ -73,6 +84,89 @@ function contarErro(chave) {
   if (!e || Date.now() - e.desde > JANELA_MS) erros.set(chave, { n: 1, desde: Date.now() });
   else e.n++;
 }
+
+// ---------- limite por IP (sobrecarga) ----------
+
+const pedidosPorIp = new Map();
+const loginsPorIp = new Map();
+function contarNaJanela(mapa, chave, janelaMs) {
+  const agora = Date.now();
+  let e = mapa.get(chave);
+  if (!e || agora - e.desde > janelaMs) {
+    e = { n: 0, desde: agora };
+    mapa.set(chave, e);
+  }
+  return ++e.n;
+}
+// Limpeza periódica: quem troca de e-mail a cada tentativa não pode fazer a memória crescer sem fim.
+setInterval(() => {
+  const agora = Date.now();
+  for (const [mapa, janela] of [[pedidosPorIp, 10_000], [loginsPorIp, 60_000], [erros, JANELA_MS]]) {
+    for (const [k, e] of mapa) if (agora - e.desde > janela) mapa.delete(k);
+  }
+}, 30_000).unref();
+
+// ---------- registro de tentativas suspeitas e alerta de incidente ----------
+// O registro nunca guarda senha nem token (só tipo, IP, rota e um trecho curto do e-mail ou do motivo).
+
+const registro = createWriteStream(join(PASTA, 'suspeitas.log'), { flags: 'a' });
+const incidentes = []; // os 100 mais recentes, para o painel do admin
+const ultimoAlerta = new Map();
+const contagemSuspeitas = new Map();
+// tipo -> [quantos eventos, em quantos ms] para virar incidente
+const LIMIARES = {
+  'sql-injection': [1, 60_000],
+  'gravacao-negada': [1, 60_000],
+  'upload-recusado': [3, 60_000],
+  'forca-bruta': [20, 60_000],
+  'pico-de-requisicoes': [50, 10_000],
+};
+
+function suspeita(tipo, req, detalhe = '') {
+  const [limite, janela] = LIMIARES[tipo] ?? [10, 60_000];
+  const n = contarNaJanela(contagemSuspeitas, tipo, janela);
+  // Num pico, registrar cada pedido custaria caro: guardamos os primeiros e depois 1 a cada 100.
+  if (n <= limite || n % 100 === 0) {
+    registro.write(
+      JSON.stringify({ quando: new Date().toISOString(), tipo, ip: req.socket.remoteAddress, rota: `${req.method} ${req.url.split('?')[0]}`, detalhe: String(detalhe).slice(0, 60) }) + '\n',
+    );
+  }
+  if (n >= limite) alertar(tipo, `${n} evento(s) de ${tipo} em ${janela / 1000} s; o último veio de ${req.socket.remoteAddress}`);
+}
+
+function alertar(tipo, resumo) {
+  const agora = Date.now();
+  if (agora - (ultimoAlerta.get(tipo) ?? 0) < 5 * 60_000) return; // um alerta por tipo a cada 5 minutos
+  ultimoAlerta.set(tipo, agora);
+  const incidente = { quando: new Date(agora).toISOString(), tipo, resumo };
+  incidentes.unshift(incidente);
+  incidentes.length = Math.min(incidentes.length, 100);
+  console.warn(`[cartório] INCIDENTE ${tipo}: ${resumo}`);
+  if (ALERTA_WEBHOOK) void enviarAlerta(incidente);
+}
+
+// O alerta não pode depender de uma única tentativa (o serviço de chat pode estar lento, a rede
+// congestionada): se falhar, tenta de novo agora, depois de 2 s e depois de 5 s.
+async function enviarAlerta(incidente) {
+  const texto = `Incidente no cartório (${incidente.tipo}): ${incidente.resumo}`;
+  for (const espera of [0, 2000, 5000]) {
+    if (espera) await new Promise((r) => setTimeout(r, espera));
+    try {
+      const res = await fetch(ALERTA_WEBHOOK, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ content: texto, text: texto, incidente }),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (res.ok) return;
+    } catch (err) {
+      console.warn(`[cartório] o webhook de alerta não respondeu (${err.message}${err.cause ? `: ${err.cause.code ?? err.cause.message}` : ""}); tentando de novo`);
+    }
+  }
+  console.warn('[cartório] alerta não entregue ao webhook; ele continua no painel do admin');
+}
+
+const PARECE_SQL = /'|--|;|\/\*|\b(union|select|or\s+\d|and\s+\d)\b/i;
 
 // ---------- cadeia de teste local ----------
 
@@ -156,11 +250,16 @@ const rotas = {
     const corpo = await lerJson(req);
     const email = texto(corpo.email, 200)?.toLowerCase() ?? '';
     const chave = `${req.socket.remoteAddress}|${email}`;
-    if (bloqueado(chave)) return responder(res, 429, { erro: 'muitas tentativas: espere alguns minutos' });
+    if (PARECE_SQL.test(String(corpo.email ?? ''))) suspeita('sql-injection', req, corpo.email);
+    if (bloqueado(chave)) {
+      suspeita('forca-bruta', req, email);
+      return responder(res, 429, { erro: 'muitas tentativas: espere alguns minutos' });
+    }
     // C1: consulta parametrizada; C5: senha conferida com scrypt, em tempo constante.
     const usuario = db.prepare('SELECT id, email, senha, papel FROM usuarios WHERE email = ?').get(email);
-    if (!confereSenha(corpo.senha ?? '', usuario?.senha)) {
+    if (!(await confereSenha(corpo.senha ?? '', usuario?.senha))) {
       contarErro(chave);
+      suspeita('forca-bruta', req, email);
       return responder(res, 401, { erro: 'e-mail ou senha inválidos' });
     }
     const token = randomBytes(24).toString('hex');
@@ -185,6 +284,7 @@ const rotas = {
     const conteudo = Buffer.from(typeof corpo.conteudoBase64 === 'string' ? corpo.conteudoBase64 : '', 'base64');
     // C3: o que vale é o conteúdo, não o nome nem o tipo declarados pelo cliente.
     if (conteudo.length === 0 || conteudo.length > MAX_PDF || conteudo.subarray(0, 5).toString('latin1') !== '%PDF-') {
+      suspeita('upload-recusado', req, 'não é PDF ou passou de 2 MB');
       return responder(res, 400, { erro: 'envie um PDF de até 2 MB' });
     }
     const nome = `${randomUUID()}.pdf`;
@@ -198,22 +298,58 @@ const rotas = {
 
   // C2: não existe mais gravação avulsa na cadeia.
   'POST /cadeia/gravar': (req, res) => {
+    suspeita('gravacao-negada', req, 'tentativa de gravar bloco avulso na cadeia');
     const u = usuarioDaSessao(req);
     if (!u) return responder(res, 401, { erro: 'faça login' });
     responder(res, 403, { erro: 'a cadeia só recebe blocos ao publicar um comunicado no painel' });
   },
+
+  'GET /painel/incidentes': (req, res) => {
+    const u = usuarioDaSessao(req);
+    if (!u) return responder(res, 401, { erro: 'faça login' });
+    if (u.papel !== 'admin') return responder(res, 403, { erro: 'só o admin vê os incidentes' });
+    responder(res, 200, incidentes);
+  },
+
+  'GET /saude': (req, res) => responder(res, 200, { ok: true }),
 
   'GET /cadeia': (req, res) => responder(res, 200, db.prepare('SELECT * FROM blocos ORDER BY n').all()),
   'GET /cadeia/verificar': (req, res) => responder(res, 200, verificarCadeia()),
   'GET /cadeia/chave-publica': (req, res) => responder(res, 200, { chave: CHAVE_PUBLICA.export({ format: 'der', type: 'spki' }).toString('base64') }),
 
   'GET /': (req, res) =>
-    responder(res, 200, 'Cartório (versão corrigida). Rotas: POST /login, GET /painel/usuarios, POST /painel/comunicados, GET /cadeia, GET /cadeia/verificar, GET /cadeia/chave-publica, GET /arquivos/<id>.pdf'),
+    responder(res, 200, 'Cartório (versão corrigida). Rotas: POST /login, GET /painel/usuarios, GET /painel/incidentes, POST /painel/comunicados, GET /saude, GET /cadeia, GET /cadeia/verificar, GET /cadeia/chave-publica, GET /arquivos/<id>.pdf'),
 };
 
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://local');
+    // Camada contra sobrecarga: antes de ler o corpo ou fazer qualquer conta cara (scrypt).
+    if (LIMITE_POR_IP) {
+      const ip = req.socket.remoteAddress;
+      const excesso =
+        contarNaJanela(pedidosPorIp, ip, 10_000) > MAX_POR_IP ||
+        (req.method === 'POST' && url.pathname === '/login' && contarNaJanela(loginsPorIp, ip, 60_000) > MAX_LOGIN_POR_IP);
+      if (excesso) {
+        suspeita('pico-de-requisicoes', req);
+        const corpo = '{"erro":"muitos pedidos: espere alguns segundos"}';
+        const cabecalhos = { ...SEGURANCA, 'content-type': 'application/json; charset=utf-8', 'retry-after': '10' };
+        // Pedido pequeno: descarta o corpo e mantém a conexão (abrir milhares de conexões novas por segundo
+        // também cansa o servidor). Pedido grande ou sem tamanho declarado: corta na hora.
+        const tamanho = req.headers['content-length'];
+        const semCorpo = tamanho === undefined && req.headers['transfer-encoding'] === undefined;
+        if (semCorpo || Number(tamanho) <= 64 * 1024) {
+          req.resume();
+          req.on('end', () => {
+            res.writeHead(429, cabecalhos);
+            res.end(corpo);
+          });
+          return;
+        }
+        res.writeHead(429, { ...cabecalhos, connection: 'close' });
+        return res.end(corpo);
+      }
+    }
     if (req.method === 'GET' && url.pathname.startsWith('/arquivos/')) {
       const nome = url.pathname.slice('/arquivos/'.length);
       // C3: só nomes que o próprio servidor gerou; sempre como download de PDF.

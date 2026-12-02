@@ -15,7 +15,9 @@ Escrito pelo time, com falhas plantadas de propósito. Detalhes, provas e corre�
 | C4 | Login sem limite de tentativas | Alta | Força bruta sem freio | idem |
 | C5 | Painel sem controle de acesso, senhas em texto puro | Alta | A atendente vê todos os usuários e as senhas | idem |
 
-Original: 11 testes falham. Corrigido: 14 passam. Lado a lado: `node lab/cartorio/demo.mjs`.
+Original: 13 testes falham. Corrigido: 17 passam. Lado a lado: `node lab/cartorio/demo.mjs`.
+
+**Teste de sobrecarga e alerta:** [carga/README.md](carga/README.md). Sob ataque, o cartório corrigido atendeu 100% do cliente legítimo (p95 de até 17 ms), reduziu as senhas testadas de 20.542 para 7,5 por segundo e disparou os alertas de incidente.
 
 ## Juice Shop: falhas por gravidade
 

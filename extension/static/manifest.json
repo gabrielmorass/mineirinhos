@@ -54,6 +54,15 @@
         "ponte.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "gmail.js"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }

@@ -324,7 +324,9 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
   for (const d of details) {
     if (d.status === 'oficial') continue;
     const top = d.signals[0];
-    if (d.risk === 'perigo' && top) signals.push({ ...top, id: `${top.id}:${d.input}` });
+    // O problema do REMETENTE é o motivo mais revelador de um e-mail ("diz ser a Lina, mas escreve de um Gmail"): vem primeiro.
+    if (d.risk === 'perigo' && top && email.fromBruto && d.input === email.fromBruto) signals.unshift({ ...top, id: `${top.id}:${d.input}` });
+    else if (d.risk === 'perigo' && top) signals.push({ ...top, id: `${top.id}:${d.input}` });
     else if (d.kind === 'url') {
       // Encurtador, terminação suspeita, IP...: o motivo do próprio link aparece para o investidor.
       if (top) linkQueEsconde = true;

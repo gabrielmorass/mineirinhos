@@ -33,7 +33,7 @@ const builds = [
     // Content scripts não são módulos: iife isola as variáveis, sem vazar nada para o escopo da página.
     ...common,
     format: 'iife',
-    entryPoints: { inpage: 'src/inpage.ts', ponte: 'src/ponte.ts' },
+    entryPoints: { inpage: 'src/inpage.ts', ponte: 'src/ponte.ts', gmail: 'src/gmail.ts' },
     target: 'chrome120',
     outdir: 'dist',
     loader: { '.css': 'text' },

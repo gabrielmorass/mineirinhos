@@ -1,0 +1,33 @@
+/* Caixa de entrada de demonstração (usa os tokens de cor de style.css, claro e escuro). */
+.caixa-main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.caixa-aviso { margin-bottom: 16px; }
+.caixa-aviso p { margin: 0 0 6px; }
+.caixa { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 16px; align-items: start; }
+.caixa-titulo { font-size: 18px; margin: 0 0 8px; }
+.caixa-lista ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.caixa-lista li + li { border-top: 1px solid var(--line); }
+.caixa-item {
+  display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 0;
+  background: var(--panel); color: var(--ink); font: inherit; font-weight: 400; cursor: pointer;
+}
+.caixa-item:hover { background: var(--page); }
+.caixa-item[aria-current] { background: var(--page); box-shadow: inset 3px 0 0 var(--brand-text); }
+.caixa-item.nao-lido .caixa-de, .caixa-item.nao-lido .caixa-assunto { font-weight: 700; }
+.caixa-linha { display: flex; justify-content: space-between; gap: 8px; }
+.caixa-de { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caixa-quando { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.caixa-assunto { font-size: 14px; }
+.caixa-trecho { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caixa-leitura { min-height: 320px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.caixa-vazia { color: var(--muted); }
+.caixa-leitura .hP { font-size: 20px; margin: 0 0 10px; outline: none; }
+.caixa-cabecalho { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-bottom: 14px; }
+.caixa-cabecalho .gD { font-weight: 700; }
+.caixa-cabecalho .go { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.caixa-cabecalho .caixa-quando { margin-left: auto; }
+.caixa-leitura .a3s p { margin: 0 0 10px; }
+.caixa-leitura a { color: var(--brand-text); overflow-wrap: anywhere; }
+.caixa-nota { color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) {
+  .caixa { grid-template-columns: 1fr; }
+}

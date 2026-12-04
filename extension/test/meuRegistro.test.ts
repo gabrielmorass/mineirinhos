@@ -172,16 +172,19 @@ describe('configuração recebida montada à mão (sem passar pelo formulário)'
   });
 
   it('domínio de outra empresa é apontado como problema, e nada vira oficial por ele', async () => {
+    // "usuario.github.io" é o site do próprio usuário (github.io é sufixo público, como com.br): não é problema.
     const { doc, chavePublica } = await assinar(montadaAMao(['empresa.example', 'gmail.com', 'accounts.google.com', 'usuario.github.io']));
     const r = await verifySignedRegistry(doc, chavePublica, AGORA);
     if (!r.ok) throw new Error(r.reason);
     const problemas = problemasDaConfiguracaoRecebida(r.registry);
-    expect(problemas).toHaveLength(3);
+    expect(problemas).toHaveLength(2);
+    expect(problemas.join(' ')).not.toMatch(/github/);
     expect(problemas.join(' ')).toMatch(/gmail\.com/);
     expect(problemasDaConfiguracaoRecebida((await registroPronto()).registry)).toEqual([]);
   });
 
   it('o formulário usa a mesma regra', () => {
     expect(() => montarPayload({ ...BANCO_AZUL, sites: 'com.br' }, AGORA)).toThrow(ErroDoFormulario);
+    expect(() => montarPayload({ ...BANCO_AZUL, sites: 'github.io' }, AGORA)).toThrow(ErroDoFormulario);
   });
 });

@@ -308,7 +308,7 @@ function linkNeutro(link: string, remetente: string | null): boolean {
     return false;
   }
   const reg = registravel(host);
-  if (HOSPEDAGEM_DE_TERCEIROS.has(host) || HOSPEDAGEM_DE_TERCEIROS.has(reg)) return false;
+  if ([...HOSPEDAGEM_DE_TERCEIROS].some((h) => host === h || host.endsWith(`.${h}`))) return false;
   if (MARCAS_CONHECIDAS.some((m) => m.dominios.includes(reg))) return true;
   if (host === 'gov.br' || host.endsWith('.gov.br')) return true; // só o governo registra .gov.br
   return remetente !== null && reg === remetente;

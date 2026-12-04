@@ -25,9 +25,43 @@ export function verificarEmTodas(raw: string, registros: readonly Registry[]): V
   if (revogado) return revogado;
   const oficial = vereditos.find((v) => v.status === 'oficial');
   if (oficial) return oficial;
-  return vereditos.reduce((a, b) =>
-    ORDEM[b.risk] > ORDEM[a.risk] || (ORDEM[b.risk] === ORDEM[a.risk] && b.signals.length > a.signals.length) ? b : a,
+  const maior = (a: Verdict, b: Verdict) =>
+    ORDEM[b.risk] > ORDEM[a.risk] || (ORDEM[b.risk] === ORDEM[a.risk] && b.signals.length > a.signals.length) ? b : a;
+  return mensagemDeUmaEmpresa(vereditos) ?? vereditos.reduce(maior);
+}
+
+/** "link-nao-oficial:https://x" → "https://x"; sinais sem item ("urgencia", "pendencia-com-link") → null. */
+const itemDoSinal = (id: string) => {
+  const i = id.indexOf(':');
+  return i < 0 ? null : id.slice(i + 1);
+};
+
+/**
+ * Mensagem com itens oficiais de uma das empresas (o remetente, o link, a carteira): ela é dessa empresa, e quem
+ * explica é a configuração dela. As outras não sabem que aqueles itens são oficiais e diriam "link fora da lista
+ * oficial da Lina" sobre o link do próprio Banco Azul. Das outras, só vale o que for sobre um item que NENHUMA
+ * reconhece e que a dona não viu (ex.: a imitação da Lina dentro de um e-mail do Banco Azul): aí o golpe aparece.
+ */
+function mensagemDeUmaEmpresa(vereditos: Verdict[]): Verdict | null {
+  if (vereditos[0]?.kind !== 'text') return null;
+  const oficiaisPorConfig = vereditos.map((v) => new Set((v.details ?? []).filter((d) => d.status === 'oficial').map((d) => d.input)));
+  const todosOficiais = new Set(oficiaisPorConfig.flatMap((s) => [...s]));
+  if (todosOficiais.size === 0) return null;
+  let dono = 0;
+  oficiaisPorConfig.forEach((s, i) => {
+    if (s.size > (oficiaisPorConfig[dono]?.size ?? 0)) dono = i;
+  });
+  const base = vereditos[dono]!;
+  const outras = vereditos.filter(
+    (v, i) =>
+      i !== dono &&
+      v.signals.some((s) => {
+        const item = itemDoSinal(s.id);
+        return item !== null && !todosOficiais.has(item) && ORDEM[s.risk] > ORDEM[base.risk] && !base.signals.some((b) => b.id === s.id);
+      }),
   );
+  if (outras.length === 0) return base;
+  return outras.reduce((a, b) => (ORDEM[b.risk] > ORDEM[a.risk] ? b : a));
 }
 
 /**

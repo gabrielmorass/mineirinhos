@@ -38,7 +38,7 @@ const builds = [
     outdir: 'dist',
     loader: { '.css': 'text' },
   },
-  { ...common, entryPoints: { web: 'src/web.ts' }, target: ['chrome120', 'firefox128', 'safari17'], outdir: 'dist-web' },
+  { ...common, entryPoints: { web: 'src/web.ts', caixa: 'src/caixa.ts' }, target: ['chrome120', 'firefox128', 'safari17'], outdir: 'dist-web' },
   { ...common, format: 'iife', entryPoints: { 'dapp-demo': 'src/dapp-demo.ts' }, target: ['chrome120', 'firefox128', 'safari17'], outdir: 'dist-web' },
 ];
 

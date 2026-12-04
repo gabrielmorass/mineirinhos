@@ -139,7 +139,7 @@ const CHAVE_LOCAL = 'mineirinhos:meu-registro';
 const EXEMPLO_FORMULARIO: FormularioRegistro = {
   empresa: 'Banco Azul',
   artigo: 'o',
-  sites: 'bancoazul.example',
+  sites: 'bancoazul-demo.github.io\nbancoazul.example',
   carteiras: '0x8ba1f109551bd432803012645ac136ddd64dba72',
   perfis: 'instagram.com/bancoazul',
   golpes: 'premios-bancoazul.example\ninstagram.com/bancoazul.sorteios',

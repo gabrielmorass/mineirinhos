@@ -14,6 +14,7 @@ Em paralelo, montamos o laboratório de segurança, inclusive um sistema que gra
 | --- | --- |
 | Página pública "Isto é oficial?" (sem login, sem instalar nada) | https://gabrielmorass.github.io/mineirinhos/ |
 | Dapp de demonstração (a extensão barrando golpes na carteira) | https://gabrielmorass.github.io/mineirinhos/dapp-demo.html |
+| Caixa de e-mail de demonstração (golpes e e-mails comuns; com a extensão, os golpes ganham aviso) | https://gabrielmorass.github.io/mineirinhos/caixa-de-entrada.html |
 | Vídeo pitch (3 min) | _a publicar_ |
 | Repositório | https://github.com/gabrielmorass/mineirinhos |
 

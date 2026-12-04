@@ -26,7 +26,12 @@ export function sortSignals(signals: Signal[]): Signal[] {
 
 // ---------- domínios ----------
 
-const TWO_LEVEL_SUFFIXES = new Set(['com.br', 'net.br', 'org.br', 'gov.br', 'edu.br', 'app.br', 'blog.br', 'co.uk', 'com.au']);
+const TWO_LEVEL_SUFFIXES = new Set([
+  'com.br', 'net.br', 'org.br', 'gov.br', 'edu.br', 'app.br', 'blog.br', 'co.uk', 'com.au',
+  // Hospedagem onde cada subdomínio é o site de um dono diferente (estão na Public Suffix List, como "com.br"):
+  // "fulano.github.io" é o site do fulano, não do GitHub.
+  'github.io', 'netlify.app', 'vercel.app', 'pages.dev', 'web.app', 'firebaseapp.com', 'blogspot.com',
+]);
 
 /** Segundo nível genérico de país: "com.br", "gov.br", "co.uk", "com.au"... */
 const SEGUNDO_NIVEL_GENERICO = new Set([

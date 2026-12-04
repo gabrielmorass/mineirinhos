@@ -85,3 +85,23 @@ describe('carteira com várias configurações', () => {
     expect(v.risk).toBe('perigo');
   });
 });
+
+describe('mensagem de uma empresa com outra configurada ao lado', () => {
+  it('e-mail legítimo do Banco Azul com o link oficial dele: a configuração da Lina não o acusa', () => {
+    const fatura = 'De: Banco Azul <avisos@bancoazul.example>\n\nA fatura de dezembro está disponível. Confira em https://bancoazul.example/fatura';
+    expect(verificarEmTodas(fatura, todas).risk).toBe('baixo');
+    // pendência + link: perigo se o link fosse de fora; aqui o link é do próprio Banco Azul
+    const atraso = 'De: Banco Azul <avisos@bancoazul.example>\n\nSua fatura está em atraso. Regularize em https://bancoazul.example/fatura';
+    expect(verificarEmTodas(atraso, todas).risk).not.toBe('perigo');
+    expect(verificarEmTodas(atraso, [lina, bancoAzul]).risk).not.toBe('perigo'); // a ordem não importa
+  });
+
+  it('comunicado oficial da Lina com o Banco Azul configurado ao lado', () => {
+    expect(verificarEmTodas('Comunicado LN-7K3P-Q9WD. Confira em https://lina-demo.example/', todas).risk).toBe('baixo');
+  });
+
+  it('continua pegando o golpe: link oficial de uma junto com imitação da outra, ou com link de fora', () => {
+    expect(verificarEmTodas('Banco Azul: veja https://bancoazul.example e resgate em https://lina-dem0.example/airdrop', todas).risk).toBe('perigo');
+    expect(verificarEmTodas('De: Banco Azul <avisos@bancoazul.example>\n\nSua conta será bloqueada. Regularize em https://bancoazul-regulariza.example', todas).risk).toBe('perigo');
+  });
+});

@@ -160,6 +160,7 @@ try {
     ['página: início', `http://127.0.0.1:${PORTA}/`, ''],
     ['página: golpe verificado', `http://127.0.0.1:${PORTA}/`, `document.getElementById('aba-lina')?.click(); [...document.querySelectorAll('#examples .chip')][2]?.click(); true`],
     ['página: configuração assinada', `http://127.0.0.1:${PORTA}/?limpo`, `document.getElementById('aba-minha').click(); document.getElementById('m-exemplo').click(); document.querySelector('#form-minha button[type=submit]').click(); true`],
+    ['caixa de entrada (e-mail aberto)', `http://127.0.0.1:${PORTA}/caixa-de-entrada.html`, `document.querySelector('#lista button').click(), true`],
     ['importar', `chrome-extension://${extId}/importar.html`, ''],
     ['popup', `chrome-extension://${extId}/popup.html`, ''],
   ];

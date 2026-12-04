@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Caixa de e-mail de demonstração do É oficial?: e-mails seguros e golpes, para ver a extensão avisando." />
+    <title>Caixa de entrada · demonstração</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="caixa.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="marca" href="./"><img src="icons/icon-32.png" alt="" width="24" height="24" /> É oficial?</a>
+      <nav aria-label="Páginas">
+        <a href="./">Página principal</a>
+        <a href="./#extensao">Instalar a extensão</a>
+      </nav>
+    </header>
+
+    <main class="caixa-main">
+      <div class="aviso-teste caixa-aviso">
+        <p>
+          <strong>Caixa de e-mail de demonstração.</strong> Todos os e-mails, pessoas e endereços são fictícios. Com a
+          extensão instalada, abra cada e-mail: os golpes ganham um aviso em vermelho, do mesmo jeito que no Gmail. Para
+          os e-mails do Banco Azul serem reconhecidos, adicione a empresa na extensão pelo site
+          <code>bancoazul-demo.github.io</code> (popup → <em>Adicionar empresa</em> → <em>Buscar no site</em>).
+        </p>
+        <p class="hint">Sem a extensão, os e-mails abrem normalmente, só que sem os avisos. <a href="./#extensao">Como instalar</a>.</p>
+      </div>
+
+      <div class="caixa">
+        <section class="caixa-lista" aria-label="Caixa de entrada">
+          <h1 class="caixa-titulo">Caixa de entrada</h1>
+          <ul id="lista" role="list"></ul>
+        </section>
+        <section id="leitura" class="caixa-leitura" aria-label="E-mail aberto" aria-live="polite">
+          <p class="caixa-vazia">Escolha um e-mail na lista para abrir.</p>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="caixa.js"></script>
+  </body>
+</html>

@@ -49,6 +49,13 @@ try {
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(dir, 'k.pem'), '-out', join(dir, 'c.pem'), '-days', '1', '-subj', '/CN=bancoazul.example'], { stdio: 'ignore' });
   servidorTls = createServerHttps({ key: readFileSync(join(dir, 'k.pem')), cert: readFileSync(join(dir, 'c.pem')) }, (req, res) => {
     // Página com a MESMA estrutura do Gmail (remetente em span.gD[email], corpo em div.a3s), para testar sem conta real.
+    // A caixa de entrada de demonstração, servida como se estivesse no GitHub Pages (o script do Gmail roda nela).
+    if ((req.headers.host ?? '').startsWith('gabrielmorass.github.io')) {
+      const caminho = new URL(req.url, 'https://x').pathname.replace(/^\/mineirinhos\/?/, '') || 'index.html';
+      const arquivo = join(DIST_WEB, caminho);
+      if (!arquivo.startsWith(DIST_WEB) || !existsSync(arquivo)) return res.writeHead(404).end();
+      return res.writeHead(200, { 'content-type': TIPOS[extname(arquivo)] ?? 'application/octet-stream' }).end(readFileSync(arquivo));
+    }
     if ((req.headers.host ?? '').startsWith('mail.google.com')) {
       const golpe = req.url.includes('golpe');
       const remetente = golpe ? '<span class="gD" email="suporte.lina@gmail.com" name="Suporte Lina">Suporte Lina</span>' : '<span class="gD" email="ana.souza@empresaabc.example" name="Ana Souza">Ana Souza</span>';
@@ -79,7 +86,7 @@ const chrome = spawn(
     '--no-default-browser-check',
     '--window-size=1000,900',
     // Só neste teste: os domínios de demonstração apontam para o servidor local (eles não existem na internet).
-    `--host-resolver-rules=${PORTA_TLS ? `MAP bancoazul.example:443 127.0.0.1:${PORTA_TLS}, MAP banc0azul.example:443 127.0.0.1:${PORTA_TLS}, MAP mail.google.com:443 127.0.0.1:${PORTA_TLS}, ` : ''}MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1, MAP premios-bancoazul.example 127.0.0.1`,
+    `--host-resolver-rules=${PORTA_TLS ? `MAP bancoazul.example:443 127.0.0.1:${PORTA_TLS}, MAP banc0azul.example:443 127.0.0.1:${PORTA_TLS}, MAP mail.google.com:443 127.0.0.1:${PORTA_TLS}, MAP gabrielmorass.github.io:443 127.0.0.1:${PORTA_TLS}, ` : ''}MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1, MAP premios-bancoazul.example 127.0.0.1`,
     // Só neste teste: o "site da empresa" em HTTPS usa um certificado gerado agora.
     ...(PORTA_TLS ? ['--ignore-certificate-errors'] : []),
     // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
@@ -407,6 +414,19 @@ try {
     !!arquivoChave && statusCarregada.includes(impressao1) && impressao2 === impressao1,
     `${impressao1} → ${impressao2}`,
   );
+
+  // 11) Caixa de entrada de demonstração: o script do Gmail roda nela; golpe ganha aviso, e-mail comum não.
+  if (PORTA_TLS) {
+    await abrir('https://gabrielmorass.github.io/mineirinhos/caixa-de-entrada.html');
+    const abrirEmail = async (trecho) => {
+      await avaliar(`[...document.querySelectorAll('#lista button')].find((b) => b.textContent.includes(${JSON.stringify('__T__')})).click(), true`.replace('__T__', trecho));
+      await esperar(1500);
+      return avaliar(`!!document.querySelector('#leitura mineirinhos-email')`);
+    };
+    const golpes = [await abrirEmail('Acesso incomum'), await abrirEmail('Urgente - pagamento'), await abrirEmail('Vírus detectado')];
+    const comuns = [await abrirEmail('Ata da reunião'), await abrirEmail('fatura de dezembro'), await abrirEmail('Seu objeto saiu')];
+    conferir('caixa de demonstração: golpes com aviso, e-mails comuns sem', golpes.every(Boolean) && !comuns.some(Boolean), JSON.stringify({ golpes, comuns }));
+  }
   if (PRINTS) {
     const { targetId: alvoPopup } = await cdp('Target.createTarget', { url: `chrome-extension://${extId}/popup.html` });
     const { sessionId: s3 } = await cdp('Target.attachToTarget', { targetId: alvoPopup, flatten: true });

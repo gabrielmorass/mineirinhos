@@ -61,7 +61,8 @@
     },
     {
       "matches": [
-        "https://mail.google.com/*"
+        "https://mail.google.com/*",
+        "https://gabrielmorass.github.io/mineirinhos/caixa-de-entrada*"
       ],
       "js": [
         "gmail.js"

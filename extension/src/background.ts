@@ -4,6 +4,7 @@ import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import type { Registry } from './core/registry.ts';
 import { escolherRegistro, type FonteDeRegistro } from './core/registryLoader.ts';
 import { adicionarEmpresa, carregarEmpresas, podeAlterarEmpresas, removerEmpresa, type EmpresaCarregada, type EmpresaGuardada } from './core/empresas.ts';
+import { conferirPeloDominio, decidirAtualizacao, urlDoDominio } from './core/dominio.ts';
 import { decodificarLink } from './core/meuRegistro.ts';
 import { analisarCarteiraEmTodas, verificarEmTodas } from './core/varias.ts';
 import type { Message, RegistryInfo, Response } from './messages.ts';
@@ -58,8 +59,49 @@ async function lerGuardadas(): Promise<EmpresaGuardada[]> {
 }
 
 async function getEmpresas(): Promise<EmpresaCarregada[]> {
+  void atualizarPelosDominios();
   empresasCache ??= await carregarEmpresas(await lerGuardadas());
   return empresasCache;
+}
+
+// Empresas adicionadas pelo site delas: a configuração publicada lá é buscada de novo a cada 6 horas.
+// Mesma chave e versão mais nova: atualiza sozinha (novos golpes denunciados chegam a todos). Outra chave: só avisa.
+const ATUALIZAR_DOMINIOS_MS = 6 * 60 * 60 * 1000;
+let atualizandoDominios = false;
+async function atualizarPelosDominios(): Promise<void> {
+  if (atualizandoDominios) return;
+  const { 'empresas-atualizadas-em': ultima = 0 } = await chrome.storage.local.get('empresas-atualizadas-em');
+  if (Date.now() - Number(ultima) < ATUALIZAR_DOMINIOS_MS) return;
+  atualizandoDominios = true;
+  try {
+    await chrome.storage.local.set({ 'empresas-atualizadas-em': Date.now() });
+    const lista = await lerGuardadas();
+    let mudou = false;
+    for (const g of lista) {
+      const url = g.dominio ? urlDoDominio(g.dominio) : null;
+      if (!g.dominio || !url) continue;
+      try {
+        const res = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) });
+        if (!res.ok) continue;
+        const r = await conferirPeloDominio(g.dominio, await res.json());
+        if (!r.ok) continue;
+        const decisao = decidirAtualizacao(g, r);
+        if (decisao.acao === 'atualizar') {
+          g.doc = r.doc;
+          delete g.alerta;
+          mudou = true;
+        } else if (decisao.acao === 'alerta' && g.alerta !== decisao.motivo) {
+          g.alerta = decisao.motivo;
+          mudou = true;
+        }
+      } catch {
+        // site fora do ar: fica a versão que já temos (ela vale até vencer)
+      }
+    }
+    if (mudou) await chrome.storage.local.set({ [CHAVE_EMPRESAS]: lista });
+  } finally {
+    atualizandoDominios = false;
+  }
 }
 
 chrome.storage.onChanged.addListener((mudancas, area) => {
@@ -183,6 +225,8 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Re
             expiresAt: e.expiresAt,
             ativa: e.registry !== null,
             ...(e.motivo ? { motivo: e.motivo } : {}),
+            ...(e.dominio ? { dominio: e.dominio } : {}),
+            ...(e.alerta ? { alerta: e.alerta } : {}),
           })),
         });
       })
@@ -216,7 +260,8 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Re
         await chrome.storage.local.set({ [CHAVE_EMPRESAS]: removerEmpresa(lista, msg.chavePublica) });
         return { ok: true, removida: true };
       }
-      const r = await adicionarEmpresa(lista, { doc: msg.doc, chavePublica: msg.chavePublica });
+      const dominio = typeof msg.dominio === 'string' && urlDoDominio(msg.dominio) ? msg.dominio.toLowerCase() : undefined;
+      const r = await adicionarEmpresa(lista, { doc: msg.doc, chavePublica: msg.chavePublica }, new Date(), dominio);
       if ('erro' in r) return { ok: false, error: r.erro };
       await chrome.storage.local.set({ [CHAVE_EMPRESAS]: r.lista });
       return { ok: true, importada: r.nome, ...(r.substituiu ? { substituiu: r.substituiu } : {}) };

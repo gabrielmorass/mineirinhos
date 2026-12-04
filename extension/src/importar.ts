@@ -1,5 +1,6 @@
 import { decodificarLink, impressaoDigital, problemasDaConfiguracaoRecebida } from './core/meuRegistro.ts';
-import { verifySignedRegistry } from './core/registry.ts';
+import { conferirPeloDominio, urlDoDominio } from './core/dominio.ts';
+import { verifySignedRegistry, type Registry, type SignedRegistry } from './core/registry.ts';
 import type { Message, Response } from './messages.ts';
 import { el } from './ui/render.ts';
 
@@ -27,6 +28,36 @@ async function conferir(link: string): Promise<void> {
   }
   const problemas = problemasDaConfiguracaoRecebida(r.registry);
   if (problemas.length > 0) return erro(`Configuração recusada: ${problemas.join(' ')}`);
+  await mostrar(r.registry, recebido.doc, recebido.chavePublica);
+}
+
+/** Pelo site da empresa: busca https://<domínio>/.well-known/e-oficial.json e exige o domínio entre os oficiais. */
+async function buscarNoSite(dominio: string): Promise<void> {
+  $('erro').hidden = true;
+  const url = urlDoDominio(dominio);
+  if (!url) return erro('Digite o endereço do site da empresa, como bancoazul.com.br.');
+  let conteudo: unknown;
+  try {
+    const res = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return erro(`Não há configuração publicada em ${new URL(url).hostname} (o site respondeu ${res.status}). Peça o link à empresa.`);
+    conteudo = await res.json();
+  } catch {
+    return erro(`Não consegui buscar a configuração em ${new URL(url).hostname}. Confira o endereço ou peça o link à empresa.`);
+  }
+  const r = await conferirPeloDominio(new URL(url).hostname, conteudo);
+  if (!r.ok) return erro(r.erro);
+  await mostrar(r.registry, r.doc, r.chavePublica, new URL(url).hostname);
+}
+
+async function mostrar(registry: Registry, doc: SignedRegistry, chavePublica: string, dominio?: string): Promise<void> {
+  const r = { registry };
+  const recebido = { doc, chavePublica };
+  $('do-site').hidden = !dominio;
+  $('do-site').textContent = dominio
+    ? `Encontrada no próprio site ${dominio}, que está entre os oficiais da configuração. Só quem controla o site publica ali: a chave é da empresa.`
+    : '';
+  $('aviso-link').hidden = !!dominio;
+  $('origem').textContent = dominio ? `O site ${dominio} publica` : 'Este link traz';
 
   $('colar').hidden = true;
   $('conferir').hidden = false;
@@ -48,7 +79,7 @@ async function conferir(link: string): Promise<void> {
   }
 
   ($('aceitar') as HTMLButtonElement).onclick = async () => {
-    const res = await send({ type: 'importar', doc: recebido.doc, chavePublica: recebido.chavePublica });
+    const res = await send({ type: 'importar', doc: recebido.doc, chavePublica: recebido.chavePublica, ...(dominio ? { dominio } : {}) });
     if (!res.ok) return erro(res.error);
     $('conferir').hidden = true;
     $('pronto').hidden = false;
@@ -60,6 +91,7 @@ async function conferir(link: string): Promise<void> {
 }
 
 ($('abrir') as HTMLButtonElement).addEventListener('click', () => void conferir(($('link') as HTMLTextAreaElement).value.trim()));
+($('buscar') as HTMLButtonElement).addEventListener('click', () => void buscarNoSite(($('dominio') as HTMLInputElement).value));
 if (location.hash.startsWith('#config=')) {
   const link = location.hash;
   history.replaceState(null, '', location.pathname); // o link não fica no histórico

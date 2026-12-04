@@ -321,6 +321,8 @@ async function init(): Promise<void> {
     document.getElementById('m-nome')!.textContent = meu.registry.nome;
     campoLink.value = linkDe(meu);
     document.getElementById('m-impressao')!.textContent = await impressaoDigital(meu.chavePublica);
+    const primeiro = meu.registry.entries.find((e) => e.type === 'domain' && e.status === 'active')?.value;
+    document.getElementById('m-endereco-publicacao')!.textContent = primeiro ? `https://${primeiro}/.well-known/e-oficial.json` : 'https://<seu site>/.well-known/e-oficial.json';
     document.getElementById('m-chave')!.textContent = meu.chavePublica;
     document.getElementById('m-json')!.textContent = JSON.stringify(doc, null, 2);
     btnAdulterar.hidden = adulterado;
@@ -360,6 +362,15 @@ async function init(): Promise<void> {
   });
   document.getElementById('m-exemplo')!.addEventListener('click', () => preencher(EXEMPLO_FORMULARIO));
   document.getElementById('m-testar')!.addEventListener('click', () => irParaVerificar('minha'));
+  // O arquivo a publicar em https://<site>/.well-known/e-oficial.json: a mesma configuração assinada do link.
+  document.getElementById('m-baixar')!.addEventListener('click', () => {
+    if (!meu || adulterado) return;
+    const conteudo = JSON.stringify({ doc: meu.doc, chavePublica: meu.chavePublica }, null, 2);
+    const a = document.createElement('a');
+    a.href = `data:application/json;charset=utf-8,${encodeURIComponent(conteudo)}`;
+    a.download = 'e-oficial.json';
+    a.click();
+  });
 
   // Levar a configuração para a extensão: a página só PEDE para abrir a tela de importação dela (ponte.ts);
   // quem aceita é a pessoa, numa página da própria extensão.

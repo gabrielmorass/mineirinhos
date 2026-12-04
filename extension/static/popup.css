@@ -112,3 +112,6 @@ button.secundario:hover { background: var(--ok-bg); }
 .empresas li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .empresas li .muted { display: block; }
 .empresas li button { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; }
+body.pagina input[type="text"] { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: transparent; color: inherit; }
+.empresas .confirmada { color: var(--ok); }
+.empresas .alerta-mini { color: var(--bad); }

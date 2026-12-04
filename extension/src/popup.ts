@@ -41,6 +41,8 @@ function mostrarEmpresas(empresas: EmpresaInfo[]): void {
       el('strong', undefined, e.nome),
       el('span', 'muted', e.ativa ? `${e.impressao} · válida até ${new Date(e.expiresAt).toLocaleDateString('pt-BR')}` : `Não vale: ${e.motivo ?? 'inválida'}`),
     );
+    if (e.dominio) texto.append(el('span', 'muted confirmada', `✓ confirmada pelo site ${e.dominio}`));
+    if (e.alerta) texto.append(el('span', 'muted alerta-mini', `Atenção: ${e.alerta}`));
     const remover = el('button', 'secundario', 'Remover');
     remover.type = 'button';
     remover.addEventListener('click', async () => {

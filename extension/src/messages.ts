@@ -8,7 +8,7 @@ export type Message =
   | { type: 'wallet'; request: WalletRequest }
   | { type: 'sair' }
   // Configuração de empresa (Fase 2). Só páginas da própria extensão gravam ou removem.
-  | { type: 'importar'; doc: SignedRegistry; chavePublica: string }
+  | { type: 'importar'; doc: SignedRegistry; chavePublica: string; dominio?: string }
   | { type: 'remover'; chavePublica: string }
   // Um site (a página "É oficial?") só pode PEDIR para abrir a tela de importação; o aceite é da pessoa, lá.
   | { type: 'abrir-importacao'; link: string };
@@ -28,6 +28,9 @@ export interface EmpresaInfo {
   expiresAt: string;
   ativa: boolean;
   motivo?: string;
+  /** Confirmada pelo site da empresa (a configuração foi achada neste domínio). */
+  dominio?: string;
+  alerta?: string;
 }
 
 export type Response =

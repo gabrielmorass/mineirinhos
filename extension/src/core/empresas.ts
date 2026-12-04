@@ -11,6 +11,10 @@ export interface EmpresaGuardada {
   doc: SignedRegistry;
   chavePublica: string;
   aceitaEm: string;
+  /** Adicionada pelo site da empresa (core/dominio.ts): a chave foi achada neste domínio, e é dele que vem a atualização. */
+  dominio?: string;
+  /** O site passou a publicar outra chave: avisado, nunca trocado sozinho. */
+  alerta?: string;
 }
 
 export interface EmpresaCarregada {
@@ -22,6 +26,8 @@ export interface EmpresaCarregada {
   /** null quando não vale mais (vencida ou inválida): fica na lista para a pessoa ver e remover. */
   registry: Registry | null;
   motivo?: string;
+  dominio?: string;
+  alerta?: string;
 }
 
 const pareceGuardada = (x: unknown): x is EmpresaGuardada =>
@@ -37,6 +43,8 @@ export async function carregarEmpresas(guardadas: unknown, agora: Date = new Dat
   const saida: EmpresaCarregada[] = [];
   for (const g of guardadas.filter(pareceGuardada)) {
     const base = {
+      ...(g.dominio ? { dominio: g.dominio } : {}),
+      ...(g.alerta ? { alerta: g.alerta } : {}),
       nome: nomeDe(g.doc),
       chavePublica: g.chavePublica,
       impressao: await impressaoDigital(g.chavePublica).catch(() => '????'),
@@ -59,6 +67,7 @@ export async function adicionarEmpresa(
   lista: EmpresaGuardada[],
   nova: { doc: SignedRegistry; chavePublica: string },
   agora: Date = new Date(),
+  dominio?: string,
 ): Promise<{ lista: EmpresaGuardada[]; nome: string; substituiu?: string } | { erro: string }> {
   const r = await verifySignedRegistry(nova.doc, nova.chavePublica, agora);
   if (!r.ok) {
@@ -69,7 +78,7 @@ export async function adicionarEmpresa(
   const anterior = lista.find((e) => e.chavePublica !== nova.chavePublica && mesmoNome(nomeDe(e.doc), r.registry.nome));
   const resto = lista.filter((e) => e.chavePublica !== nova.chavePublica && e !== anterior);
   return {
-    lista: [...resto, { doc: nova.doc, chavePublica: nova.chavePublica, aceitaEm: agora.toISOString() }],
+    lista: [...resto, { doc: nova.doc, chavePublica: nova.chavePublica, aceitaEm: agora.toISOString(), ...(dominio ? { dominio } : {}) }],
     nome: r.registry.nome,
     ...(anterior ? { substituiu: nomeDe(anterior.doc) } : {}),
   };

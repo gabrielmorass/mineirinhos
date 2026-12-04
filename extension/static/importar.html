@@ -12,17 +12,22 @@
     </header>
 
     <section id="colar">
-      <p>Cole o link de configuração que a sua empresa mandou.</p>
+      <p><strong>Pelo site da empresa</strong> (o jeito mais seguro): digite o endereço do site que você já conhece.</p>
+      <input id="dominio" type="text" spellcheck="false" placeholder="bancoazul.com.br" />
+      <button id="buscar" type="button">Buscar no site</button>
+      <p class="muted">A configuração precisa estar publicada no próprio site, e o site precisa estar entre os oficiais dela.</p>
+      <p><strong>Ou pelo link</strong> que a sua empresa mandou:</p>
       <textarea id="link" rows="3" spellcheck="false" placeholder="https://…/#config=…"></textarea>
       <button id="abrir" type="button">Continuar</button>
     </section>
 
     <section id="conferir" hidden>
-      <p>Este link traz a configuração de <strong id="nome"></strong>, assinada e sem alterações. Ela lista o que é oficial e os golpes que a empresa já denunciou:</p>
+      <p><span id="origem">Este link traz</span> a configuração de <strong id="nome"></strong>, assinada e sem alterações. Ela lista o que é oficial e os golpes que a empresa já denunciou:</p>
       <ul id="itens" class="itens"></ul>
       <p>Impressão digital da chave: <code id="impressao" class="impressao"></code></p>
       <p id="substitui" class="alerta" hidden></p>
-      <p class="aviso">
+      <p id="do-site" class="pronto" hidden></p>
+      <p class="aviso" id="aviso-link">
         <strong>Só aceite se você recebeu este link de alguém da sua empresa, por um canal interno</strong>, e se a impressão
         digital for a mesma que essa pessoa vê. Um golpista pode mandar um link parecido, com o site dele marcado como oficial.
         Depois de aceita, a extensão passa a usar esta configuração no selo do ícone, na faixa de aviso e antes de cada

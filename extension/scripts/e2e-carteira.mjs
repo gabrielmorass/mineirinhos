@@ -5,9 +5,10 @@
 //
 // O Chrome atual não aceita --load-extension; o caminho suportado para testes é o comando
 // Extensions.loadUnpacked do protocolo de depuração, via --remote-debugging-pipe.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createServerHttps } from 'node:https';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,24 @@ await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
 const PORTA = servidor.address().port;
 const URL_DAPP = `http://127.0.0.1:${PORTA}/dapp-demo.html`;
 
+// ---------- "site da empresa" em HTTPS (para adicionar a empresa pelo domínio, /.well-known/e-oficial.json) ----------
+// Certificado de teste gerado na hora; o Chrome do teste aponta bancoazul.example:443 (e o do golpista) para cá.
+let configPublicada = null; // preenchida quando a página assina a configuração do Banco Azul
+let servidorTls = null;
+let PORTA_TLS = 0;
+try {
+  const dir = mkdtempSync(join(tmpdir(), 'mineirinhos-tls-'));
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(dir, 'k.pem'), '-out', join(dir, 'c.pem'), '-days', '1', '-subj', '/CN=bancoazul.example'], { stdio: 'ignore' });
+  servidorTls = createServerHttps({ key: readFileSync(join(dir, 'k.pem')), cert: readFileSync(join(dir, 'c.pem')) }, (req, res) => {
+    if (req.url !== '/.well-known/e-oficial.json' || !configPublicada) return res.writeHead(404).end();
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(configPublicada));
+  });
+  await new Promise((r) => servidorTls.listen(0, '127.0.0.1', r));
+  PORTA_TLS = servidorTls.address().port;
+} catch {
+  console.log('(sem openssl: as conferências de "adicionar pelo site da empresa" ficam de fora)');
+}
+
 // ---------- Chrome + CDP pela pipe ----------
 const perfil = mkdtempSync(join(tmpdir(), 'mineirinhos-e2e-'));
 const chrome = spawn(
@@ -51,7 +70,9 @@ const chrome = spawn(
     '--no-default-browser-check',
     '--window-size=1000,900',
     // Só neste teste: os domínios de demonstração apontam para o servidor local (eles não existem na internet).
-    '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1, MAP premios-bancoazul.example 127.0.0.1',
+    `--host-resolver-rules=${PORTA_TLS ? `MAP bancoazul.example:443 127.0.0.1:${PORTA_TLS}, MAP banc0azul.example:443 127.0.0.1:${PORTA_TLS}, ` : ''}MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1, MAP premios-bancoazul.example 127.0.0.1`,
+    // Só neste teste: o "site da empresa" em HTTPS usa um certificado gerado agora.
+    ...(PORTA_TLS ? ['--ignore-certificate-errors'] : []),
     // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
     ...(process.env.CI ? ['--no-sandbox'] : []),
     // Chrome anterior ao 137 (ex.: uma máquina local desatualizada) só tem Ed25519 no WebCrypto com esta flag.
@@ -239,6 +260,8 @@ try {
 
   // 7) Fase 2: a configuração da empresa dentro da extensão
   const hashConfig = enviado.link.slice(enviado.link.indexOf('#'));
+  // A mesma configuração assinada, como a empresa a publicaria no próprio site.
+  configPublicada = JSON.parse(Buffer.from(hashConfig.replace('#config=', '').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
   // 7a) Um site só consegue ABRIR a tela de importação da extensão: nada é aceito sem a pessoa clicar lá.
   await abrir(`http://127.0.0.1:${PORTA}/`);
   await avaliar(`window.postMessage({ fonte: 'mineirinhos-site', tipo: 'abrir-importacao', link: ${JSON.stringify('__H__')} }, location.origin), true`.replace('__H__', hashConfig));
@@ -273,6 +296,43 @@ try {
   conferir('extensão: sem faixa no site oficial do Banco Azul', !(await faixaAberta()));
   await abrir(`http://premios-bancoazul.example:${PORTA}/index.html`);
   conferir('extensão: faixa de aviso no site que o Banco Azul denunciou como golpe', await faixaAberta());
+
+  // 8) Adicionar a empresa pelo site dela: a chave fica provada pelo domínio.
+  if (PORTA_TLS && s2) {
+    const telaImportar = `chrome-extension://${extId}/importar.html`;
+    const recarregarTela = async () => {
+      const ok = new Promise((r) => ouvintes.push((m) => m.method === 'Page.loadEventFired' && m.sessionId === s2 && r()));
+      await cdp('Page.enable', {}, s2);
+      await cdp('Page.navigate', { url: telaImportar }, s2);
+      await ok;
+      await esperar(500);
+    };
+    // começa do zero: remove o Banco Azul aceito pelo link
+    await recarregarTela();
+    await naTela(`chrome.runtime.sendMessage({ type: 'info' }).then((r) => Promise.all(r.empresas.map((e) => chrome.runtime.sendMessage({ type: 'remover', chavePublica: e.chavePublica }))))`);
+    // o golpista publica a mesma configuração no site dele: o domínio dele não está entre os oficiais
+    await naTela(`document.getElementById('dominio').value = 'banc0azul.example'; document.getElementById('buscar').click(); true`);
+    await esperar(2500);
+    const doGolpista = await naTela(`({ erro: document.getElementById('erro').hidden ? '' : document.getElementById('erro').textContent, conferir: !document.getElementById('conferir').hidden })`);
+    conferir('pelo site: a configuração publicada no site do golpista é recusada (o domínio dele não é um dos oficiais)', !doGolpista.conferir && /banc0azul\.example/.test(doGolpista.erro), doGolpista.erro.slice(0, 90));
+    // a pessoa digita o domínio que já conhece
+    await recarregarTela();
+    await naTela(`document.getElementById('dominio').value = 'bancoazul.example'; document.getElementById('buscar').click(); true`);
+    await esperar(2500);
+    const doSite = await naTela(`({ nome: document.getElementById('nome').textContent, doSite: !document.getElementById('do-site').hidden })`);
+    if (PRINTS) {
+      const { data } = await cdp('Page.captureScreenshot', { format: 'png' }, s2);
+      writeFileSync(join(PRINTS, 'e2e-9-pelo-site.png'), Buffer.from(data, 'base64'));
+    }
+    await naTela(`document.getElementById('aceitar').click(), true`);
+    await esperar(800);
+    const empresasPeloSite = await naTela(`chrome.runtime.sendMessage({ type: 'info' }).then((r) => r.empresas.map((e) => e.nome + '@' + (e.dominio ?? '-') + ':' + e.ativa))`);
+    conferir(
+      'pelo site: digitando bancoazul.example, a empresa entra confirmada pelo próprio domínio',
+      doSite.nome === 'Banco Azul' && doSite.doSite && JSON.stringify(empresasPeloSite) === '["Banco Azul@bancoazul.example:true"]',
+      JSON.stringify(empresasPeloSite),
+    );
+  }
   if (PRINTS) {
     const { targetId: alvoPopup } = await cdp('Target.createTarget', { url: `chrome-extension://${extId}/popup.html` });
     const { sessionId: s3 } = await cdp('Target.attachToTarget', { targetId: alvoPopup, flatten: true });
@@ -284,6 +344,7 @@ try {
 } finally {
   chrome.kill();
   servidor.close();
+  servidorTls?.close();
   await esperar(300);
   try {
     rmSync(perfil, { recursive: true, force: true });

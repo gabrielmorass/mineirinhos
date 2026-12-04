@@ -3,7 +3,7 @@
   "name": "Mineirinhos · É oficial?",
   "version": "0.1.0",
   "description": "Verifica em segundos se um link, carteira, perfil ou comunicado é oficial, contra um registro assinado.",
-  "minimum_chrome_version": "120",
+  "minimum_chrome_version": "137",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

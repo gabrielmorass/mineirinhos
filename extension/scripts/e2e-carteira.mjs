@@ -54,6 +54,8 @@ const chrome = spawn(
     '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1',
     // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
     ...(process.env.CI ? ['--no-sandbox'] : []),
+    // Chrome anterior ao 137 (ex.: uma máquina local desatualizada) só tem Ed25519 no WebCrypto com esta flag.
+    ...(process.env.E2E_ED25519_FLAG ? ['--enable-experimental-web-platform-features'] : []),
     'about:blank',
   ],
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },

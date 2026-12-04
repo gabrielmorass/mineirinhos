@@ -31,7 +31,11 @@ async function conferir(link: string): Promise<void> {
   $('colar').hidden = true;
   $('conferir').hidden = false;
   $('nome').textContent = r.registry.nome;
-  $('itens').replaceChildren(...r.registry.entries.filter((e) => e.status === 'active').map((e) => el('li', undefined, `${ROTULO[e.type] ?? e.type}: ${e.value}`)));
+  $('itens').replaceChildren(
+    ...r.registry.entries
+      .filter((e) => e.status === 'active' || e.status === 'golpe')
+      .map((e) => el('li', undefined, `${e.status === 'golpe' ? 'golpe denunciado · ' : ''}${ROTULO[e.type] ?? e.type}: ${e.value}`)),
+  );
   $('impressao').textContent = await impressaoDigital(recebido.chavePublica);
 
   // A mesma empresa com OUTRA chave: pode ser uma atualização legítima, ou alguém se passando pela empresa.

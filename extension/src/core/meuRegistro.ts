@@ -19,6 +19,8 @@ export interface FormularioRegistro {
   sites: string;
   carteiras: string;
   perfis: string;
+  /** Golpes conhecidos em nome da empresa: sites, carteiras ou perfis falsos (um por linha, opcional). */
+  golpes?: string;
 }
 
 /** Problemas do formulário, todos de uma vez, em português. */
@@ -51,8 +53,12 @@ const DE_OUTRA_EMPRESA = new Set([
  */
 export function problemasDaConfiguracaoRecebida(reg: Registry): string[] {
   return reg.entries
-    .filter((e) => e.type === 'domain' && e.status === 'active' && DE_OUTRA_EMPRESA.has(splitHost(e.value).registrable))
-    .map((e) => `"${e.value}" é de outra empresa: com ele na lista, tudo o que passa por ${splitHost(e.value).registrable} pareceria oficial.`);
+    .filter((e) => e.type === 'domain' && e.status !== 'revoked' && DE_OUTRA_EMPRESA.has(splitHost(e.value).registrable))
+    .map((e) =>
+      e.status === 'golpe'
+        ? `"${e.value}" é de outra empresa: não dá para denunciar o domínio inteiro como golpe.`
+        : `"${e.value}" é de outra empresa: com ele na lista, tudo o que passa por ${splitHost(e.value).registrable} pareceria oficial.`,
+    );
 }
 
 export function montarPayload(f: FormularioRegistro, agora: Date = new Date()): RegistryPayload {
@@ -106,7 +112,33 @@ export function montarPayload(f: FormularioRegistro, agora: Date = new Date()): 
     }
   }
 
-  if (problemas.length === 0 && entradas.length === 0) problemas.push('Informe pelo menos um site, carteira ou perfil oficial.');
+  const oficiais = new Set(entradas.map((e) => e.value));
+  for (const linha of linhas(f.golpes ?? '')) {
+    const input = classifyInput(linha);
+    let entrada: RegistryEntry | null = null;
+    if (input.kind === 'url') {
+      const host = input.host.replace(/^www\./, '');
+      if (DE_OUTRA_EMPRESA.has(splitHost(host).registrable)) {
+        problemas.push(`"${host}" é de outra empresa: não dá para denunciar o domínio inteiro (ele serve a muita gente).`);
+        continue;
+      }
+      entrada = { type: 'domain', value: host, label: 'Golpe denunciado', status: 'golpe', since: desde, includeSubdomains: true };
+    } else if (input.kind === 'wallet') {
+      entrada = { type: 'wallet', value: input.address.toLowerCase(), label: 'Golpe denunciado', status: 'golpe', since: desde };
+    } else if (input.kind === 'profile' && input.network) {
+      entrada = { type: 'profile', value: normalizeProfileKey(input.network, input.handle), label: 'Golpe denunciado', status: 'golpe', since: desde };
+    } else {
+      problemas.push(`"${linha}": nos golpes conhecidos, coloque o endereço do site, a carteira ou o link do perfil falso.`);
+      continue;
+    }
+    if (oficiais.has(entrada.value)) {
+      problemas.push(`"${entrada.value}" está nos oficiais: não pode ser denunciado como golpe ao mesmo tempo.`);
+      continue;
+    }
+    if (!entradas.some((e) => e.value === entrada.value)) entradas.push(entrada);
+  }
+
+  if (problemas.length === 0 && !entradas.some((e) => e.status === 'active')) problemas.push('Informe pelo menos um site, carteira ou perfil oficial.');
   if (problemas.length > 0) throw new ErroDoFormulario(problemas);
 
   const payload: RegistryPayload = {
@@ -158,6 +190,12 @@ function imitar(base: string): string | null {
   return null;
 }
 
+const LINK_DA_REDE_EXEMPLO: Record<string, (h: string) => string> = {
+  instagram: (h) => `https://instagram.com/${h}`,
+  x: (h) => `https://x.com/${h}`,
+  telegram: (h) => `https://t.me/${h}`,
+};
+
 const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 
 /** Exemplos clicáveis feitos a partir da configuração da pessoa: o oficial dela e golpes que a imitam. */
@@ -176,6 +214,14 @@ export function exemplosDoRegistro(reg: Registry): { rotulo: string; entrada: st
     if (falso) exemplos.push({ rotulo: 'Site imitando o seu', entrada: `https://${registrable.replace(base, falso)}/login` });
   }
   if (carteira) exemplos.push({ rotulo: 'Sua carteira', entrada: carteira });
+  const golpe = reg.entries.find((e) => e.status === 'golpe');
+  if (golpe) {
+    const [rede = '', handle = ''] = golpe.value.split(':');
+    exemplos.push({
+      rotulo: 'Golpe denunciado',
+      entrada: golpe.type === 'domain' ? `https://${golpe.value}` : golpe.type === 'profile' ? (LINK_DA_REDE_EXEMPLO[rede]?.(handle.replace(/^@/, '')) ?? golpe.value) : golpe.value,
+    });
+  }
   if (perfil) exemplos.push({ rotulo: 'Perfil imitando o seu', entrada: `@${perfil}.suporte` });
   exemplos.push({
     rotulo: 'Mensagem falsa em seu nome',
@@ -244,7 +290,13 @@ const LINK_DA_REDE: Record<string, (h: string) => string> = {
 export function formularioDe(reg: Registry): FormularioRegistro {
   const ativos = reg.entries.filter((e) => e.status === 'active');
   const valores = (tipo: RegistryEntry['type']) => ativos.filter((e) => e.type === tipo).map((e) => e.value);
+  const comoLinha = (e: RegistryEntry) => {
+    if (e.type !== 'profile') return e.value;
+    const [rede = '', handle = ''] = e.value.split(':');
+    return LINK_DA_REDE[rede]?.(handle.replace(/^@/, '')) ?? e.value;
+  };
   return {
+    golpes: reg.entries.filter((e) => e.status === 'golpe').map(comoLinha).join('\n'),
     empresa: reg.nome,
     artigo: reg.artigo,
     sites: valores('domain').join('\n'),

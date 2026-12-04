@@ -62,6 +62,7 @@ interface Party {
   label: string;
   official: boolean;
   revoked?: RegistryEntry;
+  denunciada?: RegistryEntry;
   token?: KnownToken;
 }
 
@@ -70,6 +71,7 @@ function who(address: string, registry: Registry): Party {
   const entry = registry.findWallet(a);
   if (entry?.status === 'active') return { address: a, label: `a carteira oficial ${registry.da()} (${entry.label})`, official: true };
   if (entry?.status === 'revoked') return { address: a, label: `uma carteira antiga ${registry.da()}, já desativada (${entry.label})`, official: false, revoked: entry };
+  if (entry?.status === 'golpe') return { address: a, label: `uma carteira denunciada como golpe por ${registry.a()} (${short(a)})`, official: false, denunciada: entry };
   const token = findToken(a);
   if (token) return { address: a, label: `o contrato ${token.name}`, official: false, token };
   if (a === PERMIT2_ADDRESS) return { address: a, label: 'o contrato Permit2', official: false };
@@ -203,6 +205,7 @@ function analyzeTransaction(tx: TxParams, registry: Registry): Base {
 }
 
 function partySignals(p: Party): Signal[] {
+  if (p.denunciada) return [{ id: 'carteira-denunciada', risk: 'perigo', reason: 'Carteira denunciada como golpe pela própria empresa.' }];
   if (p.revoked) return [{ id: 'carteira-revogada', risk: 'perigo', reason: `Carteira desativada no registro oficial (${p.revoked.label}).` }];
   if (!p.official && !p.token) return [{ id: 'destino-desconhecido', risk: 'atencao', reason: `${short(p.address)} não está no registro oficial.` }];
   return [];
@@ -216,6 +219,15 @@ function transferVerdict(dest: Party, what: string, details: WalletVerdict['deta
       title: 'Transferência',
       summary: `Você vai enviar ${what} para ${dest.label}. Tudo certo.`,
       reasons: extra,
+      details,
+    };
+  }
+  if (dest.denunciada) {
+    return {
+      risk: 'perigo',
+      title: 'Transferência para golpe denunciado',
+      summary: `Cuidado! Você vai enviar ${what} para ${dest.label}. Não envie.`,
+      reasons: [...partySignals(dest), ...extra],
       details,
     };
   }
@@ -453,6 +465,8 @@ export function analyzeWalletRequest(req: WalletRequest, registry: Registry): Wa
     reasons.push({ id: 'simulacao-falharia', risk: 'atencao', reason: `A simulação na rede indica que esta transação falharia (${sim.motivo}). Você pagaria a taxa à toa.` });
     riscoFinal = maxRisk(risk, 'atencao');
   }
+  // Um motivo de perigo (carteira denunciada ou desativada) nunca fica num cartão de risco menor.
+  riscoFinal = maxRisk(riscoFinal, ...reasons.map((r) => r.risk));
   // Endereço sem histórico: lido pela carteira da pessoa, só sobe o risco.
   const historico = sinalDeHistorico(req.method, req.params, validarEstado(req.estado)?.respostas ?? {}, registry);
   if (historico) {

@@ -126,6 +126,8 @@
           <textarea id="m-perfis" rows="2" spellcheck="false" placeholder="instagram.com/bancoazul"></textarea>
           <label for="m-carteiras">Carteiras oficiais <span class="hint">opcional, uma por linha</span></label>
           <textarea id="m-carteiras" rows="1" spellcheck="false" placeholder="0x…"></textarea>
+          <label for="m-golpes">Golpes conhecidos em nome da empresa <span class="hint">opcional: sites, carteiras ou perfis falsos que já usaram o seu nome, um por linha</span></label>
+          <textarea id="m-golpes" rows="2" spellcheck="false" placeholder="premios-bancoazul.example"></textarea>
           <div class="actions">
             <button type="submit">Assinar a configuração</button>
             <button type="button" id="m-exemplo" class="secundario">Preencher com um exemplo</button>
@@ -289,7 +291,7 @@
     <dialog id="importar" aria-labelledby="importar-title">
       <h2 id="importar-title">Configuração recebida</h2>
       <div id="i-ok">
-        <p>Este link traz a configuração de <strong id="i-nome"></strong>, assinada e sem alterações. Ela diz que são oficiais:</p>
+        <p>Este link traz a configuração de <strong id="i-nome"></strong>, assinada e sem alterações. Ela lista o que é oficial e os golpes que a empresa já denunciou:</p>
         <ul id="i-itens" class="itens-recebidos"></ul>
         <p class="impressao">Impressão digital da chave: <code id="i-impressao"></code></p>
         <p class="aviso-teste">

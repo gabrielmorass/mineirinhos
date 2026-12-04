@@ -62,8 +62,22 @@ function revoked(raw: string, kind: Input['kind'], entry: RegistryEntry, what: s
   };
 }
 
+/** A própria empresa denunciou este site, carteira ou perfil como golpe em nome dela (na configuração assinada). */
+function denunciado(raw: string, kind: Input['kind'], entry: RegistryEntry, registry: Registry): Verdict {
+  return {
+    ...base(raw, kind),
+    status: 'nao_reconhecido',
+    risk: 'perigo',
+    title: `Golpe denunciado ${registry.da().replace(/^d/, 'pel')}`,
+    message: `Cuidado! ${registry.a(true)} denunciou isto como golpe usando o nome ${registry.artigo === 'o' ? 'dele' : 'dela'}, em ${fmtDate(entry.since)}. Não clique, não pague e não passe nenhum dado.`,
+    entry,
+    signals: [{ id: 'denunciado', risk: 'perigo', reason: `Denunciado como golpe por ${registry.a()} em ${fmtDate(entry.since)}.` }],
+  };
+}
+
 function verifyUrl(raw: string, url: URL, host: string, registry: Registry): Verdict {
   const entry = registry.findDomain(host);
+  if (entry?.status === 'golpe') return denunciado(raw, 'url', entry, registry);
   if (entry?.status === 'revoked') return revoked(raw, 'url', entry, 'Endereço', registry);
 
   if (entry) {
@@ -95,6 +109,7 @@ function verifyUrl(raw: string, url: URL, host: string, registry: Registry): Ver
 
 function verifyWallet(raw: string, address: string, registry: Registry): Verdict {
   const entry = registry.findWallet(address);
+  if (entry?.status === 'golpe') return denunciado(raw, 'wallet', entry, registry);
   if (entry?.status === 'revoked') return revoked(raw, 'wallet', entry, 'Carteira', registry);
   if (entry) {
     const chain = entry.chain ? ` na rede ${entry.chain}` : '';
@@ -150,6 +165,7 @@ function verifyMessage(raw: string, code: string, registry: Registry): Verdict {
 
 function verifyProfile(raw: string, network: string | null, handle: string, registry: Registry): Verdict {
   const entry = registry.findProfile(network, handle);
+  if (entry?.status === 'golpe') return denunciado(raw, 'profile', entry, registry);
   if (entry?.status === 'revoked') return revoked(raw, 'profile', entry, 'Perfil', registry);
   if (entry) {
     return {
@@ -204,6 +220,7 @@ const COMO_CONFIRMAR =
 function verifyEmail(raw: string, email: EmailAddress, registry: Registry): Verdict {
   const ascii = dominioAscii(email.domain) ?? email.domain.toLowerCase();
   const entry = registry.findDomain(ascii);
+  if (entry?.status === 'golpe') return denunciado(raw, 'email', entry, registry);
   if (entry?.status === 'revoked') return revoked(raw, 'email', entry, 'Endereço de e-mail', registry);
   const signals = sortSignals(analyzeEmailAddress(email, contexto(registry)));
 

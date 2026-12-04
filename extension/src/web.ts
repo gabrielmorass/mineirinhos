@@ -138,6 +138,7 @@ const EXEMPLO_FORMULARIO: FormularioRegistro = {
   sites: 'bancoazul.example',
   carteiras: '0x8ba1f109551bd432803012645ac136ddd64dba72',
   perfis: 'instagram.com/bancoazul',
+  golpes: 'premios-bancoazul.example\ninstagram.com/bancoazul.sorteios',
 };
 
 interface Guardado {
@@ -284,6 +285,7 @@ async function init(): Promise<void> {
     sites: document.getElementById('m-sites') as HTMLTextAreaElement,
     carteiras: document.getElementById('m-carteiras') as HTMLTextAreaElement,
     perfis: document.getElementById('m-perfis') as HTMLTextAreaElement,
+    golpes: document.getElementById('m-golpes') as HTMLTextAreaElement,
   };
   const erros = document.getElementById('m-erros')!;
   const assinado = document.getElementById('m-assinado')!;
@@ -298,12 +300,14 @@ async function init(): Promise<void> {
     sites: campos.sites.value,
     carteiras: campos.carteiras.value,
     perfis: campos.perfis.value,
+    golpes: campos.golpes.value,
   });
   const preencher = (f: FormularioRegistro) => {
     campos.empresa.value = f.empresa;
     campos.sites.value = f.sites;
     campos.carteiras.value = f.carteiras;
     campos.perfis.value = f.perfis;
+    campos.golpes.value = f.golpes ?? '';
     const radio = document.querySelector(`input[name="m-artigo"][value="${f.artigo === 'o' ? 'o' : 'a'}"]`) as HTMLInputElement | null;
     if (radio) radio.checked = true;
   };
@@ -434,7 +438,9 @@ async function init(): Promise<void> {
     document.getElementById('i-erro')!.hidden = true;
     document.getElementById('i-nome')!.textContent = r.registry.nome;
     document.getElementById('i-itens')!.replaceChildren(
-      ...r.registry.entries.filter((e) => e.status === 'active').map((e) => el('li', undefined, `${ROTULO_TIPO[e.type] ?? e.type}: ${e.value}`)),
+      ...r.registry.entries
+        .filter((e) => e.status === 'active' || e.status === 'golpe')
+        .map((e) => el('li', undefined, `${e.status === 'golpe' ? 'golpe denunciado · ' : ''}${ROTULO_TIPO[e.type] ?? e.type}: ${e.value}`)),
     );
     document.getElementById('i-impressao')!.textContent = await impressaoDigital(recebido.chavePublica);
     const substitui = document.getElementById('i-substitui')!;

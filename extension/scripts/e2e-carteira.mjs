@@ -51,7 +51,7 @@ const chrome = spawn(
     '--no-default-browser-check',
     '--window-size=1000,900',
     // Só neste teste: os domínios de demonstração apontam para o servidor local (eles não existem na internet).
-    '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1',
+    '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1, MAP premios-bancoazul.example 127.0.0.1',
     // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
     ...(process.env.CI ? ['--no-sandbox'] : []),
     // Chrome anterior ao 137 (ex.: uma máquina local desatualizada) só tem Ed25519 no WebCrypto com esta flag.
@@ -210,6 +210,8 @@ try {
     proprio.risco === 'baixo' && imitacao.risco === 'perigo' && imitacao.fala.startsWith('Banco Azul:') && imitacao.fala.includes('do Banco Azul'),
     imitacao.fala.slice(0, 90),
   );
+  const golpe = await chip('Golpe denunciado');
+  conferir('minha empresa: golpe denunciado pela empresa vira perigo, dizendo quem denunciou', golpe.risco === 'perigo' && golpe.fala.includes('denunciou'), golpe.fala.slice(0, 80));
   await print('e2e-4-minha-empresa.png');
   await avaliar(`document.getElementById('m-adulterar').click(), true`);
   await esperar(600);
@@ -269,6 +271,8 @@ try {
   await print('e2e-6-faixa-banco-azul.png');
   await abrir(`http://bancoazul.example:${PORTA}/index.html`);
   conferir('extensão: sem faixa no site oficial do Banco Azul', !(await faixaAberta()));
+  await abrir(`http://premios-bancoazul.example:${PORTA}/index.html`);
+  conferir('extensão: faixa de aviso no site que o Banco Azul denunciou como golpe', await faixaAberta());
   if (PRINTS) {
     const { targetId: alvoPopup } = await cdp('Target.createTarget', { url: `chrome-extension://${extId}/popup.html` });
     const { sessionId: s3 } = await cdp('Target.attachToTarget', { targetId: alvoPopup, flatten: true });

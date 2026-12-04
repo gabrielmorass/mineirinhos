@@ -161,7 +161,7 @@ No cartório, a correção é o diff entre [`original/`](lab/cartorio/original/)
 - **Permissão ampla.** Para proteger a carteira em qualquer site, a extensão precisa de acesso a todos os sites `http` e `https`. Nada sai da máquina: a análise é local.
 - **Simulação limitada às funções conhecidas.** O antes e depois (saldo e permissões) vem de leituras reais feitas pela carteira da pessoa, e o depois é calculado para `approve`, `transfer`, `setApprovalForAll`, envio de ETH e `Permit`. Efeitos de contratos arbitrários não são rastreados. Como esses dados passam pela página, eles explicam, mas nunca baixam o risco. A Lina também pergunta à carteira se quem vai receber a permissão ou o dinheiro **já fez alguma transação**: carteira nova, sem histórico, é o padrão de golpe e sobe o risco. A idade exata de um contrato exigiria um serviço de indexação da rede, que não usamos.
 - **Laboratório além do mínimo, mas não completo.** 11 falhas corrigidas em dois sistemas. A cadeia do cartório é local e simulada, não a Sepolia. Outras estão mapeadas na [revisão inicial](lab/revisao-inicial.md) e no relatório.
-- **O registro é publicado como arquivo estático** (GitHub Pages), não por uma API própria. A extensão busca o publicado a cada 10 minutos e só o aceita se a assinatura conferir e se ele não for mais antigo que o atual. Uma lista de bloqueio para golpes reportados ainda não existe.
+- **O registro é publicado como arquivo estático** (GitHub Pages), não por uma API própria. A extensão busca o publicado a cada 10 minutos e só o aceita se a assinatura conferir e se ele não for mais antigo que o atual. A empresa também lista nele os **golpes conhecidos em nome dela** (sites, carteiras e perfis falsos): eles viram perigo com "golpe denunciado pela empresa", e a lista é assinada, então ninguém inclui nem tira nada sem a chave. Uma configuração não consegue denunciar o domínio inteiro de outra empresa, e o oficial de outra configuração vence a denúncia.
 
 ## Dependências
 
@@ -213,7 +213,8 @@ A Lina é uma empresa fictícia. Tudo o que é dela está num único arquivo, as
 1. **A empresa diz no que confiar:** na seção **Configurar**, lista os sites, as redes sociais e as carteiras oficiais. A página gera a chave **no navegador**, assina a configuração e entrega um **link para a equipe** e a **impressão digital** da chave (ex.: `D4DF FEB6 9BFF A69D`).
 2. **A equipe recebe o link** por um canal interno. A configuração vai dentro do link, depois do `#`, e o navegador não manda essa parte a servidor nenhum.
 3. **Quem abre o link decide se confia:** a página confere a assinatura e mostra a empresa, os itens oficiais e a impressão digital, com o aviso de aceitar só o que veio por um canal interno e com o mesmo código que quem mandou vê. Link alterado no caminho é recusado.
-4. **Todos conferem contra a mesma configuração**, com exemplos de golpe gerados a partir dela ("Site imitando o seu", "E-mail falso em seu nome").
+4. **A empresa também lista os golpes conhecidos em nome dela** (sites, carteiras e perfis falsos): na página e na extensão, eles aparecem como "Golpe denunciado pelo Banco Azul", com a data, e a faixa vermelha aparece no site denunciado.
+5. **Todos conferem contra a mesma configuração**, com exemplos de golpe gerados a partir dela ("Site imitando o seu", "E-mail falso em seu nome").
 
 O botão **Ver o que acontece se alguém adulterar** inclui o site do golpista como "oficial": a assinatura não confere e a ferramenta se recusa a confirmar qualquer coisa. O formulário não aceita o domínio de outra empresa (gmail.com, instagram.com…), que tornaria "oficial" tudo o que passa por ele.
 

@@ -7,7 +7,8 @@ import { ehSufixoPublico } from './heuristics.ts';
  */
 
 export type EntryType = 'domain' | 'wallet' | 'profile' | 'message';
-export type EntryStatus = 'active' | 'revoked';
+/** active: oficial · revoked: já foi oficial · golpe: denunciado pela empresa como golpe em nome dela (since = data da denúncia). */
+export type EntryStatus = 'active' | 'revoked' | 'golpe';
 
 export interface RegistryEntry {
   type: EntryType;
@@ -78,7 +79,8 @@ export function validatePayload(x: unknown): RegistryPayload {
     if (typeof e.type !== 'string' || !ENTRY_TYPES.includes(e.type)) throw new Error(`${where}: tipo inválido`);
     if (typeof e.value !== 'string' || !e.value) throw new Error(`${where}: value ausente`);
     if (typeof e.label !== 'string' || !e.label) throw new Error(`${where}: label ausente`);
-    if (e.status !== 'active' && e.status !== 'revoked') throw new Error(`${where}: status inválido`);
+    if (e.status !== 'active' && e.status !== 'revoked' && e.status !== 'golpe') throw new Error(`${where}: status inválido`);
+    if (e.status === 'golpe' && e.type === 'message') throw new Error(`${where}: só site, carteira ou perfil podem ser denunciados`);
     if (!isIsoDate(e.since)) throw new Error(`${where}: since inválido`);
     if (e.status === 'revoked' && !isIsoDate(e.revokedAt)) throw new Error(`${where}: revogada sem revokedAt`);
     if (e.type === 'domain' && !DOMAIN_RE.test(e.value)) throw new Error(`${where}: domínio inválido`);

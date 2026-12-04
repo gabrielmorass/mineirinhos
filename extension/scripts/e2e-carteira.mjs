@@ -181,6 +181,28 @@ try {
   await esperar(1500);
   const { targetInfo } = await cdp('Target.getTargetInfo', { targetId });
   conferir('"Sair daqui" leva para a página "Isto é oficial?" explicando o endereço', targetInfo.url.startsWith('https://gabrielmorass.github.io/mineirinhos/?q='), targetInfo.url);
+
+  // 5) Página: "Monte o seu registro" (aba Minha empresa), com uma empresa de exemplo
+  await abrir(`http://127.0.0.1:${PORTA}/`);
+  await avaliar(`document.getElementById('aba-minha').click(); document.getElementById('m-exemplo').click(); document.querySelector('#form-minha button[type=submit]').click(); true`);
+  await esperar(1000);
+  const chip = async (rotulo) => {
+    await avaliar(`[...document.querySelectorAll('#examples .chip')].find((b) => b.textContent === ${JSON.stringify('__R__')}).click(), true`.replace('__R__', rotulo));
+    await esperar(300);
+    return avaliar(`({ risco: document.querySelector('#result .card')?.dataset.risk, fala: document.querySelector('#result .card-msg')?.textContent ?? '' })`);
+  };
+  const proprio = await chip('Seu site');
+  const imitacao = await chip('Site imitando o seu');
+  conferir(
+    'minha empresa: o próprio site é oficial e a imitação é perigo, falando da empresa certa',
+    proprio.risco === 'baixo' && imitacao.risco === 'perigo' && imitacao.fala.startsWith('Banco Azul:') && imitacao.fala.includes('do Banco Azul'),
+    imitacao.fala.slice(0, 90),
+  );
+  await print('e2e-4-minha-empresa.png');
+  await avaliar(`document.getElementById('m-adulterar').click(), true`);
+  await esperar(600);
+  const travada = await avaliar(`({ desabilitado: document.getElementById('input').disabled, estado: document.getElementById('registry-status').dataset.state })`);
+  conferir('minha empresa: adulterar o registro quebra a assinatura e a página se recusa a confirmar', travada.desabilitado && travada.estado === 'erro', JSON.stringify(travada));
 } finally {
   chrome.kill();
   servidor.close();

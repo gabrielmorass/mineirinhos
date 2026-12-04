@@ -49,13 +49,13 @@ export function verify(raw: string, registry: Registry): Verdict {
   }
 }
 
-function revoked(raw: string, kind: Input['kind'], entry: RegistryEntry, what: string): Verdict {
+function revoked(raw: string, kind: Input['kind'], entry: RegistryEntry, what: string, registry: Registry): Verdict {
   return {
     ...base(raw, kind),
     status: 'revogado',
     risk: 'perigo',
     title: `${what} desativado`,
-    message: `Isso já foi da Lina (${entry.label}), mas foi desativado em ${fmtDate(entry.revokedAt)}. Não use mais e não envie nada por aqui.`,
+    message: `Isso já foi ${registry.da()} (${entry.label}), mas foi desativado em ${fmtDate(entry.revokedAt)}. Não use mais e não envie nada por aqui.`,
     entry,
     signals: [{ id: 'revogado', risk: 'perigo', reason: `Revogado no registro oficial em ${fmtDate(entry.revokedAt)}.` }],
   };
@@ -63,7 +63,7 @@ function revoked(raw: string, kind: Input['kind'], entry: RegistryEntry, what: s
 
 function verifyUrl(raw: string, url: URL, host: string, registry: Registry): Verdict {
   const entry = registry.findDomain(host);
-  if (entry?.status === 'revoked') return revoked(raw, 'url', entry, 'Endereço');
+  if (entry?.status === 'revoked') return revoked(raw, 'url', entry, 'Endereço', registry);
 
   if (entry) {
     const signals: Signal[] = [];
@@ -85,16 +85,16 @@ function verifyUrl(raw: string, url: URL, host: string, registry: Registry): Ver
   const risk = maxRisk('atencao', ...signals.map((s) => s.risk));
   const message =
     risk === 'perigo'
-      ? `Cuidado! ${signals[0]?.reason ?? ''} Não é um site da Lina: feche a página e não digite seus dados.`
+      ? `Cuidado! ${signals[0]?.reason ?? ''} Não é um site ${registry.da()}: feche a página e não digite seus dados.`
       : signals.length > 0
-        ? `Este endereço não está na lista oficial e tem sinais estranhos. Se alguém disse que é da Lina, desconfie.`
-        : `Não reconhecido neste registro: ${host} não está na lista oficial da Lina. Se alguém disse que este site é nosso, confirme pelo canal oficial antes de agir.`;
+        ? `Este endereço não está na lista oficial e tem sinais estranhos. Se alguém disse que é ${registry.da()}, desconfie.`
+        : `Não reconhecido neste registro: ${host} não está na lista oficial ${registry.da()}. Se alguém disse que este site é nosso, confirme pelo canal oficial antes de agir.`;
   return { ...base(raw, 'url'), status: 'nao_reconhecido', risk, title: 'Endereço não reconhecido', message, signals };
 }
 
 function verifyWallet(raw: string, address: string, registry: Registry): Verdict {
   const entry = registry.findWallet(address);
-  if (entry?.status === 'revoked') return revoked(raw, 'wallet', entry, 'Carteira');
+  if (entry?.status === 'revoked') return revoked(raw, 'wallet', entry, 'Carteira', registry);
   if (entry) {
     const chain = entry.chain ? ` na rede ${entry.chain}` : '';
     return {
@@ -102,7 +102,7 @@ function verifyWallet(raw: string, address: string, registry: Registry): Verdict
       status: 'oficial',
       risk: 'baixo',
       title: 'Carteira oficial',
-      message: `Esta é a carteira oficial da Lina: ${entry.label}${chain}. Confira o endereço inteiro antes de enviar.`,
+      message: `Esta é a carteira oficial ${registry.da()}: ${entry.label}${chain}. Confira o endereço inteiro antes de enviar.`,
       entry,
       signals: [],
     };
@@ -112,7 +112,7 @@ function verifyWallet(raw: string, address: string, registry: Registry): Verdict
     status: 'nao_reconhecido',
     risk: 'atencao',
     title: 'Carteira não reconhecida',
-    message: 'Esta carteira não é da Lina. Se alguém pediu para você enviar algo para ela em nosso nome, não envie.',
+    message: `Esta carteira não é ${registry.da()}. Se alguém pediu para você enviar algo para ela em nosso nome, não envie.`,
     signals: [{ id: 'carteira-desconhecida', risk: 'atencao', reason: 'Carteira fora do registro oficial.' }],
   };
 }
@@ -121,7 +121,7 @@ function verifyMessage(raw: string, code: string, registry: Registry): Verdict {
   const entry = registry.findMessage(code);
   if (entry?.status === 'revoked') {
     return {
-      ...revoked(raw, 'message', entry, 'Comunicado'),
+      ...revoked(raw, 'message', entry, 'Comunicado', registry),
       title: 'Comunicado cancelado',
       message: `O comunicado ${code} foi cancelado em ${fmtDate(entry.revokedAt)}. Desconsidere as instruções dele.`,
     };
@@ -149,14 +149,14 @@ function verifyMessage(raw: string, code: string, registry: Registry): Verdict {
 
 function verifyProfile(raw: string, network: string | null, handle: string, registry: Registry): Verdict {
   const entry = registry.findProfile(network, handle);
-  if (entry?.status === 'revoked') return revoked(raw, 'profile', entry, 'Perfil');
+  if (entry?.status === 'revoked') return revoked(raw, 'profile', entry, 'Perfil', registry);
   if (entry) {
     return {
       ...base(raw, 'profile'),
       status: 'oficial',
       risk: 'baixo',
       title: 'Perfil oficial',
-      message: `Este é um perfil oficial da Lina (${entry.label}).`,
+      message: `Este é um perfil oficial ${registry.da()} (${entry.label}).`,
       entry,
       signals: [],
     };
@@ -184,7 +184,7 @@ function verifyProfile(raw: string, network: string | null, handle: string, regi
     message:
       risk === 'perigo'
         ? `Cuidado! ${signals[0]?.reason} Não é nosso: não responda e não envie dinheiro.`
-        : 'Este perfil não está na lista oficial da Lina. Se ele diz falar em nosso nome, desconfie.',
+        : `Este perfil não está na lista oficial ${registry.da()}. Se ele diz falar em nosso nome, desconfie.`,
     signals,
   };
 }
@@ -203,9 +203,8 @@ const COMO_CONFIRMAR =
 function verifyEmail(raw: string, email: EmailAddress, registry: Registry): Verdict {
   const ascii = dominioAscii(email.domain) ?? email.domain.toLowerCase();
   const entry = registry.findDomain(ascii);
-  if (entry?.status === 'revoked') return revoked(raw, 'email', entry, 'Endereço de e-mail');
+  if (entry?.status === 'revoked') return revoked(raw, 'email', entry, 'Endereço de e-mail', registry);
   const signals = sortSignals(analyzeEmailAddress(email, contexto(registry)));
-  const marca = registry.brandNames()[0] ?? 'a empresa';
 
   if (entry) {
     // O domínio é da Lina, mas o campo "De" de um e-mail se falsifica: nada de "pode seguir".
@@ -216,8 +215,8 @@ function verifyEmail(raw: string, email: EmailAddress, registry: Registry): Verd
       title: 'Domínio de e-mail oficial',
       message:
         signals.length > 0
-          ? `O domínio ${ascii} é da ${marca}, mas: ${signals[0]?.reason}`
-          : `O domínio ${ascii} é da ${marca} (${entry.label}). Mas o remetente de um e-mail pode ser falsificado: se a mensagem pede senha, código, Pix ou para conectar a carteira, não é a ${marca}. ${COMO_CONFIRMAR}`,
+          ? `O domínio ${ascii} é ${registry.da()}, mas: ${signals[0]?.reason}`
+          : `O domínio ${ascii} é ${registry.da()} (${entry.label}). Mas o remetente de um e-mail pode ser falsificado: se a mensagem pede senha, código, Pix ou para conectar a carteira, não é ${registry.a()}. ${COMO_CONFIRMAR}`,
       entry,
       signals,
     };
@@ -229,8 +228,8 @@ function verifyEmail(raw: string, email: EmailAddress, registry: Registry): Verd
     risk === 'perigo'
       ? `Cuidado! ${signals[0]?.reason ?? ''} Não responda, não clique nos links e não envie dados.`
       : signals.length > 0
-        ? `${signals[0]?.reason} Se ele diz falar em nome da ${marca}, desconfie.`
-        : `Este e-mail não é da ${marca}: ela só escreve de ${oficiais}. Se ele diz falar em nome da ${marca}, não é.`;
+        ? `${signals[0]?.reason} Se ele diz falar em nome ${registry.da()}, desconfie.`
+        : `Este e-mail não é ${registry.da()}: os e-mails oficiais só vêm de ${oficiais}. Se ele diz falar em nome ${registry.da()}, não é.`;
   return { ...base(raw, 'email'), status: 'nao_reconhecido', risk, title: 'E-mail não reconhecido', message, signals };
 }
 
@@ -258,7 +257,7 @@ function emailMessageSignals(text: string, registry: Registry) {
     signals.push({
       id: 'remetente-nao-confirmado',
       risk: 'atencao',
-      reason: `O endereço é da Lina, mas a verificação do servidor não confirmou o remetente (DMARC: ${auth.dmarc ?? 'ausente'}). Não siga pedidos deste e-mail sem conferir no app.`,
+      reason: `O endereço é ${registry.da()}, mas a verificação do servidor não confirmou o remetente (DMARC: ${auth.dmarc ?? 'ausente'}). Não siga pedidos deste e-mail sem conferir no app.`,
     });
   } else if (!auth.dmarc && /fail/.test(auth.spf ?? '') && auth.dkim !== 'pass') {
     signals.push({ id: 'spf-dkim-falhou', risk: 'atencao', reason: 'A verificação do servidor (SPF e DKIM) falhou: não dá para confirmar quem enviou.' });
@@ -293,12 +292,11 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
   // Com o "Mostrar original" colado, o cartão do remetente mostra o que o servidor disse (e não pede o original de novo).
   const cartaoRemetente = details[0];
   if (email.remetenteOficial && email.temVerificacao && cartaoRemetente?.kind === 'email' && cartaoRemetente.input === email.fromBruto) {
-    const marcaRem = registry.brandNames()[0] ?? 'a empresa';
     details[0] = email.dmarcFalhou
-      ? { ...cartaoRemetente, risk: 'perigo', title: 'Remetente falsificado', message: `O endereço usa o domínio da ${marcaRem}, mas o servidor mostrou que ESTE e-mail não veio dela (DMARC falhou). Não siga nada do que ele pede.` }
+      ? { ...cartaoRemetente, risk: 'perigo', title: 'Remetente falsificado', message: `O endereço usa o domínio ${registry.da()}, mas o servidor mostrou que ESTE e-mail não veio dela (DMARC falhou). Não siga nada do que ele pede.` }
       : email.dmarcPassou
-        ? { ...cartaoRemetente, message: `Remetente confirmado pelo servidor (DMARC passou): o e-mail veio mesmo do domínio da ${marcaRem}. Ainda assim, ela nunca pede senha, código, Pix nem a frase de recuperação.` }
-        : { ...cartaoRemetente, risk: maxRisk(cartaoRemetente.risk, 'atencao'), message: `O endereço usa o domínio da ${marcaRem}, mas o servidor não confirmou o remetente. Confira no app antes de seguir qualquer pedido.` };
+        ? { ...cartaoRemetente, message: `Remetente confirmado pelo servidor (DMARC passou): o e-mail veio mesmo do domínio ${registry.da()}. Ainda assim, ${registry.a()} nunca pede senha, código, Pix nem a frase de recuperação.` }
+        : { ...cartaoRemetente, risk: maxRisk(cartaoRemetente.risk, 'atencao'), message: `O endereço usa o domínio ${registry.da()}, mas o servidor não confirmou o remetente. Confira no app antes de seguir qualquer pedido.` };
   }
   // Os sinais do e-mail (DMARC, responder-para) vêm primeiro: são a prova mais forte.
   let signals: Signal[] = [...email.signals, ...analyzeText(text)];
@@ -318,7 +316,7 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
       signals.push({ ...top, id: `${top.id}:${d.input}` });
     } else if (d.kind === 'wallet') {
       if (d.status === 'nao_reconhecido') carteiraDesconhecida = true;
-      signals.push({ id: `carteira:${d.input}`, risk: 'atencao', reason: 'Traz uma carteira que não é da Lina.' });
+      signals.push({ id: `carteira:${d.input}`, risk: 'atencao', reason: `Traz uma carteira que não é ${registry.da()}.` });
     }
   }
 
@@ -339,7 +337,6 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
   }
   // Fala em nome da Lina, mas manda para fora do registro: é o golpe que o registro existe para barrar.
   // Só vale quando a mensagem FALA COMO a Lina ("Suporte Lina:", "sou da Lina"); citar a Lina não conta.
-  const marca = registry.brandNames()[0] ?? 'a empresa';
   if (speaksAsBrand(text, registry.brandNames())) {
     const fora: string[] = [];
     if (details.some((d) => d.kind === 'url' && d.status !== 'oficial')) fora.push('um link');
@@ -352,7 +349,7 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
       signals.splice(email.signals.length + analyzeText(text).length, 0, {
         id: 'fala-em-nome-da-lina',
         risk: 'perigo',
-        reason: `Fala em nome da ${marca}, mas manda para ${lista} fora da lista oficial. A ${marca} só usa o que está no registro.`,
+        reason: `Fala em nome ${registry.da()}, mas manda para ${lista} fora da lista oficial. ${registry.a(true)} só usa o que está no registro.`,
       });
     }
   }
@@ -372,13 +369,13 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
   } else if (risk === 'atencao') {
     message = `Fique atento: ${top || 'há itens que não estão na lista oficial.'} Antes de agir, confira cada link e código aqui.`;
   } else if (email.remetenteOficial && email.dmarcPassou) {
-    message = `O servidor de e-mail confirmou o remetente (DMARC passou) e o domínio é da ${marca}. Mesmo assim, a ${marca} nunca pede senha, código, Pix nem a frase de recuperação.`;
+    message = `O servidor de e-mail confirmou o remetente (DMARC passou) e o domínio é ${registry.da()}. Mesmo assim, ${registry.a()} nunca pede senha, código, Pix nem a frase de recuperação.`;
   } else if (email.remetenteOficial && !email.temVerificacao) {
-    message = `O remetente usa o domínio da ${marca}, mas o campo "De" pode ser falsificado. ${COMO_CONFIRMAR}`;
+    message = `O remetente usa o domínio ${registry.da()}, mas o campo "De" pode ser falsificado. ${COMO_CONFIRMAR}`;
   } else if (officialCode) {
     message = 'Os itens desta mensagem conferem com o registro oficial. Compare o texto com o resumo do comunicado.';
   } else {
-    message = `Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da ${marca}. A ${marca} nunca pede senha, código, frase de recuperação ou Pix por mensagem: se pedir, é golpe.`;
+    message = `Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é ${registry.da()}. ${registry.a(true)} nunca pede senha, código, frase de recuperação ou Pix por mensagem: se pedir, é golpe.`;
   }
 
   return {

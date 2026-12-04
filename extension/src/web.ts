@@ -1,5 +1,6 @@
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
-import { verifySignedRegistry, type Registry } from './core/registry.ts';
+import { verifySignedRegistry, type Registry, type SignedRegistry } from './core/registry.ts';
+import { adulterar, assinar, ErroDoFormulario, exemplosDoRegistro, montarPayload, type FormularioRegistro } from './core/meuRegistro.ts';
 import { verify } from './core/verify.ts';
 import { encodeCall, MAX_UINT256 } from './core/wallet/abi.ts';
 import { analyzeWalletRequest, type WalletRequest } from './core/wallet/analyze.ts';
@@ -116,6 +117,42 @@ async function carregarRegistro(): Promise<Estado> {
   }
 }
 
+// ---------- "Minha empresa": registro de teste montado na página ----------
+
+const CHAVE_LOCAL = 'mineirinhos:meu-registro';
+const EXEMPLO_FORMULARIO: FormularioRegistro = {
+  empresa: 'Banco Azul',
+  artigo: 'o',
+  sites: 'bancoazul.com.br\nbancoazul.app',
+  carteiras: '0x8ba1f109551bd432803012645ac136ddd64dba72',
+  perfis: 'instagram.com/bancoazul',
+};
+
+interface Guardado {
+  doc: SignedRegistry;
+  chavePublica: string;
+  formulario: FormularioRegistro;
+}
+
+/** Guarda só no navegador desta pessoa, para a configuração sobreviver a um recarregamento. Pode falhar: tudo funciona sem. */
+function guardar(g: Guardado | null): void {
+  try {
+    if (g) localStorage.setItem(CHAVE_LOCAL, JSON.stringify(g));
+    else localStorage.removeItem(CHAVE_LOCAL);
+  } catch {
+    // navegação privada ou armazenamento bloqueado
+  }
+}
+
+function recuperar(): Guardado | null {
+  try {
+    const bruto = localStorage.getItem(CHAVE_LOCAL);
+    return bruto ? (JSON.parse(bruto) as Guardado) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function init(): Promise<void> {
   const form = document.getElementById('form') as HTMLFormElement;
   const input = document.getElementById('input') as HTMLTextAreaElement;
@@ -123,26 +160,79 @@ async function init(): Promise<void> {
   const result = document.getElementById('result')!;
   const status = document.getElementById('registry-status')!;
   const exemplos = document.getElementById('examples')!;
+  const seletor = document.querySelector('.seletor') as HTMLElement;
 
   const estado = await carregarRegistro();
-  if (estado.ok) {
-    status.dataset.state = 'ok';
-    status.textContent = `${registryLine(estado.registry)} · ${estado.registry.entries.length} itens`;
-  } else {
+  if (!estado.ok) {
     // Sem registro válido não emitimos selo nenhum: melhor admitir que não dá para confirmar.
     status.dataset.state = 'erro';
     status.textContent = `Não consigo confirmar nada agora: o registro oficial não passou na verificação (${estado.motivo}). Nenhum item será mostrado como oficial. Na dúvida, fale com a Lina pelo app.`;
     input.disabled = true;
     button.disabled = true;
     exemplos.parentElement!.hidden = true;
+    seletor.hidden = true;
     return;
   }
-  const registry = estado.registry;
+  const registroLina = estado.registry;
+
+  // ---------- registro ativo ----------
+  // Na aba "Lina", o registro publicado (chave embutida). Na aba "Minha empresa", o registro de teste da pessoa,
+  // ou nenhum (ainda não assinado, ou adulterado): aí a página se recusa a confirmar qualquer coisa.
+  let aba: 'lina' | 'minha' = 'lina';
+  let meu: { registry: Registry; doc: SignedRegistry; chavePublica: string } | null = null;
+  let adulterado = false;
+  const ativo = (): Registry | null => (aba === 'lina' ? registroLina : adulterado ? null : (meu?.registry ?? null));
+
+  const mostrarExemplos = (lista: { rotulo: string; entrada: string }[]) => {
+    exemplos.replaceChildren(
+      ...lista.map((ex) => {
+        const b = el('button', 'chip', ex.rotulo);
+        b.type = 'button';
+        b.title = ex.entrada;
+        b.addEventListener('click', () => {
+          input.value = ex.entrada;
+          run(ex.entrada);
+        });
+        return b;
+      }),
+    );
+    exemplos.parentElement!.hidden = lista.length === 0;
+  };
+
+  const nomeDa = document.getElementById('nome-da');
+  const nomeA = document.getElementById('nome-a');
+  const atualizar = () => {
+    const reg = ativo();
+    // O texto da página acompanha a empresa ativa: "em nome do Banco Azul", "O Banco Azul nunca pede".
+    const empresa = aba === 'minha' && meu ? meu.registry : registroLina;
+    if (nomeDa) nomeDa.textContent = empresa.da();
+    if (nomeA) nomeA.textContent = empresa.a(true);
+    input.disabled = button.disabled = !reg;
+    if (aba === 'lina') {
+      status.dataset.state = 'ok';
+      status.textContent = `${registryLine(registroLina)} · ${registroLina.entries.length} itens`;
+      mostrarExemplos(EXEMPLOS);
+    } else if (adulterado) {
+      status.dataset.state = 'erro';
+      status.textContent = 'Não consigo confirmar nada agora: a assinatura do registro não confere (ele foi adulterado). Nenhum item será mostrado como oficial.';
+      mostrarExemplos([]);
+    } else if (meu) {
+      status.dataset.state = 'ok';
+      status.textContent = `Registro de teste de ${meu.registry.nome}, assinado neste navegador · válido até ${new Date(meu.registry.expiresAt).toLocaleDateString('pt-BR')} · ${meu.registry.entries.length} itens · só vale nesta página`;
+      mostrarExemplos(exemplosDoRegistro(meu.registry));
+    } else {
+      status.dataset.state = '';
+      status.textContent = 'Monte e assine o seu registro acima para começar a conferir.';
+      mostrarExemplos([]);
+    }
+  };
 
   const run = (value: string) => {
     const texto = value.trim();
-    if (!texto) return;
-    result.replaceChildren(renderVerdict(verify(texto, registry), { registry }));
+    const reg = ativo();
+    if (!texto || !reg) return;
+    const falante = aba === 'lina' ? 'Lina' : reg.nome;
+    result.replaceChildren(renderVerdict(verify(texto, reg), { registry: reg, falante }));
     result.focus();
   };
 
@@ -154,16 +244,124 @@ async function init(): Promise<void> {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(input.value);
   });
 
-  for (const ex of EXEMPLOS) {
-    const b = el('button', 'chip', ex.rotulo);
-    b.type = 'button';
-    b.title = ex.entrada;
-    b.addEventListener('click', () => {
-      input.value = ex.entrada;
-      run(ex.entrada);
-    });
-    exemplos.append(b);
+  // ---------- abas ----------
+  const abaLina = document.getElementById('aba-lina') as HTMLButtonElement;
+  const abaMinha = document.getElementById('aba-minha') as HTMLButtonElement;
+  const painelMinha = document.getElementById('painel-minha')!;
+  const txPainel = document.getElementById('tx-painel')!;
+  const txSoLina = document.getElementById('tx-so-lina')!;
+  const trocarAba = (nova: 'lina' | 'minha') => {
+    aba = nova;
+    abaLina.setAttribute('aria-selected', String(nova === 'lina'));
+    abaMinha.setAttribute('aria-selected', String(nova === 'minha'));
+    painelMinha.hidden = nova !== 'minha';
+    txPainel.hidden = nova !== 'lina';
+    txSoLina.hidden = nova === 'lina';
+    result.replaceChildren();
+    input.value = '';
+    atualizar();
+  };
+  abaLina.addEventListener('click', () => trocarAba('lina'));
+  abaMinha.addEventListener('click', () => trocarAba('minha'));
+
+  // ---------- formulário "Monte o seu registro" ----------
+  const campos = {
+    empresa: document.getElementById('m-empresa') as HTMLInputElement,
+    sites: document.getElementById('m-sites') as HTMLTextAreaElement,
+    carteiras: document.getElementById('m-carteiras') as HTMLTextAreaElement,
+    perfis: document.getElementById('m-perfis') as HTMLTextAreaElement,
+  };
+  const erros = document.getElementById('m-erros')!;
+  const assinado = document.getElementById('m-assinado')!;
+  const chave = document.getElementById('m-chave')!;
+  const json = document.getElementById('m-json')!;
+  const btnAdulterar = document.getElementById('m-adulterar') as HTMLButtonElement;
+  const btnDesfazer = document.getElementById('m-desfazer') as HTMLButtonElement;
+  const explicacao = document.getElementById('m-adulterado')!;
+
+  const lerFormulario = (): FormularioRegistro => ({
+    empresa: campos.empresa.value,
+    artigo: (document.querySelector('input[name="m-artigo"]:checked') as HTMLInputElement | null)?.value === 'o' ? 'o' : 'a',
+    sites: campos.sites.value,
+    carteiras: campos.carteiras.value,
+    perfis: campos.perfis.value,
+  });
+  const preencher = (f: FormularioRegistro) => {
+    campos.empresa.value = f.empresa;
+    campos.sites.value = f.sites;
+    campos.carteiras.value = f.carteiras;
+    campos.perfis.value = f.perfis;
+    const radio = document.querySelector(`input[name="m-artigo"][value="${f.artigo === 'o' ? 'o' : 'a'}"]`) as HTMLInputElement | null;
+    if (radio) radio.checked = true;
+  };
+
+  const mostrarAssinado = (doc: SignedRegistry) => {
+    assinado.hidden = false;
+    chave.textContent = meu?.chavePublica ?? '';
+    json.textContent = JSON.stringify(doc, null, 2);
+    btnAdulterar.hidden = adulterado;
+    btnDesfazer.hidden = !adulterado;
+    explicacao.hidden = !adulterado;
+  };
+
+  /** Confere a assinatura de verdade (a mesma função da extensão), inclusive depois de adulterar. */
+  const usar = async (doc: SignedRegistry, chavePublica: string): Promise<boolean> => {
+    const r = await verifySignedRegistry(doc, chavePublica);
+    if (!r.ok) return false;
+    meu = { registry: r.registry, doc, chavePublica };
+    return true;
+  };
+
+  document.getElementById('form-minha')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    erros.hidden = true;
+    let formulario: FormularioRegistro;
+    let doc: SignedRegistry;
+    let chavePublica: string;
+    try {
+      formulario = lerFormulario();
+      ({ doc, chavePublica } = await assinar(montarPayload(formulario)));
+    } catch (err) {
+      const problemas = err instanceof ErroDoFormulario ? err.problemas : [`Não consegui assinar: ${err instanceof Error ? err.message : String(err)}`];
+      erros.replaceChildren(...problemas.map((p) => el('li', undefined, p)));
+      erros.hidden = false;
+      return;
+    }
+    adulterado = false;
+    if (await usar(doc, chavePublica)) {
+      guardar({ doc, chavePublica, formulario });
+      mostrarAssinado(doc);
+      result.replaceChildren();
+      atualizar();
+      input.focus();
+    }
+  });
+  document.getElementById('m-exemplo')!.addEventListener('click', () => preencher(EXEMPLO_FORMULARIO));
+
+  btnAdulterar.addEventListener('click', async () => {
+    if (!meu) return;
+    const falso = adulterar(meu.doc);
+    const r = await verifySignedRegistry(falso, meu.chavePublica); // falha: é o ponto da demonstração
+    adulterado = !r.ok;
+    mostrarAssinado(falso);
+    result.replaceChildren();
+    atualizar();
+  });
+  btnDesfazer.addEventListener('click', () => {
+    if (!meu) return;
+    adulterado = false;
+    mostrarAssinado(meu.doc);
+    atualizar();
+  });
+
+  // Configuração de uma visita anterior: só volta se a assinatura ainda conferir (e não estiver vencida).
+  const anterior = recuperar();
+  if (anterior && (await usar(anterior.doc, anterior.chavePublica).catch(() => false))) {
+    preencher(anterior.formulario);
+    mostrarAssinado(anterior.doc);
   }
+
+  atualizar();
 
   // ---------- antes de assinar ----------
   const txForm = document.getElementById('tx-form') as HTMLFormElement;
@@ -181,7 +379,7 @@ async function init(): Promise<void> {
       txResult.replaceChildren(el('p', 'form-error', `Não consegui ler o pedido: ${err instanceof Error ? err.message : String(err)}. Cole um JSON como o dos exemplos.`));
       return;
     }
-    txResult.replaceChildren(renderWalletVerdict(analyzeWalletRequest(pedido, registry)));
+    txResult.replaceChildren(renderWalletVerdict(analyzeWalletRequest(pedido, registroLina)));
   };
 
   txForm.addEventListener('submit', (e) => {

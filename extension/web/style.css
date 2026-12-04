@@ -72,7 +72,7 @@ textarea {
 textarea:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .result:focus { outline: none; } /* recebe foco só para leitores de tela anunciarem o resultado */
 
-.actions { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
 
 button {
   padding: 10px 22px;
@@ -185,3 +185,39 @@ code { font-size: 0.95em; }
 .efeito-antes { white-space: nowrap; }
 .efeito-seta { color: var(--muted); }
 .efeito-depois { font-weight: 700; }
+
+[hidden] { display: none !important; }
+
+/* Seletor de registro: Lina (demonstração) × Minha empresa (teste) */
+.seletor { display: flex; gap: 4px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.seletor button { flex: 1; padding: 8px 12px; background: transparent; color: var(--muted); font-weight: 600; }
+.seletor button span { font-weight: 400; }
+.seletor button:hover { background: var(--page); }
+.seletor button[aria-selected="true"] { background: var(--brand); color: #fff; }
+
+button.secundario { background: transparent; color: var(--brand); box-shadow: inset 0 0 0 1px var(--line); }
+button.secundario:hover { background: var(--page); }
+
+.aviso-teste { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--warn); background: var(--warn-bg); font-size: 14px; }
+#form-minha label { margin-top: 10px; }
+#form-minha .hint { font-weight: 400; }
+.linha { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.campo { flex: 1 1 220px; margin: 0; }
+fieldset.campo { border: 0; padding: 0; }
+fieldset.campo legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+label.opcao { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0 14px 0 0; }
+input[type="text"] {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+}
+input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+#m-erros { margin: 10px 0 0; padding-left: 20px; }
+.assinado { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.assinado p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.assinado pre { max-height: 240px; overflow: auto; font-size: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.assinado summary { cursor: pointer; color: var(--muted); font-size: 14px; }

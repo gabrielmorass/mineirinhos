@@ -19,9 +19,67 @@
         <img src="icons/icon-128.png" alt="" width="44" height="44" />
         <div>
           <h1>Isto é oficial?</h1>
-          <p class="lead">Recebeu algo em nome da Lina? Cole aqui antes de clicar, pagar ou passar qualquer dado.</p>
+          <p class="lead">Recebeu algo em nome <span id="nome-da">da Lina</span>? Cole aqui antes de clicar, pagar ou passar qualquer dado.</p>
         </div>
       </header>
+
+      <div class="seletor" role="tablist" aria-label="Contra qual registro conferir">
+        <button type="button" role="tab" id="aba-lina" aria-selected="true" aria-controls="form">Lina <span>(demonstração)</span></button>
+        <button type="button" role="tab" id="aba-minha" aria-selected="false" aria-controls="painel-minha">Minha empresa <span>(teste)</span></button>
+      </div>
+
+      <section id="painel-minha" class="panel" aria-labelledby="minha-title" hidden>
+        <h2 id="minha-title" class="section-title">Monte o seu registro</h2>
+        <p class="lead small">
+          Liste o que é oficial da sua empresa. A página gera uma chave, assina a lista e passa a conferir tudo contra ela,
+          como faz com a da Lina.
+        </p>
+        <p class="aviso-teste">
+          <strong>Registro de teste:</strong> assinado por você, vale só nesta página e neste navegador. A extensão não confia
+          nele, e de propósito: se ela aceitasse registros criados por qualquer pessoa, um golpista criaria o "registro oficial"
+          do banco que imita. Uma empresa de verdade assina com a própria chave e a publica; veja "Como uma empresa adota" no
+          <a href="https://github.com/gabrielmorass/mineirinhos#como-uma-empresa-adota">repositório</a>.
+        </p>
+        <form id="form-minha" autocomplete="off">
+          <div class="linha">
+            <div class="campo">
+              <label for="m-empresa">Nome da empresa</label>
+              <input id="m-empresa" type="text" maxlength="40" placeholder="Banco Azul" />
+            </div>
+            <fieldset class="campo">
+              <legend>Como falar dela</legend>
+              <label class="opcao"><input type="radio" name="m-artigo" value="a" checked /> "a" (a Lina)</label>
+              <label class="opcao"><input type="radio" name="m-artigo" value="o" /> "o" (o Banco Azul)</label>
+            </fieldset>
+          </div>
+          <label for="m-sites">Sites oficiais <span class="hint">um por linha</span></label>
+          <textarea id="m-sites" rows="2" spellcheck="false" placeholder="bancoazul.com.br"></textarea>
+          <label for="m-carteiras">Carteiras oficiais <span class="hint">opcional, uma por linha</span></label>
+          <textarea id="m-carteiras" rows="1" spellcheck="false" placeholder="0x…"></textarea>
+          <label for="m-perfis">Perfis oficiais <span class="hint">opcional, o link do perfil, um por linha</span></label>
+          <textarea id="m-perfis" rows="2" spellcheck="false" placeholder="instagram.com/bancoazul"></textarea>
+          <div class="actions">
+            <button type="submit">Assinar e usar</button>
+            <button type="button" id="m-exemplo" class="secundario">Preencher com um exemplo</button>
+          </div>
+          <ul id="m-erros" class="form-error" role="alert" hidden></ul>
+        </form>
+        <div id="m-assinado" class="assinado" hidden>
+          <p><strong>Assinado neste navegador.</strong> Chave pública: <code id="m-chave"></code></p>
+          <details>
+            <summary>Ver o registro assinado</summary>
+            <pre id="m-json"></pre>
+          </details>
+          <div class="actions">
+            <button type="button" id="m-adulterar" class="secundario">Adulterar o registro</button>
+            <button type="button" id="m-desfazer" class="secundario" hidden>Desfazer a adulteração</button>
+          </div>
+          <p id="m-adulterado" class="hint" hidden>
+            Simulamos um invasor incluindo <code>site-do-golpista.example</code> como "oficial". A assinatura não confere mais,
+            então a página se recusa a confirmar qualquer coisa. É isso que protege o investidor mesmo com o servidor invadido.
+          </p>
+        </div>
+      </section>
 
       <form id="form" class="panel" autocomplete="off">
         <label for="input">Link, e-mail, carteira, perfil, código de comunicado ou a mensagem inteira</label>
@@ -50,7 +108,8 @@
 
       <p id="registry-status" class="registry-status">Carregando o registro oficial…</p>
 
-      <section class="panel" aria-labelledby="tx-title">
+      <p id="tx-so-lina" class="hint" hidden>A demonstração da carteira ("Antes de assinar") usa a Lina: volte para a aba "Lina" para vê-la.</p>
+      <section id="tx-painel" class="panel" aria-labelledby="tx-title">
         <h2 id="tx-title" class="section-title">Antes de assinar na carteira</h2>
         <p class="lead small">
           Um site pediu para você assinar algo? A Lina lê o pedido e diz, em português, o que sai da sua carteira, para
@@ -74,9 +133,9 @@
         <h2>Como ler a resposta</h2>
         <ul class="legend">
           <li><span class="dot ok"></span><strong>Oficial:</strong> está no registro assinado pela empresa. Pode seguir.</li>
-          <li><span class="dot warn"></span><strong>Não reconhecido · atenção:</strong> não está no registro. Se disseram que é da Lina, não é: confirme pelo canal oficial antes de agir. Quando há algo estranho, o motivo aparece embaixo.</li>
+          <li><span class="dot warn"></span><strong>Não reconhecido · atenção:</strong> não está no registro. Se disseram que é oficial, não é: confirme pelo canal oficial antes de agir. Quando há algo estranho, o motivo aparece embaixo.</li>
           <li><span class="dot bad"></span><strong>Não reconhecido · perigo:</strong> sinais fortes de golpe. Não clique, não pague, não passe códigos.</li>
-          <li><span class="dot bad"></span><strong>Revogado:</strong> já foi da Lina e foi desativado. Não use mais.</li>
+          <li><span class="dot bad"></span><strong>Revogado:</strong> já foi oficial e foi desativado. Não use mais.</li>
         </ul>
         <p class="note">Quer ver a extensão barrando um golpe na carteira? Abra a <a href="dapp-demo.html">dapp de demonstração</a> com a extensão instalada.</p>
         <p class="note">
@@ -86,7 +145,7 @@
       </section>
 
       <section class="panel how">
-        <h2>A Lina nunca pede</h2>
+        <h2><span id="nome-a">A Lina</span> nunca pede</h2>
         <ul>
           <li>Sua frase de recuperação, chave privada ou senha.</li>
           <li>Código recebido por SMS, e-mail ou app.</li>

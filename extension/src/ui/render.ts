@@ -38,10 +38,12 @@ export interface RenderOptions {
   compact?: boolean;
   /** Registro usado na verificação: no veredito oficial mostramos a versão e a validade. */
   registry?: Pick<Registry, 'issuer' | 'issuedAt' | 'expiresAt'>;
+  /** Quem fala no cartão: "Lina" ou, num registro de teste, o nome da empresa. */
+  falante?: string;
 }
 
 export function renderVerdict(v: Verdict, opts: RenderOptions = {}): HTMLElement {
-  const { compact = false, registry } = opts;
+  const { compact = false, registry, falante = 'Lina' } = opts;
   const card = el('div', compact ? 'card compact' : 'card');
   card.dataset.status = v.status;
   const cor = corDoCartao(v);
@@ -53,7 +55,7 @@ export function renderVerdict(v: Verdict, opts: RenderOptions = {}): HTMLElement
 
   card.append(el('p', 'card-title', compact ? `${v.title}: ${v.input}` : v.title));
   const msg = el('p', 'card-msg');
-  msg.append(el('strong', undefined, 'Lina: '), document.createTextNode(v.message));
+  msg.append(el('strong', undefined, `${falante}: `), document.createTextNode(v.message));
   card.append(msg);
 
   if (!compact && v.signals.length > 0) {
@@ -64,7 +66,7 @@ export function renderVerdict(v: Verdict, opts: RenderOptions = {}): HTMLElement
   if (v.details && v.details.length > 0) {
     const box = el('div', 'details');
     box.append(el('p', 'details-title', 'Itens encontrados na mensagem'));
-    for (const d of v.details) box.append(renderVerdict(d, { compact: true }));
+    for (const d of v.details) box.append(renderVerdict(d, { compact: true, falante }));
     card.append(box);
   }
   if (!compact && v.status === 'oficial' && registry) {

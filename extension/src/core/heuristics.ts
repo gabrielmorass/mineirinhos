@@ -498,8 +498,8 @@ export function speaksAsBrand(text: string, brands: readonly string[]): boolean 
       `(^|[\\n.!?]\\s*)${b}\\s*[:\\-–—]`,
       `\\b${b} (informa|comunica|avisa|alerta)\\b`,
       `\\b(equipe|suporte|gerente|assessora?|atendimento|atendente|central|time|setor|departamento|financeiro|seguran[cç]a|compliance|analista|consultora?)( de| da| do)? ${b}\\b`,
-      `\\b(sou|somos|aqui [eé]|falo|falamos)( [\\p{L}]+){0,3} (da|de|na) ${b}\\b`,
-      `\\b(a|da) ${b} (mudou|trocou|transferiu|atualizou|liberou|bloqueou|suspendeu|encerrou)\\b`,
+      `\\b(sou|somos|aqui [eé]|falo|falamos)( [\\p{L}]+){0,3} (da|do|de|na|no) ${b}\\b`,
+      `\\b(a|o|da|do) ${b} (mudou|trocou|transferiu|atualizou|liberou|bloqueou|suspendeu|encerrou)\\b`,
     ];
     return padroes.some((p) => new RegExp(p, 'iu').test(text));
   });

@@ -32,6 +32,11 @@ export interface RegistryPayload {
   issuedAt: string;
   expiresAt: string;
   entries: RegistryEntry[];
+  /**
+   * Artigo da empresa ("a Lina", "o Banco Azul"), para as mensagens falarem certo. Opcional: sem ele, "a".
+   * Faz parte do que é assinado, como o resto.
+   */
+  artigo?: 'a' | 'o';
 }
 
 export interface SignedRegistry {
@@ -63,6 +68,7 @@ export function validatePayload(x: unknown): RegistryPayload {
   if (!isIsoDate(x.issuedAt)) throw new Error('issuedAt inválido');
   if (!isIsoDate(x.expiresAt)) throw new Error('expiresAt inválido');
   if (!Array.isArray(x.entries)) throw new Error('entries não é uma lista');
+  if (x.artigo !== undefined && x.artigo !== 'a' && x.artigo !== 'o') throw new Error('artigo deve ser "a" ou "o"');
 
   const seen = new Set<string>();
   x.entries.forEach((e: unknown, i: number) => {
@@ -132,6 +138,9 @@ export function normalizeProfileKey(network: string, handle: string): string {
 /** Consulta em memória sobre um registro já verificado. */
 export class Registry {
   readonly issuer: string;
+  /** Nome da empresa, sem o comentário entre parênteses: "Lina (demonstração)" → "Lina". */
+  readonly nome: string;
+  readonly artigo: 'a' | 'o';
   readonly issuedAt: string;
   readonly expiresAt: string;
   readonly entries: readonly RegistryEntry[];
@@ -141,6 +150,8 @@ export class Registry {
   constructor(payload: RegistryPayload) {
     validatePayload(payload);
     this.issuer = payload.issuer;
+    this.nome = payload.issuer.split('(')[0]?.trim() || payload.issuer;
+    this.artigo = payload.artigo ?? 'a';
     this.issuedAt = payload.issuedAt;
     this.expiresAt = payload.expiresAt;
     this.entries = payload.entries;
@@ -184,9 +195,22 @@ export class Registry {
    * Vem do emissor assinado: "Lina (demonstração)" → ["Lina"]. Nunca torna nada oficial.
    */
   brandNames(): string[] {
-    const nome = this.issuer.split(/[\s(]/)[0] ?? '';
-    return /^\p{L}{3,}$/u.test(nome) ? [nome] : [];
+    const palavras = this.nome.split(/\s+/).filter(Boolean);
+    if (!palavras.every((p) => /^[\p{L}\p{N}]+$/u.test(p)) || this.nome.replace(/\s/g, '').length < 3) return [];
+    return palavras.length === 1 ? [this.nome] : [this.nome, palavras.join('')];
   }
+
+  /** "da Lina" / "do Banco Azul". */
+  da(): string {
+    return `${this.artigo === 'o' ? 'do' : 'da'} ${this.nome}`;
+  }
+
+  /** "a Lina" / "o Banco Azul"; com maiuscula = true, "A Lina" / "O Banco Azul". */
+  a(maiuscula = false): string {
+    const art = maiuscula ? this.artigo.toUpperCase() : this.artigo;
+    return `${art} ${this.nome}`;
+  }
+
 
   activeDomains(): string[] {
     return this.domains.filter((e) => e.status === 'active').map((e) => e.value);

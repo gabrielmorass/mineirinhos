@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+import { adulterar, assinar, ErroDoFormulario, exemplosDoRegistro, montarPayload, type FormularioRegistro } from '../src/core/meuRegistro.ts';
+import { REGISTRY_PUBLIC_KEY } from '../src/core/publicKey.ts';
+import { verifySignedRegistry } from '../src/core/registry.ts';
+import { verify } from '../src/core/verify.ts';
+
+const AGORA = new Date('2026-12-04T12:00:00Z');
+const BANCO_AZUL: FormularioRegistro = {
+  empresa: 'Banco Azul',
+  artigo: 'o',
+  sites: 'https://www.BancoAzul.com.br/login\nbancoazul.app\n',
+  carteiras: '0x1234567890abcdef1234567890ABCDEF12345678',
+  perfis: 'https://instagram.com/bancoazul\nx.com/bancoazuloficial',
+};
+
+async function registroPronto() {
+  const { doc, chavePublica } = await assinar(montarPayload(BANCO_AZUL, AGORA));
+  const r = await verifySignedRegistry(doc, chavePublica, AGORA);
+  if (!r.ok) throw new Error(r.reason);
+  return { doc, chavePublica, registry: r.registry };
+}
+
+describe('montar o registro a partir do formulário', () => {
+  it('normaliza sites, carteiras e perfis', () => {
+    const p = montarPayload(BANCO_AZUL, AGORA);
+    expect(p.issuer).toBe('Banco Azul (teste)');
+    expect(p.artigo).toBe('o');
+    expect(p.entries.map((e) => [e.type, e.value])).toEqual([
+      ['domain', 'bancoazul.com.br'],
+      ['domain', 'bancoazul.app'],
+      ['wallet', '0x1234567890abcdef1234567890abcdef12345678'],
+      ['profile', 'instagram:@bancoazul'],
+      ['profile', 'x:@bancoazuloficial'],
+    ]);
+    expect(Date.parse(p.expiresAt) - Date.parse(p.issuedAt)).toBe(30 * 86_400_000);
+  });
+
+  it('aponta todos os problemas de uma vez, em português', () => {
+    let erro: unknown;
+    try {
+      montarPayload({ empresa: 'B', artigo: 'a', sites: 'isso não é site', carteiras: '0x123', perfis: '@semrede' }, AGORA);
+    } catch (e) {
+      erro = e;
+    }
+    expect(erro).toBeInstanceOf(ErroDoFormulario);
+    const problemas = (erro as ErroDoFormulario).problemas;
+    expect(problemas).toHaveLength(4);
+    expect(problemas.join(' ')).toMatch(/nome da empresa/);
+    expect(problemas.join(' ')).toMatch(/"isso não é site"/);
+    expect(problemas.join(' ')).toMatch(/"0x123"/);
+    expect(problemas.join(' ')).toMatch(/"@semrede".*link do perfil/);
+  });
+
+  it('exige pelo menos um item oficial', () => {
+    expect(() => montarPayload({ empresa: 'Banco Azul', artigo: 'o', sites: '', carteiras: '', perfis: '' }, AGORA)).toThrow(ErroDoFormulario);
+  });
+});
+
+describe('assinar, conferir e adulterar', () => {
+  it('a assinatura feita no navegador confere com a chave gerada junto', async () => {
+    const { registry } = await registroPronto();
+    expect(registry.nome).toBe('Banco Azul');
+    expect(registry.da()).toBe('do Banco Azul');
+    expect(registry.a(true)).toBe('O Banco Azul');
+    expect(registry.brandNames()).toEqual(['Banco Azul', 'BancoAzul']);
+  });
+
+  it('um caractere a mais (o site do golpista) quebra a assinatura', async () => {
+    const { doc, chavePublica } = await registroPronto();
+    const r = await verifySignedRegistry(adulterar(doc), chavePublica, AGORA);
+    expect(r).toEqual({ ok: false, reason: 'assinatura não confere' });
+  });
+
+  it('a chave da extensão não aceita um registro feito na página (é o que impede o golpista de criar o "dele")', async () => {
+    const { doc } = await registroPronto();
+    expect((await verifySignedRegistry(doc, REGISTRY_PUBLIC_KEY, AGORA)).ok).toBe(false);
+  });
+});
+
+describe('a ferramenta usando o registro da pessoa', () => {
+  it('oficial, imitação e mensagens falam da empresa certa, com o artigo certo', async () => {
+    const { registry } = await registroPronto();
+    expect(verify('https://app.bancoazul.com.br', registry).status).toBe('oficial');
+    const imitacao = verify('https://bancoazul-suporte.com', registry);
+    expect(imitacao.risk).toBe('perigo');
+    expect(imitacao.message).toContain('do Banco Azul');
+    expect(imitacao.message).not.toContain('Lina');
+    expect(verify('0x9999999999999999999999999999999999999999', registry).message).toContain('não é do Banco Azul');
+  });
+
+  it('os exemplos gerados a partir da configuração dão o resultado esperado', async () => {
+    const { registry } = await registroPronto();
+    const exemplos = exemplosDoRegistro(registry);
+    const resultado = Object.fromEntries(exemplos.map((e) => [e.rotulo, verify(e.entrada, registry)]));
+    expect(Object.keys(resultado)).toEqual(['Seu site', 'Site imitando o seu', 'Sua carteira', 'Perfil imitando o seu', 'Mensagem falsa em seu nome', 'E-mail falso em seu nome']);
+    expect(resultado['Seu site']?.status).toBe('oficial');
+    expect(resultado['Sua carteira']?.status).toBe('oficial');
+    for (const rotulo of ['Site imitando o seu', 'Perfil imitando o seu', 'Mensagem falsa em seu nome', 'E-mail falso em seu nome']) {
+      expect(resultado[rotulo]?.risk, rotulo).toBe('perigo');
+    }
+  });
+
+  it('empresa de uma palavra só, com artigo feminino', async () => {
+    const { doc, chavePublica } = await assinar(montarPayload({ empresa: 'Corretora', artigo: 'a', sites: 'corretora.example', carteiras: '', perfis: '' }, AGORA));
+    const r = await verifySignedRegistry(doc, chavePublica, AGORA);
+    if (!r.ok) throw new Error(r.reason);
+    expect(verify('https://c0rretora.example', r.registry).message).toContain('da Corretora');
+    for (const e of exemplosDoRegistro(r.registry)) {
+      const v = verify(e.entrada, r.registry);
+      expect(e.rotulo === 'Seu site' ? v.status : v.risk, e.rotulo).toBe(e.rotulo === 'Seu site' ? 'oficial' : 'perigo');
+    }
+  });
+});

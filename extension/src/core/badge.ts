@@ -20,7 +20,7 @@ export function badgeFor(v: Verdict): Badge {
   if (v.signals.length > 0) {
     return { text: '?', color: '#bf8700', title: `Atenção: ${v.signals[0]?.reason ?? v.title}` };
   }
-  return { text: '', color: null, title: 'Mineirinhos: este site não está no registro oficial da Lina.' };
+  return { text: '', color: null, title: 'Mineirinhos: este site não está no registro oficial.' };
 }
 
 /**

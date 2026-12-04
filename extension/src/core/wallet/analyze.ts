@@ -62,8 +62,8 @@ interface Party {
 function who(address: string, registry: Registry): Party {
   const a = address.toLowerCase();
   const entry = registry.findWallet(a);
-  if (entry?.status === 'active') return { address: a, label: `a carteira oficial da Lina (${entry.label})`, official: true };
-  if (entry?.status === 'revoked') return { address: a, label: `uma carteira antiga da Lina, já desativada (${entry.label})`, official: false, revoked: entry };
+  if (entry?.status === 'active') return { address: a, label: `a carteira oficial ${registry.da()} (${entry.label})`, official: true };
+  if (entry?.status === 'revoked') return { address: a, label: `uma carteira antiga ${registry.da()}, já desativada (${entry.label})`, official: false, revoked: entry };
   const token = findToken(a);
   if (token) return { address: a, label: `o contrato ${token.name}`, official: false, token };
   if (a === PERMIT2_ADDRESS) return { address: a, label: 'o contrato Permit2', official: false };
@@ -88,7 +88,7 @@ function originSignals(origin: string | undefined, registry: Registry): { signal
       official: false,
     };
   }
-  return { signals: [{ id: 'origem-nao-oficial', risk: 'atencao', reason: 'O pedido vem de um site que não está na lista oficial da Lina.' }], official: false };
+  return { signals: [{ id: 'origem-nao-oficial', risk: 'atencao', reason: `O pedido vem de um site que não está na lista oficial ${registry.da()}.` }], official: false };
 }
 
 // ---------- transações ----------
@@ -119,7 +119,7 @@ function analyzeTransaction(tx: TxParams, registry: Registry): Base {
 
   // Envio simples de ETH
   if (data === '0x' || data === '') {
-    return transferVerdict(to, `${formatUnits(value, 18)} ETH`, details);
+    return transferVerdict(to, `${formatUnits(value, 18)} ETH`, details, registry);
   }
 
   let call: DecodedCall | null;
@@ -154,13 +154,13 @@ function analyzeTransaction(tx: TxParams, registry: Registry): Base {
   switch (call.fn.name) {
     case 'transfer': {
       const dest = who(arg(call, 'to', 'address'), registry);
-      return transferVerdict(dest, amountText(arg(call, 'amount', 'uint256'), token), details, token ? undefined : to);
+      return transferVerdict(dest, amountText(arg(call, 'amount', 'uint256'), token), details, registry, token ? undefined : to);
     }
     case 'approve':
     case 'increaseAllowance': {
       const spender = who(arg(call, 'spender', 'address'), registry);
       const amount = arg(call, call.fn.name === 'approve' ? 'amount' : 'addedValue', 'uint256');
-      return approvalVerdict(spender, amount, token, to, details);
+      return approvalVerdict(spender, amount, token, to, details, registry);
     }
     case 'setApprovalForAll': {
       const operator = who(arg(call, 'operator', 'address'), registry);
@@ -173,7 +173,7 @@ function analyzeTransaction(tx: TxParams, registry: Registry): Base {
         return {
           risk: 'atencao',
           title: 'Permissão sobre a coleção inteira',
-          summary: `Você vai deixar ${operator.label} movimentar todos os seus itens de ${colecao}. Mesmo para a Lina, confirme se era isso que você queria.`,
+          summary: `Você vai deixar ${operator.label} movimentar todos os seus itens de ${colecao}. Mesmo para ${registry.a()}, confirme se era isso que você queria.`,
           reasons: [{ id: 'approval-for-all-oficial', risk: 'atencao', reason: 'Permissão sobre todos os itens da coleção.' }],
           details,
         };
@@ -181,7 +181,7 @@ function analyzeTransaction(tx: TxParams, registry: Registry): Base {
       return {
         risk: 'perigo',
         title: 'Permissão sobre a coleção inteira',
-        summary: `Espera aí! Você vai deixar ${operator.label} levar todos os seus itens de ${colecao}, quando quiser. A Lina nunca pede isso. Se não tem certeza, cancele.`,
+        summary: `Espera aí! Você vai deixar ${operator.label} levar todos os seus itens de ${colecao}, quando quiser. ${registry.a(true)} nunca pede isso. Se não tem certeza, cancele.`,
         reasons: [{ id: 'approval-for-all', risk: 'perigo', reason: 'setApprovalForAll para um endereço fora do registro oficial.' }, ...partySignals(operator)],
         details,
       };
@@ -190,7 +190,7 @@ function analyzeTransaction(tx: TxParams, registry: Registry): Base {
     case 'safeTransferFrom': {
       const dest = who(arg(call, 'to', 'address'), registry);
       const qtd = call.fn.name === 'safeTransferFrom' ? `o item nº ${arg(call, 'tokenId', 'uint256').toString()} de ${token?.name ?? 'uma coleção'}` : amountText(arg(call, 'amount', 'uint256'), token);
-      return transferVerdict(dest, qtd, details);
+      return transferVerdict(dest, qtd, details, registry);
     }
   }
   return { risk: 'atencao', title: 'Chamada de contrato', summary: `Você vai chamar ${call.fn.signature} em ${to.label}.`, reasons: [], details };
@@ -202,7 +202,7 @@ function partySignals(p: Party): Signal[] {
   return [];
 }
 
-function transferVerdict(dest: Party, what: string, details: WalletVerdict['details'], unknownContract?: Party): Base {
+function transferVerdict(dest: Party, what: string, details: WalletVerdict['details'], registry: Registry, unknownContract?: Party): Base {
   const extra: Signal[] = unknownContract ? [{ id: 'token-desconhecido', risk: 'atencao', reason: `Token desconhecido (${short(unknownContract.address)}).` }] : [];
   if (dest.official) {
     return {
@@ -225,13 +225,13 @@ function transferVerdict(dest: Party, what: string, details: WalletVerdict['deta
   return {
     risk: 'atencao',
     title: 'Transferência',
-    summary: `Você vai enviar ${what} para ${dest.label}. Se alguém disse que essa carteira é da Lina, não é: confira o endereço antes de continuar.`,
+    summary: `Você vai enviar ${what} para ${dest.label}. Se alguém disse que essa carteira é ${registry.da()}, não é: confira o endereço antes de continuar.`,
     reasons: [...partySignals(dest), ...extra],
     details,
   };
 }
 
-function approvalVerdict(spender: Party, amount: bigint, token: KnownToken | undefined, contract: Party, details: WalletVerdict['details']): Base {
+function approvalVerdict(spender: Party, amount: bigint, token: KnownToken | undefined, contract: Party, details: WalletVerdict['details'], registry: Registry): Base {
   const tokenSignals: Signal[] = token ? [] : [{ id: 'token-desconhecido', risk: 'atencao', reason: `Token desconhecido (${short(contract.address)}).` }];
   if (amount === 0n) {
     return { risk: 'baixo', title: 'Cancelamento de permissão', summary: `Você está zerando a permissão de ${spender.label}. Isso só aumenta a sua segurança.`, reasons: [], details };
@@ -242,7 +242,7 @@ function approvalVerdict(spender: Party, amount: bigint, token: KnownToken | und
     return {
       risk: 'perigo',
       title: 'Aprovação ilimitada',
-      summary: `Espera aí! Você está dando a ${spender.label} permissão para movimentar ${what} e sem prazo. A Lina nunca pede isso. Se não tem certeza, cancele.`,
+      summary: `Espera aí! Você está dando a ${spender.label} permissão para movimentar ${what} e sem prazo. ${registry.a(true)} nunca pede isso. Se não tem certeza, cancele.`,
       reasons: [{ id: 'aprovacao-ilimitada', risk: 'perigo', reason: 'Aprovação ilimitada (2^256 − 1) para um endereço fora do registro oficial.' }, ...partySignals(spender), ...tokenSignals],
       details,
     };
@@ -251,7 +251,7 @@ function approvalVerdict(spender: Party, amount: bigint, token: KnownToken | und
     return {
       risk: 'atencao',
       title: 'Aprovação ilimitada',
-      summary: `Você vai deixar ${spender.label} movimentar ${what}. Mesmo para a Lina, prefira aprovar só o valor que vai usar.`,
+      summary: `Você vai deixar ${spender.label} movimentar ${what}. Mesmo para ${registry.a()}, prefira aprovar só o valor que vai usar.`,
       reasons: [{ id: 'aprovacao-ilimitada-oficial', risk: 'atencao', reason: 'Aprovação sem limite, mesmo para um endereço oficial.' }, ...tokenSignals],
       details,
     };

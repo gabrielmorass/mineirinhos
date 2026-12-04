@@ -23,7 +23,8 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 2. Clique em **Falso assessor**: a mensagem inteira é analisada, com os motivos em português. Depois, em **E-mail com remetente falsificado**: a página lê o DMARC do "Mostrar original" e mostra que o remetente foi falsificado.
 3. Na seção **Antes de assinar**, clique em **Aprovação ilimitada** e depois em **Depósito de 50 USDC na Lina**: a Lina explica cada pedido de assinatura.
 4. Com a extensão instalada ([como instalar](#extensão-e-página-pública)), abra a [dapp de demonstração](https://gabrielmorass.github.io/mineirinhos/dapp-demo.html) e peça "Resgatar bônus": a Lina aparece **antes** da carteira.
-5. Laboratório: o [cartório](lab/cartorio/README.md) mostra o sistema que grava na cadeia "escrevendo a mentira" e a correção; o [relatório](lab/RELATORIO.md) tem as 11 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
+5. Na página, clique na aba **Minha empresa (teste)**, em **Preencher com um exemplo** e em **Assinar e usar**: a ferramenta passa a proteger o "Banco Azul", com exemplos de golpe gerados a partir da configuração. Depois clique em **Adulterar o registro**: a assinatura quebra e a página se recusa a confirmar qualquer coisa. Detalhes em [Como uma empresa adota](#como-uma-empresa-adota).
+6. Laboratório: o [cartório](lab/cartorio/README.md) mostra o sistema que grava na cadeia "escrevendo a mentira" e a correção; o [relatório](lab/RELATORIO.md) tem as 11 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.
 
 ## O que entregamos
 
@@ -92,7 +93,8 @@ Tudo roda no CI do GitHub a cada push.
 | Registro assinado | Assinatura válida, adulteração, chave errada, registro vencido ou "do futuro", entrada revogada; registro publicado (mais novo vence, versão antiga recusada, cache não segura registro vencido) | Recusa todos os casos inválidos. É determinístico: se errar, é bug |
 | Verificação + heurísticas | 70 casos: 28 legítimos e 42 maliciosos (links, e-mails, carteiras, perfis, códigos, mensagens, taxa para liberar saque, acesso remoto, "receba o dobro", jargão técnico como pretexto, falso captcha, remetente falsificado) | **0 falso positivo, 0 falso negativo** |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
-| Interceptação, simulação e faixa de aviso | 14 testes da interceptação (inclusive a API antiga `send`/`sendAsync`) + 11 da simulação + 13 conferências num Chrome real (`npm run e2e`) | Tudo passa |
+| Registro de teste ("Minha empresa") | 9 testes: formulário com erros em português, assinatura no navegador, adulteração, a chave da extensão recusando o registro da página, exemplos gerados dando o resultado esperado, artigo ("do Banco Azul") | Tudo passa |
+| Interceptação, simulação e faixa de aviso | 14 testes da interceptação (inclusive a API antiga `send`/`sendAsync`) + 11 da simulação + 15 conferências num Chrome real (`npm run e2e`), inclusive o registro de teste da página | Tudo passa |
 | Interceptação com carteira real | MetaMask 13.59 na [dapp de teste oficial da MetaMask](https://metamask.github.io/test-dapp/), em 01/12/2026 | A Lina aparece **antes** da MetaMask: transação (atenção) e Permit (perigo). [Prints](#interceptação-com-a-metamask) |
 | Laboratório · cartório | 17 testes contra o original e o corrigido | Original: **13 falham** (as falhas existem). Corrigido: **17 passam** |
 | Sobrecarga e alerta (cartório) | Enxurrada de logins e pedidos de 8 MB, com um cliente legítimo medindo o serviço ([lab/carga](lab/carga/README.md)) | Corrigido: **100% atendido**, p95 até 17 ms; senhas testadas pelo atacante: **20.542/s → 7,5/s**; alertas de incidente entregues ao webhook |
@@ -195,7 +197,23 @@ O edital pede que as ferramentas e as contribuições de IA sejam documentadas.
 | [nlp/](nlp/) | Análise do modelo de NLP antigo e por que ele foi descartado |
 | [ROTEIRO.md](ROTEIRO.md) | Plano de trabalho, etapa por etapa |
 
-## Registro e chaves
+## Como uma empresa adota
 
-- Itens oficiais: [extension/registry/registry.source.json](extension/registry/registry.source.json). Depois de editar: `npm run sign`, que gera `extension/static/registry.signed.json`.
-- A chave privada fica em `keys/registry-private.pem`, **fora do git**. Só quem tem a chave consegue assinar.
+A Lina é uma empresa fictícia. Tudo o que é dela está num único arquivo, assinado; nada de "Lina" fica escrito no código que decide: o nome e o artigo ("a Lina", "o Banco Azul") vêm do registro, e as mensagens se adaptam a ele.
+
+**Na demonstração (como está hoje):**
+- itens oficiais em [extension/registry/registry.source.json](extension/registry/registry.source.json): domínios, carteiras, perfis, códigos de comunicado e o nome da empresa (o artigo é opcional; sem ele, "a");
+- `npm run sign` assina com a chave privada (em `keys/`, **fora do git**) e gera `extension/static/registry.signed.json`, publicado junto com a página;
+- a chave pública fica embutida na extensão ([src/core/publicKey.ts](extension/src/core/publicKey.ts)). Só quem tem a chave privada consegue produzir um registro que a extensão aceite.
+
+**Uma empresa de verdade** faria o mesmo com a própria chave: gera o par (`npm run keygen`) e guarda a privada num cofre; lista o que é oficial; assina e publica o registro no próprio site. Para revogar um item, publica uma versão nova: a extensão nunca volta para uma versão mais antiga, e um registro vencido deixa de valer.
+
+**Experimente sem instalar nada:** na página, a aba **Minha empresa (teste)** monta o registro da sua empresa, gera a chave **no seu navegador**, assina e passa a conferir tudo contra ele, com exemplos de golpe gerados a partir da sua configuração. O botão **Adulterar o registro** mostra o que acontece se um invasor incluir o site dele como "oficial": a assinatura não confere e a página se recusa a confirmar qualquer coisa. O formulário não aceita o domínio de outra empresa (gmail.com, instagram.com…), que tornaria "oficial" tudo o que passa por ele.
+
+**Por que a extensão não aceita o registro feito na página:** se ela confiasse em registros criados por qualquer pessoa, o golpista seria o primeiro a criar o "registro oficial" do banco que imita, e o selo verde passaria a valer para o golpe. O registro de teste vale só na página, só naquele navegador.
+
+**Próximo passo (não implementado): várias empresas na extensão.** A pergunta é como a extensão sabe que uma chave é mesmo da empresa. Dois caminhos conhecidos:
+1. **Chave publicada no domínio da empresa**, em `https://<domínio>/.well-known/oficial.json`: a confiança vem de quem controla o domínio, o mesmo princípio do HTTPS. O investidor adiciona a empresa uma vez, pelo domínio que ele já conhece, e a partir daí a extensão confere tudo contra aquela chave.
+2. **Lista curada de chaves** embutida na extensão, como o navegador faz com as autoridades certificadoras.
+
+Contas de cliente com várias configurações num servidor nosso exigiriam login e banco de dados: mais um sistema para proteger, exatamente o tipo que o laboratório mostra sendo invadido. Preferimos que cada empresa publique o próprio registro e o investidor confira no navegador dele.

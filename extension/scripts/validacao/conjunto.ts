@@ -82,8 +82,14 @@ export function rearmar(s: string): string {
  * O que a ferramenta recebe: a mensagem, como a pessoa colaria. Em e-mail com remetente conhecido,
  * o remetente entra como cabeçalho "De:", que é como o texto chega quando se copia um e-mail.
  */
+/**
+ * "[LINK]" é o link que a fonte confirmou existir, mas não mostrou. A mensagem real tinha um link desconhecido,
+ * então ele entra como um link desconhecido neutro (sem nenhum sinal no nome), e não some.
+ */
+export const LINK_OMITIDO = 'https://link-omitido-pela-fonte.example/';
+
 export function montarEntrada(item: ItemCego): string {
-  const corpo = rearmar(item.texto).replace(/\\n/g, '\n');
+  const corpo = rearmar(item.texto).replace(/\\n/g, '\n').replace(/\[LINK\]/g, LINK_OMITIDO);
   const remetente = rearmar(item.remetente).trim();
   if (item.canal === 'email' && remetente.includes('@')) return `De: ${remetente}\n${corpo}`;
   return corpo;

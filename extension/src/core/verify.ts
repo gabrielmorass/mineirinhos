@@ -1,4 +1,5 @@
 import { analyzeText, analyzeUrl, looksLike, maxRisk, sortSignals, speaksAsBrand, type Risk, type Signal } from './heuristics.ts';
+import { MARCAS_CONHECIDAS } from './marcas.ts';
 import { analyzeEmailAddress, analyzeEmailAuth, dominioAscii, emailHeaders, registravel, semCabecalhosTecnicos, type ContextoMarca } from './email.ts';
 import { classifyInput, extractItems, parseEmailAddress, type EmailAddress, type Input } from './normalize.ts';
 import type { Registry, RegistryEntry } from './registry.ts';
@@ -326,6 +327,18 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
       id: 'troca-de-carteira-com-endereco',
       risk: 'perigo',
       reason: 'Diz que a carteira mudou e já traz um endereço fora do registro oficial. É golpe clássico: a carteira oficial só muda no registro.',
+    });
+  }
+  // Pendência ("fatura em atraso", "pontos expiram", "CPF bloqueado") mandando para um link de fora: o formato do phishing.
+  // Link para o próprio site de uma marca conhecida não conta (o e-mail de verdade do banco aponta para o site do banco).
+  const linkDeFora = details.some(
+    (d) => d.kind === 'url' && d.status !== 'oficial' && !MARCAS_CONHECIDAS.some((m) => m.dominios.includes(registravel(d.input.replace(/^[a-z]+:\/\//i, '').split(/[/?#]/)[0] ?? ''))),
+  );
+  if (ids.has('pendencia-com-pedido') && linkDeFora) {
+    signals.push({
+      id: 'pendencia-com-link',
+      risk: 'perigo',
+      reason: 'Fala de pendência, bloqueio ou prazo e manda para um link fora da lista oficial: é o formato do phishing. Entre pelo app ou digitando o endereço oficial.',
     });
   }
   if (ids.has('urgencia') && linkQueEsconde) {

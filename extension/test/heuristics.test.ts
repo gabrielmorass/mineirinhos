@@ -249,3 +249,80 @@ describe('classifyInput e extractItems', () => {
     expect(classifyInput('https://lina-demo.example@carteira-segura.top/').kind).toBe('url');
   });
 });
+
+describe('padrões que a validação cega mostrou (conjunto de desenvolvimento)', () => {
+  const tids = (t: string) => analyzeText(t).map((s) => s.id);
+
+  it('falsa central: "se não reconhecer, ligue para o número da mensagem"', () => {
+    for (const t of [
+      'Compra de R$ 2.399,00 aprovada no cartão final 1234. Caso não reconheça, ligue 0800 000 1111.',
+      'Transferência Pix de R$ 950 efetuada. Se você não fez essa operação, entre em contato com a central 4004-0000.',
+      'Novo acesso à sua conta. Caso desconheça, fale com nosso suporte pelo número abaixo.',
+      'Caso não reconheça a compra, aguarde para falar com um atendente.',
+    ]) expect(tids(t), t).toContain('falsa-central');
+    for (const t of ['Detectamos uma compra suspeita. Confirme pelo app se você reconhece.', 'Em caso de dúvidas, ligue 135.']) {
+      expect(tids(t), t).not.toContain('falsa-central');
+    }
+  });
+
+  it('falso parente: número novo (atenção) e número novo pedindo dinheiro (perigo)', () => {
+    expect(tids('Oi pai, esse é meu número novo, salva aí')).toContain('numero-novo');
+    expect(tids('Mãe, troquei de celular. Consegue me mandar um pix de 600 pra pagar uma conta?')).toContain('falso-parente');
+    expect(tids('Oi, mudei meu cartão de crédito, depois te conto')).toEqual([]);
+  });
+
+  it('pedido de Pix com outros verbos', () => {
+    for (const t of ['Você consegue me enviar um pix de R$ 300?', 'Pode fazer um pix pra mim agora?', 'Regularize pagando só R$ 49 via PIX.']) {
+      expect(tids(t), t).toContain('pede-pix');
+    }
+    expect(tids('Melhor usar Pix do que boleto.')).toEqual([]);
+  });
+
+  it('pendência com pedido de ação (fatura, pontos, encomenda, CPF, dados de pagamento)', () => {
+    for (const t of [
+      'Seus pontos expiram em breve. Clique no botão abaixo para resgatar.',
+      'Sua encomenda está retida. Regularize o pagamento para liberar o objeto.',
+      'Identificamos um problema com os dados de pagamento. Atualize suas informações.',
+      'Constam pendências no seu CPF. Acesse o link para regularização.',
+      'Sua declaração caiu na malha fiscal. Regularize sua situação.',
+    ]) expect(tids(t), t).toContain('pendencia-com-pedido');
+    for (const t of [
+      'O Governo informa: acesse o Meu INSS e confira se há alguma pendência. O INSS não pede senhas nem pagamentos.',
+      'Sua conta foi suspensa por segurança. Acesse o aplicativo oficial para mais informações.',
+      'Sua fatura fechou. O valor é R$ 300.',
+    ]) expect(tids(t), t).not.toContain('pendencia-com-pedido');
+  });
+
+  it('outros: depósito para liberar, alarme de vírus, tarefa paga, grupo de investimento, convite para investir, benefício, herança, boleto anexo', () => {
+    expect(tids('Para liberar os saques, realize um depósito de 20% do saldo.')).toContain('deposito-para-liberar');
+    expect(tids('Seu celular está com 3 vírus! Toque aqui para limpar.')).toContain('alarme-de-virus');
+    expect(tids('Quer ganhar R$ 300 por dia fazendo tarefas simples no celular?')).toContain('tarefa-paga');
+    expect(tids('Você foi convidado para entrar no grupo exclusivo de investimentos.')).toContain('grupo-de-investimento');
+    expect(tids('Invista $ 50 hoje e mude sua vida!')).toContain('convite-para-investir');
+    expect(tids('Consulte se você tem direito ao auxílio de R$ 1.200.')).toContain('beneficio-a-receber');
+    expect(tids('Preciso da sua ajuda para resgatar uma herança. Acesse com a senha abaixo.')).toContain('heranca');
+    expect(tids('Segue o boleto em anexo para evitar a negativação.')).toContain('boleto-anexo');
+    expect(tids('Insira sua frase-semente para concluir a atualização.')).toContain('pede-seed-phrase');
+  });
+
+  it('negação não atravessa aspas: "Eu não sou um robô", pressione Windows + R', () => {
+    expect(tids('Para concluir "Eu não sou um robô", pressione as teclas Windows + R e cole o código.')).toContain('comando-colado');
+  });
+
+  it('código de verificação do próprio serviço não é pedido de código; pedir o código para si é', () => {
+    for (const t of [
+      'Seu código de verificação do Google é 482913. Digite esse código para ativar. Não compartilhe com ninguém.',
+      'Informe o código de segurança na tela de entrada para confirmar que foi você.',
+    ]) expect(tids(t), t).not.toContain('pede-codigo');
+    for (const t of ['Me envia o código que chegou no seu celular', 'Para confirmar, responda com o código de 6 dígitos', 'Informe aqui o código que você recebeu']) {
+      expect(tids(t), t).toContain('pede-codigo');
+    }
+  });
+});
+
+describe('links com terminação incomum', () => {
+  it('encurtador "s.id/..." é reconhecido no meio do texto', () => {
+    expect(extractItems('regularize seu acesso: s.id/tokenvalida.')).toEqual(['s.id/tokenvalida']);
+    expect(extractItems('Isso foi no fim.de semana')).toEqual([]);
+  });
+});

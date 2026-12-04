@@ -41,3 +41,9 @@ describe('validação cega: leitura do conjunto', () => {
     expect(montarEntrada(item({ canal: 'sms', remetente: '29090', texto: 'Oi' }))).toBe('Oi');
   });
 });
+
+describe('validação cega: link omitido pela fonte', () => {
+  it('"[LINK]" vira um link desconhecido neutro (a mensagem real tinha um link)', () => {
+    expect(montarEntrada(item({ texto: 'Acesse o link: [LINK]' }))).toBe('Acesse o link: https://link-omitido-pela-fonte.example/');
+  });
+});

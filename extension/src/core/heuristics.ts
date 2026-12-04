@@ -107,6 +107,7 @@ export function looksLike(candidate: string, official: string): boolean {
 
 const SHORTENERS = new Set([
   'bit.ly', 'tinyurl.com', 'cutt.ly', 'encurtador.com.br', 'rebrand.ly', 'is.gd', 'ow.ly', 't.co', 'shorturl.at', 'tiny.cc', 'rb.gy', 'l1nk.dev',
+  's.id', 't.ly', 'bit.do', 'cutt.us', 'abre.ai', 'encurta.net', 'curto.io', 'u.to', 'v.gd', 'shre.ink',
 ]);
 const SUSPICIOUS_TLDS = new Set(['zip', 'mov', 'top', 'xyz', 'click', 'live', 'vip', 'icu', 'rest', 'cam', 'quest', 'cfd', 'sbs', 'buzz', 'monster']);
 
@@ -283,7 +284,7 @@ export function analyzeUrl(url: URL, officialDomains: readonly string[], brands:
 // ---------- texto ----------
 
 // A negação vale até o fim da frase ou até um ":" / ";": em "você não é um robô: aperte Win + R" o pedido NÃO está negado.
-const NEGATION_BEFORE = /\b(nunca|n[aã]o|jamais|nem)\b[^.!?:;\n]{0,50}$/i;
+const NEGATION_BEFORE = /\b(nunca|n[aã]o|jamais|nem)\b[^.!?:;"“”\n]{0,50}$/i;
 
 /** Acha o padrão, mas ignora frases negadas como "nunca peça sua senha". */
 function matchesUnnegated(re: RegExp, text: string): boolean {
@@ -308,6 +309,8 @@ interface TextRule {
   re: RegExp;
   /** Condições extras: todas precisam aparecer no texto (ex.: taxa E saque E pagamento). */
   also?: RegExp[];
+  /** Se aparecer no texto, a regra não vale (ex.: o próprio serviço mandando o código e dizendo "não compartilhe"). */
+  exceto?: RegExp;
   reason: string;
 }
 
@@ -315,13 +318,22 @@ const TEXT_RULES: TextRule[] = [
   {
     id: 'pede-seed-phrase',
     risk: 'perigo',
-    re: /(frase|palavras?) (de )?(recupera[cç][aã]o|semente|seguran[cç]a)|seed ?phrase|chave privada|private key|\b(12|24) palavras/iu,
+    re: /(frase|palavras?)[ -](de )?(recupera[cç][aã]o|semente|seguran[cç]a)|seed ?phrase|chave privada|private key|\b(12|24) palavras/iu,
     reason: 'Pede a frase de recuperação ou a chave privada. Nenhuma empresa séria pede isso.',
   },
   {
+    // Pedir o código PARA SI ("me passa", "responda com", "informe aqui"): sempre.
     id: 'pede-codigo',
     risk: 'perigo',
-    re: /(informe|envie|passe|digite|confirme|compartilhe|me (mande|passa|envia)|nos (envie|informe))[^.!?\n]{0,30}(c[oó]digo|token|senha)/iu,
+    re: /(\bme (passa|passe|manda|mande|envia|envie|informa|informe|fala|diz)|\bnos (envie|informe|passe)|passe para (mim|n[oó]s)|responda com|informe aqui|envie (para|pra) (mim|n[oó]s|este n[uú]mero))[^.!?\n]{0,40}(c[oó]digo|token|senha)/iu,
+    reason: 'Pede um código, token ou senha. Isso dá acesso à sua conta.',
+  },
+  {
+    // "Digite/informe o código": o próprio serviço também diz isso ao mandar o código ("não compartilhe", "na tela de entrada").
+    id: 'pede-codigo',
+    risk: 'perigo',
+    re: /(informe|envie|passe|digite|confirme|compartilhe)[^.!?\n]{0,30}(c[oó]digo|token|senha)/iu,
+    exceto: /(n[aã]o|nunca) (compartilhe|informe|passe|envie|forne[cç]a)|na tela (de entrada|do app)|no (app|aplicativo)( oficial)?\b|para (ativar|iniciar sess[aã]o|entrar)/iu,
     reason: 'Pede um código, token ou senha. Isso dá acesso à sua conta.',
   },
   {
@@ -339,7 +351,7 @@ const TEXT_RULES: TextRule[] = [
   {
     id: 'urgencia',
     risk: 'atencao',
-    re: /urgente|imediatamente|[uú]ltimas? horas|expira (hoje|em \d)|ser[aá] (bloquead|suspens|cancelad|encerrad)|bloqueio (da|de) (sua )?conta|prazo final|agora mesmo/iu,
+    re: /urgente|imediatamente|[uú]ltimas? horas|expira (hoje|em \d)|ser[aá] (bloquead|suspens|cancelad|encerrad)|bloqueio (da|de) (sua )?conta|prazo final|agora mesmo|vagas limitadas|[uú]ltimo aviso|(em|prazo de) (at[eé] )?\d+ ?horas/iu,
     reason: 'Cria urgência para você agir sem pensar.',
   },
   {
@@ -351,7 +363,7 @@ const TEXT_RULES: TextRule[] = [
   {
     id: 'pede-pix',
     risk: 'atencao',
-    re: /(fa[cç]a|envie|realize|transfira|mande|pague)[^.!?\n]{0,25}\bpix\b|chave pix/iu,
+    re: /(fa[cç]a|fazer|envie|enviar|me envia|realize|transfira|transferir|mande|mandar|me manda|pague|pagando|consegue|pode)[^.!?\n]{0,25}\bpix\b|chave pix|\bvia pix\b|\bpix de r\$/iu,
     reason: 'Pede um Pix ou uma transferência.',
   },
   {
@@ -394,6 +406,81 @@ const TEXT_RULES: TextRule[] = [
     risk: 'perigo',
     re: /\b(aperte|pressione|tecle|segure)\b[^.!?\n]{0,15}\b(win(dows)?|⊞) ?\+ ?r\b|\b(cole|copie|execute|rode|digite)\b[^.!?\n]{0,40}\b(powershell|cmd|prompt de comando|terminal|executar)\b|\b(cole|copie|execute|rode)\b[^.!?\n]{0,30}\b(este|esse|o) (comando|script)\b|\bcurl\b[^\n]{0,120}\|\s*(ba|z)?sh\b|\b(mshta|iex|invoke-expression|downloadstring)\b/iu,
     reason: 'Pede para colar ou rodar um comando no seu computador. É o golpe do "falso captcha" ou "falso suporte": o comando instala um programa que rouba senhas e carteiras.',
+  },
+
+  // ---------- padrões que a validação cega mostrou (validacao/README.md) ----------
+  {
+    id: 'falsa-central',
+    risk: 'perigo',
+    re: /\b(caso|se)\s+(voc[eê]\s+)?(n[aã]o\s+(reconhe[cç]a|reconhece|tenha\s+(efetuado|feito|realizado|autorizado)|fez|foi\s+voc[eê])|desconhe[cç]a)[^.!?\n]{0,80}(ligue|ligar|contate|entre em contato|telefone|aguarde para falar|fale com|chame)/iu,
+    reason: 'Manda você ligar ou falar com uma "central" da própria mensagem se não reconhecer uma compra ou um acesso: é o golpe da falsa central. Ligue para o número atrás do seu cartão ou use o app oficial.',
+  },
+  {
+    id: 'numero-novo',
+    risk: 'atencao',
+    re: /troquei de (n[uú]mero|celular|chip|whats|zap)|(esse|este) [eé] (o )?meu (n[uú]mero|whats|zap|celular) novo|meu (n[uú]mero|celular|whats) novo|n[uú]mero (antigo|velho|outro) (deu|est[aá]) (problema|bloqueado|com defeito)/iu,
+    reason: 'Diz que trocou de número. Antes de qualquer pedido, ligue para o número antigo ou confirme por outro canal: é assim que começa o golpe do falso parente.',
+  },
+  {
+    id: 'pendencia-com-pedido',
+    risk: 'atencao',
+    re: /\b(acesse|clique|toque|regularize|atualize|verifique|confirme|consulte|resgate|pague|efetue|baixe)\b/iu,
+    also: [/pend[eê]ncia|irregularidade|diverg[eê]ncia|malha fiscal|d[ií]vida ativa|bloquead|bloqueio|suspens|restri[cç][aã]o|negativa[cç][aã]o|\bspc\b|serasa|fatura (em aberto|vencida|atrasada)|em atraso|pontos[^.!?\n]{0,25}expir|expiram em breve|encomenda[^.!?\n]{0,20}(retida|parada|taxada)|entrega[^.!?\n]{0,30}(suspensa|n[aã]o realizada)|dados de pagamento|atividade incomum|acesso (suspeito|incomum)|regulariza/iu],
+    exceto: /(n[aã]o|nunca) (pede|pedimos|solicita|solicitamos|envia|enviamos) (senha|pagamento|link)|\b(pelo|no|o|nosso) (app|aplicativo)( oficial)?\b/iu,
+    reason: 'Fala de pendência, bloqueio, fatura ou prazo e manda você clicar, pagar ou atualizar dados por aqui. Empresas e órgãos sérios mostram isso no app ou no site oficial: entre por lá, não pela mensagem.',
+  },
+  {
+    id: 'deposito-para-liberar',
+    risk: 'perigo',
+    re: /(liberar|desbloquear|ativar|receber)[^.!?\n]{0,50}(saques?|conta|saldo|valor|pagamento|recebimento|pr[eê]mio)/iu,
+    also: [/dep[oó]sito|depositar|deposite|efetuar previamente|pagamento antecipado/iu],
+    reason: 'Pede um depósito para liberar saque, saldo ou pagamento. Ninguém sério cobra para você receber o seu dinheiro.',
+  },
+  {
+    id: 'alarme-de-virus',
+    risk: 'perigo',
+    re: /(seu|sua|o seu) (celular|computador|aparelho|telefone|pc|notebook)[^.!?\n]{0,20}(est[aá] com|infectad|tem)[^.!?\n]{0,15}v[ií]rus|\b\d+ v[ií]rus\b/iu,
+    also: [/clique|toque|baixe|instale|proteg|limp/iu],
+    reason: 'Diz que o seu aparelho está com vírus e manda tocar ou instalar algo: é um alarme falso para você instalar um programa malicioso.',
+  },
+  {
+    id: 'tarefa-paga',
+    risk: 'atencao',
+    re: /(ganh(e|ar|os)|renda extra|pagamentos? di[aá]rios?|por dia)[^.!?\n]{0,80}(tarefas?|curtir|curtidas|avalia[cç][oõ]es|meio per[ií]odo|trabalho remoto|home ?office)|(tarefas?|curtidas|meio per[ií]odo)[^.!?\n]{0,80}(ganh|pagament|por dia|di[aá]ri)/iu,
+    reason: 'Oferece dinheiro fácil por tarefas simples ou meio período: é o golpe da tarefa paga, que depois cobra para você "sacar".',
+  },
+  {
+    id: 'grupo-de-investimento',
+    risk: 'atencao',
+    re: /(grupo|comunidade|sala|canal)\s+(exclusiv|vip|de sinais|de investimentos?)|opera[cç][oõ]es exclusivas|retornos? (elevados|altos)|convidad[oa] para (o |entrar n[oa] )?grupo/iu,
+    reason: 'Convida para um grupo "exclusivo" de investimentos: golpistas usam nomes de corretoras conhecidas para isso.',
+  },
+  {
+    id: 'convite-para-investir',
+    risk: 'atencao',
+    re: /invista (apenas |s[oó] |somente )?(r\$|us\$|\$)\s?\d+/iu,
+    reason: 'Convida a investir um valor pequeno "hoje": é a isca dos falsos anúncios de investimento.',
+  },
+  {
+    id: 'beneficio-a-receber',
+    risk: 'atencao',
+    re: /aux[ií]lio|benef[ií]cio|indeniza[cç][aã]o|valores? a receber|dinheiro esquecido|tem direito (a|ao|de)/iu,
+    also: [/consult|acess|descubr|saiba se|verifique|resgat|solicit/iu],
+    exceto: /(n[aã]o|nunca) (pede|pedimos|solicita|solicitamos) (senha|pagamento)/iu,
+    reason: 'Promete benefício, indenização ou dinheiro a receber e manda consultar por aqui: confira só no site ou app oficial do órgão.',
+  },
+  {
+    id: 'heranca',
+    risk: 'atencao',
+    re: /heran[cç]a|fortuna (esquecida|parada|bloqueada)/iu,
+    also: [/acess|resgat|senha|login|ajuda/iu],
+    reason: 'Fala de herança ou fortuna para resgatar: é um golpe antigo, agora com criptomoedas.',
+  },
+  {
+    id: 'boleto-anexo',
+    risk: 'atencao',
+    re: /boleto (que )?(anexamos|anexado|em anexo|segue anexo)|(anexamos|segue|em anexo)[^.!?\n]{0,20}boleto/iu,
+    reason: 'Manda pagar um boleto anexado à mensagem. Confira o boleto no app ou site oficial antes de pagar: boleto falso é golpe comum.',
   },
 ];
 
@@ -488,12 +575,22 @@ export function analyzeText(text: string): Signal[] {
   // O pretexto vem primeiro: é o motivo que melhor explica o golpe ("usa 'pentest' como desculpa para...").
   const signals: Signal[] = analyzePretexts(text);
   for (const rule of TEXT_RULES) {
+    if (signals.some((s) => s.id === rule.id)) continue;
+    if (rule.exceto?.test(text)) continue;
     if (matchesUnnegated(rule.re, text) && (rule.also ?? []).every((re) => re.test(text))) {
       signals.push({ id: rule.id, risk: rule.risk, reason: rule.reason });
     }
   }
   const ids = new Set(signals.map((s) => s.id));
-  if (ids.has('urgencia') && (ids.has('pede-pix') || ids.has('pede-codigo') || ids.has('lucro-garantido'))) {
+  // Falso parente: trocou de número E já pede dinheiro.
+  if (ids.has('numero-novo') && (ids.has('pede-pix') || /dinheiro|transfer[eê]ncia|pagar (uma )?conta|empr[eé]st|me ajuda com|r\$ ?\d/iu.test(text))) {
+    signals.push({
+      id: 'falso-parente',
+      risk: 'perigo',
+      reason: 'Diz que trocou de número e já pede dinheiro: é o golpe do falso parente. Ligue para o número antigo da pessoa antes de qualquer coisa.',
+    });
+  }
+  if (ids.has('urgencia') && (ids.has('pede-pix') || ids.has('pede-codigo') || ids.has('lucro-garantido') || ids.has('pendencia-com-pedido'))) {
     signals.push({
       id: 'pressao-mais-pedido',
       risk: 'perigo',

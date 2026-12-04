@@ -113,7 +113,8 @@ export function classifyInput(raw: string): Input {
 const TRAILING_PUNCT = /[.,;:!?)\]}"'»”]+$/;
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+/gi;
 const BARE_DOMAIN_IN_TEXT =
-  /(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:com|net|org|br|io|app|xyz|top|online|site|info|live|click|link|shop|vip|example|test)(?:\.br)?(?:\/[^\s<>"']*)?(?![\w-])/gi;
+  /(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:(?:com|net|org|br|io|app|xyz|top|online|site|info|live|click|link|shop|vip|example|test)(?:\.br)?(?:\/[^\s<>"']*)?|[a-z]{2,24}\/[^\s<>"']+)(?![\w-])/gi;
+// A segunda alternativa pega terminações menos comuns quando há um caminho depois ("s.id/tokenvalida"): sem o "/", "fim.de" seria texto.
 
 /** Itens verificáveis dentro de uma mensagem: links, carteiras, códigos e perfis. */
 export function extractItems(text: string): string[] {

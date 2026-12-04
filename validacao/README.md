@@ -141,3 +141,16 @@ Conjunto medido: [conjunto-cego-2.jsonl](conjunto-cego-2.jsonl), 63 itens (28 go
 
 **Decisão do time sobre os alarmes falsos de cobrança:** manter. Uma cobrança com pendência e link de uma empresa que a pessoa não configurou continua em "perigo", do mesmo jeito que o falso positivo da carteira foi aceito de propósito: na dúvida, o aviso forte. Quem resolve isso é a empresa publicar a configuração dela, que torna o link oficial.
 
+### Segundo conjunto: correções depois da medição (não é mais medição cega)
+
+Corrigidas as duas falhas de verdade, com regras gerais e testes ([extension/test/conjunto2.test.ts](../extension/test/conjunto2.test.ts)):
+- **"Confirme sua conta para não perder o acesso"** (G108): ameaça de cortar o acesso + pedido de confirmar conta ou dados + link ou botão → perigo, mesmo sem o endereço do link no texto (o link desse golpe vem num botão, que some quando se copia o texto). Não vale quando a mensagem manda confirmar pelo app.
+- **Dinheiro em troca de consultar o CPF** (G104): promessa de dinheiro ou indenização + "basta o seu CPF" → atenção.
+
+| | Golpes literais pegos | Legítimas literais em perigo | Legítimas em atenção (todas) |
+| --- | --- | --- | --- |
+| Segundo conjunto, medição cega | 6 de 11 | 5 de 25 | 12 de 35 |
+| **Depois das correções** ([RESULTADO-2-desenvolvimento.md](RESULTADO-2-desenvolvimento.md)) | **8 de 11** | 5 de 25 (os mesmos modelos de cobrança, mantidos de propósito) | 12 de 35 |
+
+Os 3 golpes literais que continuam passando são as frases soltas de páginas educativas. Nenhum alarme falso novo, nem no primeiro conjunto (58 de 60 golpes, 0 legítima em perigo ou atenção) nem nas varreduras de mensagens comuns. Como estas correções usaram o segundo conjunto, ele passa a ser de desenvolvimento, como o primeiro: a próxima medição honesta precisa de um terceiro conjunto.
+

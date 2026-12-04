@@ -432,6 +432,31 @@ const TEXT_RULES: TextRule[] = [
     reason: 'Fala de pendência, bloqueio, fatura ou prazo e manda você clicar, pagar ou atualizar dados por aqui. Empresas e órgãos sérios mostram isso no app ou no site oficial: entre por lá, não pela mensagem.',
   },
   {
+    // "Confirme sua conta para não perder o acesso": o phishing de conta clássico. O link costuma vir num botão
+    // ("[Confirmar minha conta]"), que some quando a pessoa copia só o texto; por isso não depende de ver o endereço.
+    id: 'confirme-ou-perde-acesso',
+    risk: 'perigo',
+    re: /\b(confirm|verifi|valid|atualiz|reativ)\w*\b[^.!?\n]{0,30}\b(sua |seus |a sua |os seus )?(identidade|conta|cadastro|dados|caixa de (correio|e-?mail))/iu,
+    also: [
+      /(manter|continuar|perder|evitar|interrup|desativ|suspens|bloquei|bloqueio|encerr|cancel)\w*[^.!?\n]{0,40}(acesso|conta|caixa|servi[cç]o|recebendo)|(acesso|conta|caixa de correio)[^.!?\n]{0,30}(ser[aá]|vai ser) (desativad|suspens|bloquead|encerrad|cancelad)/iu,
+      /clic|link|bot[aã]o|aqui|abaixo/iu,
+    ],
+    exceto: /\b(pelo|no|o|nosso|do) (app|aplicativo)( oficial)?\b|se (foi|n[aã]o foi) voc[eê]|sim, sou eu/iu,
+    reason: 'Ameaça cortar o seu acesso e pede para confirmar a conta ou os dados por um link da mensagem. É o formato do roubo de senha: confirme pelo app ou pelo site que você já usa, nunca pelo botão do e-mail.',
+  },
+  {
+    // "Descubra se tem dinheiro para receber: basta o seu CPF". O CPF é a isca para o golpe seguinte.
+    id: 'dinheiro-pelo-cpf',
+    risk: 'atencao',
+    re: /\bcpf\b/iu,
+    also: [
+      /dinheiro|valores?|indeniza|restitui|receber|direito a|medidas cab[ií]veis/iu,
+      /consult|verifi|descubr|saiba se|informe|digite|basta|apenas/iu,
+    ],
+    exceto: /nota fiscal|\b(pelo|no|o|nosso|do) (app|aplicativo)( oficial)?\b|gov\.br\/|bcb\.gov\.br/iu,
+    reason: 'Promete dinheiro ou indenização e pede só o seu CPF para "consultar". É a isca de golpes que depois cobram uma taxa ou usam os seus dados. Valores a receber de verdade se consultam no site oficial (gov.br, Banco Central).',
+  },
+  {
     id: 'deposito-para-liberar',
     risk: 'perigo',
     re: /(liberar|desbloquear|ativar|receber)[^.!?\n]{0,50}(saques?|conta|saldo|valor|pagamento|recebimento|pr[eê]mio)/iu,

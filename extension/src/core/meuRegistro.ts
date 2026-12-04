@@ -173,3 +173,76 @@ export function exemplosDoRegistro(reg: Registry): { rotulo: string; entrada: st
   exemplos.push({ rotulo: 'E-mail falso em seu nome', entrada: `${reg.nome} Atendimento <suporte.${nome}@gmail.com>` });
   return exemplos;
 }
+
+// ---------- compartilhar com a equipe ----------
+
+const PREFIXO_LINK = 'config=';
+const LIMITE_LINK = 30_000;
+
+const paraBase64Url = (b64: string) => b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deBase64Url = (s: string) => s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=');
+
+/**
+ * A configuração assinada vai inteira no link, DEPOIS do "#": o navegador não envia essa parte a servidor nenhum.
+ * Quem abre o link confere a assinatura e decide se confia (ver a tela de importação na página).
+ */
+export function codificarLink(doc: SignedRegistry, chavePublica: string): string {
+  const bytes = new TextEncoder().encode(JSON.stringify({ doc, chavePublica }));
+  return PREFIXO_LINK + paraBase64Url(bytesToBase64(bytes));
+}
+
+/** Lê o "#config=..." de um link. Qualquer coisa estranha devolve null (o link é tratado como dado não confiável). */
+export function decodificarLink(hash: string): { doc: SignedRegistry; chavePublica: string } | null {
+  const h = hash.replace(/^#/, '');
+  if (!h.startsWith(PREFIXO_LINK) || h.length > LIMITE_LINK) return null;
+  const corpo = h.slice(PREFIXO_LINK.length);
+  if (!/^[A-Za-z0-9_-]+$/.test(corpo)) return null;
+  try {
+    const texto = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(deBase64Url(corpo)), (c) => c.charCodeAt(0)));
+    const obj = JSON.parse(texto) as { doc?: unknown; chavePublica?: unknown };
+    const doc = obj.doc as SignedRegistry | undefined;
+    if (!doc || typeof doc !== 'object' || typeof doc.signature !== 'string' || typeof doc.payload !== 'object' || typeof obj.chavePublica !== 'string') {
+      return null;
+    }
+    return { doc, chavePublica: obj.chavePublica };
+  } catch {
+    return null;
+  }
+}
+
+/** "A1B2 C3D4 E5F6 7890": 64 bits do SHA-256 da chave. Quem manda e quem recebe comparam por outro canal. */
+export async function impressaoDigital(chavePublica: string): Promise<string> {
+  const bytes = Uint8Array.from(atob(chavePublica), (c) => c.charCodeAt(0));
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const hex = Array.from(hash.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return hex.match(/.{4}/g)!.join(' ');
+}
+
+const LINK_DA_REDE: Record<string, (h: string) => string> = {
+  instagram: (h) => `instagram.com/${h}`,
+  x: (h) => `x.com/${h}`,
+  telegram: (h) => `t.me/${h}`,
+  tiktok: (h) => `tiktok.com/@${h}`,
+  youtube: (h) => `youtube.com/@${h}`,
+  facebook: (h) => `facebook.com/${h}`,
+  linkedin: (h) => `linkedin.com/company/${h}`,
+  whatsapp: (h) => `wa.me/${h.replace(/^\+/, '')}`,
+};
+
+/** O caminho de volta: de um registro recebido para o formulário (quem recebe o link vê e pode ajustar). */
+export function formularioDe(reg: Registry): FormularioRegistro {
+  const ativos = reg.entries.filter((e) => e.status === 'active');
+  const valores = (tipo: RegistryEntry['type']) => ativos.filter((e) => e.type === tipo).map((e) => e.value);
+  return {
+    empresa: reg.nome,
+    artigo: reg.artigo,
+    sites: valores('domain').join('\n'),
+    carteiras: valores('wallet').join('\n'),
+    perfis: valores('profile')
+      .map((v) => {
+        const [rede = '', handle = ''] = v.split(':');
+        return LINK_DA_REDE[rede]?.(handle.replace(/^@/, '')) ?? v;
+      })
+      .join('\n'),
+  };
+}

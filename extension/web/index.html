@@ -8,37 +8,105 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="Cole um link, carteira, perfil, código de comunicado ou mensagem e veja se é oficial, conferido contra um registro assinado." />
-    <title>Isto é oficial? · Mineirinhos</title>
+    <meta
+      name="description"
+      content="Diga uma vez o que é oficial na sua empresa: sites, redes sociais e carteiras. A configuração é assinada, você compartilha com a equipe e todos conferem links, mensagens e e-mails em segundos."
+    />
+    <title>É oficial? · Mineirinhos</title>
     <link rel="icon" href="icons/icon-32.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <main>
-      <header class="top">
-        <img src="icons/icon-128.png" alt="" width="44" height="44" />
-        <div>
-          <h1>Isto é oficial?</h1>
-          <p class="lead">Recebeu algo em nome <span id="nome-da">da Lina</span>? Cole aqui antes de clicar, pagar ou passar qualquer dado.</p>
-        </div>
-      </header>
+  <body class="inicio">
+    <header class="nav">
+      <a class="marca" href="#topo"><img src="icons/icon-32.png" alt="" width="24" height="24" /> É oficial?</a>
+      <nav aria-label="Seções">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#configurar">Configurar</a>
+        <a href="#verificar">Verificar</a>
+        <a href="#demonstracao">Demonstração</a>
+        <a href="#seguranca">Por que confiar</a>
+      </nav>
+    </header>
 
-      <div class="seletor" role="tablist" aria-label="Contra qual registro conferir">
-        <button type="button" role="tab" id="aba-lina" aria-selected="true" aria-controls="form">Lina <span>(demonstração)</span></button>
-        <button type="button" role="tab" id="aba-minha" aria-selected="false" aria-controls="painel-minha">Minha empresa <span>(teste)</span></button>
-      </div>
-
-      <section id="painel-minha" class="panel" aria-labelledby="minha-title" hidden>
-        <h2 id="minha-title" class="section-title">Monte o seu registro</h2>
-        <p class="lead small">
-          Liste o que é oficial da sua empresa. A página gera uma chave, assina a lista e passa a conferir tudo contra ela,
-          como faz com a da Lina.
+    <main id="topo">
+      <!-- ============ O que é ============ -->
+      <section class="hero">
+        <p class="sobretitulo">Contra golpes que se passam pela sua empresa</p>
+        <h1>Diga uma vez o que é oficial na sua empresa. Todo mundo confere em segundos.</h1>
+        <p class="hero-texto">
+          O golpista não precisa invadir nada: basta parecer você. Um site com uma letra trocada, um perfil novo, um e-mail
+          "do financeiro", um pedido de assinatura na carteira. Você lista o que é seu de verdade; a ferramenta confere
+          todo o resto contra essa lista e explica o golpe em português.
         </p>
-        <p class="aviso-teste">
-          <strong>Registro de teste:</strong> assinado por você, vale só nesta página e neste navegador. A extensão não confia
-          nele, e de propósito: se ela aceitasse registros criados por qualquer pessoa, um golpista criaria o "registro oficial"
-          do banco que imita. Uma empresa de verdade assina com a própria chave e a publica; veja "Como uma empresa adota" no
-          <a href="https://github.com/gabrielmorass/mineirinhos#como-uma-empresa-adota">repositório</a>.
+        <div class="actions">
+          <a class="botao" href="#configurar">Criar a configuração da minha empresa</a>
+          <a class="botao secundario" href="#verificar" id="ver-demo">Ver funcionando com um exemplo</a>
+        </div>
+      </section>
+
+      <!-- ============ Como funciona ============ -->
+      <section id="como-funciona" class="bloco">
+        <h2>Como funciona</h2>
+        <ol class="passos">
+          <li>
+            <span class="numero">1</span>
+            <h3>Você diz no que confiar</h3>
+            <p>Os sites, as redes sociais e as carteiras que são da sua empresa. Leva dois minutos.</p>
+          </li>
+          <li>
+            <span class="numero">2</span>
+            <h3>A configuração é assinada</h3>
+            <p>Uma assinatura digital tranca a lista: se alguém mudar uma letra, ela para de valer.</p>
+          </li>
+          <li>
+            <span class="numero">3</span>
+            <h3>Sua equipe recebe um link</h3>
+            <p>Quem abre passa a conferir links, mensagens e e-mails contra a mesma configuração. Todos na mesma página.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ A nossa parte ============ -->
+      <section id="o-que-fazemos" class="bloco">
+        <h2>O que a ferramenta faz por você</h2>
+        <p class="lead">Você diz o que é oficial. A desconfiança fica com a gente.</p>
+        <div class="grade">
+          <article class="recurso">
+            <h3>Sites que imitam o seu</h3>
+            <p>Letra trocada (<code>banc0azul</code>), seu nome junto de "suporte" ou "login", o truque do @ no link. E aponta a letra trocada.</p>
+          </article>
+          <article class="recurso">
+            <h3>Mensagens em seu nome</h3>
+            <p>Taxa para liberar saque, pedido de AnyDesk, falso captcha, "mudamos de carteira" e jargão técnico usado como desculpa.</p>
+          </article>
+          <article class="recurso">
+            <h3>E-mails</h3>
+            <p>Remetente que imita o seu domínio, Gmail fingindo ser empresa, resposta indo para outro lugar e o DMARC do servidor.</p>
+          </article>
+          <article class="recurso">
+            <h3>Antes de assinar na carteira</h3>
+            <p>A extensão lê o pedido antes de a carteira abrir e explica o que sai, para quem, e como fica o saldo depois.</p>
+          </article>
+          <article class="recurso">
+            <h3>Aviso no próprio site</h3>
+            <p>Abriu um site que imita a empresa? Uma faixa vermelha aparece no topo, com o botão "Sair daqui".</p>
+          </article>
+          <article class="recurso">
+            <h3>Testado de verdade</h3>
+            <p>
+              Golpes reais coletados por quem não viu as regras, um laboratório com 11 falhas corrigidas e testes a cada
+              mudança. Tudo no <a href="https://github.com/gabrielmorass/mineirinhos">repositório</a>.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ A sua parte: configurar e compartilhar ============ -->
+      <section id="configurar" class="bloco panel" aria-labelledby="configurar-title">
+        <h2 id="configurar-title">A sua parte: diga no que confiar</h2>
+        <p class="lead small">
+          Liste o que é oficial da sua empresa. A página assina a configuração no seu navegador e gera um link para você
+          mandar à equipe. Nada é enviado para servidor nenhum.
         </p>
         <form id="form-minha" autocomplete="off">
           <div class="linha">
@@ -54,120 +122,189 @@
           </div>
           <label for="m-sites">Sites oficiais <span class="hint">um por linha</span></label>
           <textarea id="m-sites" rows="2" spellcheck="false" placeholder="bancoazul.com.br"></textarea>
+          <label for="m-perfis">Redes sociais oficiais <span class="hint">opcional, o link do perfil, um por linha</span></label>
+          <textarea id="m-perfis" rows="2" spellcheck="false" placeholder="instagram.com/bancoazul"></textarea>
           <label for="m-carteiras">Carteiras oficiais <span class="hint">opcional, uma por linha</span></label>
           <textarea id="m-carteiras" rows="1" spellcheck="false" placeholder="0x…"></textarea>
-          <label for="m-perfis">Perfis oficiais <span class="hint">opcional, o link do perfil, um por linha</span></label>
-          <textarea id="m-perfis" rows="2" spellcheck="false" placeholder="instagram.com/bancoazul"></textarea>
           <div class="actions">
-            <button type="submit">Assinar e usar</button>
+            <button type="submit">Assinar a configuração</button>
             <button type="button" id="m-exemplo" class="secundario">Preencher com um exemplo</button>
           </div>
           <ul id="m-erros" class="form-error" role="alert" hidden></ul>
         </form>
+
         <div id="m-assinado" class="assinado" hidden>
-          <p><strong>Assinado neste navegador.</strong> Chave pública: <code id="m-chave"></code></p>
-          <details>
-            <summary>Ver o registro assinado</summary>
-            <pre id="m-json"></pre>
-          </details>
+          <h3>Pronto. Agora compartilhe com a sua equipe.</h3>
+          <p>
+            Mande este link por um canal interno da empresa (e-mail corporativo, chat da equipe). Quem abrir passa a conferir
+            tudo contra a configuração de <strong id="m-nome"></strong>.
+          </p>
+          <div class="link-compartilhar">
+            <input id="m-link" type="text" readonly aria-label="Link da configuração" />
+            <button type="button" id="m-copiar">Copiar link</button>
+          </div>
+          <p class="impressao">
+            Impressão digital da chave: <code id="m-impressao"></code><br />
+            <span class="hint">Quem abrir o link vê este mesmo código. Se aparecer outro, o link foi trocado no caminho.</span>
+          </p>
           <div class="actions">
-            <button type="button" id="m-adulterar" class="secundario">Adulterar o registro</button>
+            <button type="button" id="m-testar">Testar agora</button>
+            <button type="button" id="m-adulterar" class="secundario">Ver o que acontece se alguém adulterar</button>
             <button type="button" id="m-desfazer" class="secundario" hidden>Desfazer a adulteração</button>
           </div>
-          <p id="m-adulterado" class="hint" hidden>
+          <p id="m-adulterado" class="aviso-teste" hidden>
             Simulamos um invasor incluindo <code>site-do-golpista.example</code> como "oficial". A assinatura não confere mais,
-            então a página se recusa a confirmar qualquer coisa. É isso que protege o investidor mesmo com o servidor invadido.
+            então a ferramenta se recusa a confirmar qualquer coisa. É isso que protege a sua equipe mesmo que alguém mexa
+            na configuração.
           </p>
+          <details>
+            <summary>Ver a configuração assinada</summary>
+            <p class="hint">Chave pública: <code id="m-chave"></code></p>
+            <pre id="m-json"></pre>
+          </details>
         </div>
       </section>
 
-      <form id="form" class="panel" autocomplete="off">
-        <label for="input">Link, e-mail, carteira, perfil, código de comunicado ou a mensagem inteira</label>
-        <textarea
-          id="input"
-          rows="4"
-          maxlength="100000"
-          spellcheck="false"
-          placeholder="Ex.: https://…, nome@empresa.com, 0x…, @perfil, LN-XXXX-XXXX ou cole a mensagem"
-        ></textarea>
-        <div class="actions">
-          <button id="check" type="submit">Verificar</button>
-          <span class="hint">Ctrl + Enter também verifica</span>
+      <!-- ============ Verificar ============ -->
+      <section id="verificar" class="bloco" aria-labelledby="verificar-title">
+        <h2 id="verificar-title">Isto é oficial?</h2>
+        <p class="lead">Recebeu algo em nome <span id="nome-da">da empresa</span>? Cole aqui antes de clicar, pagar ou passar qualquer dado.</p>
+
+        <div class="seletor" role="tablist" aria-label="Contra qual configuração conferir">
+          <button type="button" role="tab" id="aba-minha" aria-selected="false" aria-controls="form">Minha empresa</button>
+          <button type="button" role="tab" id="aba-lina" aria-selected="true" aria-controls="form">Exemplo pronto: Lina <span>(empresa fictícia)</span></button>
         </div>
-        <p class="hint">
-          Recebeu um e-mail estranho? No Gmail, abra o e-mail, clique nos três pontinhos e em <strong>Mostrar original</strong>, e
-          cole aqui o texto inteiro: a página lê a verificação do servidor (DMARC) e diz se o remetente foi falsificado.
-        </p>
-        <div class="examples-wrap">
-          <span class="hint">Experimente:</span>
-          <div id="examples" class="examples"></div>
-        </div>
-      </form>
 
-      <section id="result" class="result" aria-live="polite" tabindex="-1"></section>
-
-      <p id="registry-status" class="registry-status">Carregando o registro oficial…</p>
-
-      <p id="tx-so-lina" class="hint" hidden>A demonstração da carteira ("Antes de assinar") usa a Lina: volte para a aba "Lina" para vê-la.</p>
-      <section id="tx-painel" class="panel" aria-labelledby="tx-title">
-        <h2 id="tx-title" class="section-title">Antes de assinar na carteira</h2>
-        <p class="lead small">
-          Um site pediu para você assinar algo? A Lina lê o pedido e diz, em português, o que sai da sua carteira, para
-          quem e por quê. Na extensão isso acontece antes de a carteira abrir; aqui você testa com pedidos de exemplo.
-        </p>
-        <form id="tx-form" autocomplete="off">
-          <label for="tx-input">Pedido de assinatura (JSON, como o site envia para a carteira)</label>
-          <textarea id="tx-input" rows="6" maxlength="20000" spellcheck="false" placeholder='{"method": "eth_sendTransaction", "origin": "https://…", "params": [{"to": "0x…", "data": "0x…"}]}'></textarea>
+        <form id="form" class="panel" autocomplete="off">
+          <label for="input">Link, e-mail, carteira, perfil, código de comunicado ou a mensagem inteira</label>
+          <textarea
+            id="input"
+            rows="4"
+            maxlength="100000"
+            spellcheck="false"
+            placeholder="Ex.: https://…, nome@empresa.com, 0x…, @perfil ou cole a mensagem"
+          ></textarea>
           <div class="actions">
-            <button type="submit">Explicar</button>
+            <button id="check" type="submit">Verificar</button>
+            <span class="hint">Ctrl + Enter também verifica</span>
           </div>
+          <p class="hint">
+            Recebeu um e-mail estranho? No Gmail, abra o e-mail, clique nos três pontinhos e em <strong>Mostrar original</strong>, e
+            cole aqui o texto inteiro: a página lê a verificação do servidor (DMARC) e diz se o remetente foi falsificado.
+          </p>
           <div class="examples-wrap">
-            <span class="hint">Exemplos:</span>
-            <div id="tx-examples" class="examples"></div>
+            <span class="hint">Experimente:</span>
+            <div id="examples" class="examples"></div>
           </div>
         </form>
-        <div id="tx-result" class="result" aria-live="polite"></div>
+
+        <section id="result" class="result" aria-live="polite" tabindex="-1"></section>
+        <p id="registry-status" class="registry-status">Carregando a configuração…</p>
       </section>
 
-      <section class="panel how">
-        <h2>Como ler a resposta</h2>
-        <ul class="legend">
-          <li><span class="dot ok"></span><strong>Oficial:</strong> está no registro assinado pela empresa. Pode seguir.</li>
-          <li><span class="dot warn"></span><strong>Não reconhecido · atenção:</strong> não está no registro. Se disseram que é oficial, não é: confirme pelo canal oficial antes de agir. Quando há algo estranho, o motivo aparece embaixo.</li>
-          <li><span class="dot bad"></span><strong>Não reconhecido · perigo:</strong> sinais fortes de golpe. Não clique, não pague, não passe códigos.</li>
-          <li><span class="dot bad"></span><strong>Revogado:</strong> já foi oficial e foi desativado. Não use mais.</li>
-        </ul>
-        <p class="note">Quer ver a extensão barrando um golpe na carteira? Abra a <a href="dapp-demo.html">dapp de demonstração</a> com a extensão instalada.</p>
-        <p class="note">
-          Só o registro assinado diz "oficial". As outras análises só ajudam a desconfiar do resto. "Não reconhecido" não prova
-          que é golpe: significa que não está na lista oficial.
+      <!-- ============ Demonstração da carteira ============ -->
+      <section id="demonstracao" class="bloco">
+        <h2>Demonstração: a Lina antes da carteira</h2>
+        <p class="lead">
+          Na extensão, isto acontece antes de a carteira abrir. Aqui você testa com pedidos de exemplo da Lina, a empresa
+          fictícia da demonstração. Com a extensão instalada, a <a href="dapp-demo.html">dapp de demonstração</a> mostra o
+          fluxo completo.
         </p>
+        <section id="tx-painel" class="panel" aria-label="Antes de assinar na carteira">
+          <form id="tx-form" autocomplete="off">
+            <label for="tx-input">Pedido de assinatura (JSON, como o site envia para a carteira)</label>
+            <textarea id="tx-input" rows="6" maxlength="20000" spellcheck="false" placeholder='{"method": "eth_sendTransaction", "origin": "https://…", "params": [{"to": "0x…", "data": "0x…"}]}'></textarea>
+            <div class="actions">
+              <button type="submit">Explicar</button>
+            </div>
+            <div class="examples-wrap">
+              <span class="hint">Exemplos:</span>
+              <div id="tx-examples" class="examples"></div>
+            </div>
+          </form>
+          <div id="tx-result" class="result" aria-live="polite"></div>
+        </section>
       </section>
 
-      <section class="panel how">
-        <h2><span id="nome-a">A Lina</span> nunca pede</h2>
-        <ul>
-          <li>Sua frase de recuperação, chave privada ou senha.</li>
-          <li>Código recebido por SMS, e-mail ou app.</li>
-          <li>Pix ou depósito para "regularizar" ou "desbloquear" a conta.</li>
-          <li>Que você "conecte" ou "valide" a carteira em outro site.</li>
-          <li>Que você instale um programa de acesso remoto (AnyDesk, TeamViewer…) ou cole um comando no computador.</li>
-          <li>
-            Nada em nome de "pentest", "auditoria", "KYC", "Banco Central" ou "carteira dessincronizada". Termo técnico não
-            é motivo para entregar acesso, código, chave ou dinheiro.
-          </li>
-        </ul>
+      <!-- ============ Por que confiar ============ -->
+      <section id="seguranca" class="bloco">
+        <h2>Por que confiar no resultado</h2>
+        <div class="grade duas">
+          <section class="panel how">
+            <h3>Como ler a resposta</h3>
+            <ul class="legend">
+              <li><span class="dot ok"></span><strong>Oficial:</strong> está na configuração assinada pela empresa. Pode seguir.</li>
+              <li><span class="dot neutro"></span><strong>Sem sinais conhecidos:</strong> nada de estranho, mas isso não prova que é da empresa.</li>
+              <li><span class="dot warn"></span><strong>Atenção:</strong> não está na configuração. Se disseram que é oficial, não é: confirme pelo canal oficial.</li>
+              <li><span class="dot bad"></span><strong>Perigo:</strong> sinais fortes de golpe. Não clique, não pague, não passe códigos.</li>
+            </ul>
+            <p class="note">Só a configuração assinada diz "oficial". As outras análises só ajudam a desconfiar do resto.</p>
+          </section>
+          <section class="panel how">
+            <h3>Por que um golpista não cria uma configuração falsa</h3>
+            <p>
+              Qualquer pessoa pode assinar uma configuração, inclusive um golpista. A assinatura prova que ninguém mexeu nela
+              depois, não quem a fez. Por isso a confiança está em <strong>de onde veio o link</strong>: aceite só o que chegou
+              por um canal interno da sua empresa e confira a impressão digital com quem mandou. O próximo passo é ligar a
+              chave ao domínio da empresa, como o cadeado do HTTPS
+              (<a href="https://github.com/gabrielmorass/mineirinhos#como-uma-empresa-adota">como uma empresa adota</a>).
+            </p>
+          </section>
+          <section class="panel how">
+            <h3><span id="nome-a">A empresa</span> nunca pede</h3>
+            <ul>
+              <li>Sua frase de recuperação, chave privada ou senha.</li>
+              <li>Código recebido por SMS, e-mail ou app.</li>
+              <li>Pix ou depósito para "regularizar" ou "desbloquear" a conta.</li>
+              <li>Que você "conecte" ou "valide" a carteira em outro site.</li>
+              <li>Que você instale um programa de acesso remoto (AnyDesk, TeamViewer…) ou cole um comando no computador.</li>
+              <li>Nada em nome de "pentest", "auditoria", "KYC" ou "Banco Central": termo técnico não é motivo para entregar acesso, código ou dinheiro.</li>
+            </ul>
+          </section>
+          <section class="panel how">
+            <h3>O que fica com você</h3>
+            <p>
+              A análise roda no seu navegador: nada do que você cola é enviado para servidor nenhum. A configuração vai dentro do
+              link, depois do "#", e o navegador não manda essa parte para ninguém.
+            </p>
+          </section>
+        </div>
       </section>
 
       <footer class="foot">
         <p>
-          Demonstração do time Mineirinhos para o Hacklab Glina 2026. Todos os dados são fictícios: os domínios
-          <code>.example</code> são reservados e não abrem nenhum site.
+          Projeto do time Mineirinhos para o Hacklab Glina 2026. A Lina é uma empresa fictícia: os domínios <code>.example</code>
+          são reservados e não abrem nenhum site.
         </p>
-        <p>A verificação roda no seu navegador. Nada do que você cola é enviado para servidor nenhum.</p>
         <p>Código, extensão e relatório do laboratório: <a href="https://github.com/gabrielmorass/mineirinhos">github.com/gabrielmorass/mineirinhos</a>.</p>
       </footer>
     </main>
+
+    <!-- Quem abre um link de configuração: decide aqui se confia nele -->
+    <dialog id="importar" aria-labelledby="importar-title">
+      <h2 id="importar-title">Configuração recebida</h2>
+      <div id="i-ok">
+        <p>Este link traz a configuração de <strong id="i-nome"></strong>, assinada e sem alterações. Ela diz que são oficiais:</p>
+        <ul id="i-itens" class="itens-recebidos"></ul>
+        <p class="impressao">Impressão digital da chave: <code id="i-impressao"></code></p>
+        <p class="aviso-teste">
+          <strong>Só aceite se você recebeu este link de alguém da sua empresa, por um canal interno</strong>, e se a impressão
+          digital for a mesma que essa pessoa vê. Um golpista pode mandar um link parecido, com o site dele marcado como oficial.
+        </p>
+        <p id="i-substitui" class="hint" hidden></p>
+        <div class="actions">
+          <button type="button" id="i-aceitar">Aceitar e usar</button>
+          <button type="button" id="i-recusar" class="secundario">Recusar</button>
+        </div>
+      </div>
+      <div id="i-erro" hidden>
+        <p class="form-error" id="i-erro-texto"></p>
+        <div class="actions">
+          <button type="button" id="i-fechar" class="secundario">Fechar</button>
+        </div>
+      </div>
+    </dialog>
+
     <script type="module" src="web.js"></script>
   </body>
 </html>

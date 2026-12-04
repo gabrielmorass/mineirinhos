@@ -1,6 +1,17 @@
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import { verifySignedRegistry, type Registry, type SignedRegistry } from './core/registry.ts';
-import { adulterar, assinar, ErroDoFormulario, exemplosDoRegistro, montarPayload, type FormularioRegistro } from './core/meuRegistro.ts';
+import {
+  adulterar,
+  assinar,
+  codificarLink,
+  decodificarLink,
+  ErroDoFormulario,
+  exemplosDoRegistro,
+  formularioDe,
+  impressaoDigital,
+  montarPayload,
+  type FormularioRegistro,
+} from './core/meuRegistro.ts';
 import { verify } from './core/verify.ts';
 import { encodeCall, MAX_UINT256 } from './core/wallet/abi.ts';
 import { analyzeWalletRequest, type WalletRequest } from './core/wallet/analyze.ts';
@@ -117,7 +128,7 @@ async function carregarRegistro(): Promise<Estado> {
   }
 }
 
-// ---------- "Minha empresa": registro de teste montado na página ----------
+// ---------- "Minha empresa": a configuração que a empresa cria e compartilha ----------
 
 const CHAVE_LOCAL = 'mineirinhos:meu-registro';
 const EXEMPLO_FORMULARIO: FormularioRegistro = {
@@ -131,13 +142,12 @@ const EXEMPLO_FORMULARIO: FormularioRegistro = {
 interface Guardado {
   doc: SignedRegistry;
   chavePublica: string;
-  formulario: FormularioRegistro;
 }
 
 /** Guarda só no navegador desta pessoa, para a configuração sobreviver a um recarregamento. Pode falhar: tudo funciona sem. */
 function guardar(g: Guardado | null): void {
   try {
-    if (g) localStorage.setItem(CHAVE_LOCAL, JSON.stringify(g));
+    if (g) localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ doc: g.doc, chavePublica: g.chavePublica }));
     else localStorage.removeItem(CHAVE_LOCAL);
   } catch {
     // navegação privada ou armazenamento bloqueado
@@ -153,6 +163,8 @@ function recuperar(): Guardado | null {
   }
 }
 
+const ROTULO_TIPO: Record<string, string> = { domain: 'site', wallet: 'carteira', profile: 'perfil', message: 'comunicado' };
+
 async function init(): Promise<void> {
   const form = document.getElementById('form') as HTMLFormElement;
   const input = document.getElementById('input') as HTMLTextAreaElement;
@@ -160,13 +172,13 @@ async function init(): Promise<void> {
   const result = document.getElementById('result')!;
   const status = document.getElementById('registry-status')!;
   const exemplos = document.getElementById('examples')!;
-  const seletor = document.querySelector('.seletor') as HTMLElement;
+  const seletor = document.querySelector('#verificar .seletor') as HTMLElement;
 
   const estado = await carregarRegistro();
   if (!estado.ok) {
     // Sem registro válido não emitimos selo nenhum: melhor admitir que não dá para confirmar.
     status.dataset.state = 'erro';
-    status.textContent = `Não consigo confirmar nada agora: o registro oficial não passou na verificação (${estado.motivo}). Nenhum item será mostrado como oficial. Na dúvida, fale com a Lina pelo app.`;
+    status.textContent = `Não consigo confirmar nada agora: a configuração não passou na verificação (${estado.motivo}). Nenhum item será mostrado como oficial.`;
     input.disabled = true;
     button.disabled = true;
     exemplos.parentElement!.hidden = true;
@@ -175,9 +187,9 @@ async function init(): Promise<void> {
   }
   const registroLina = estado.registry;
 
-  // ---------- registro ativo ----------
-  // Na aba "Lina", o registro publicado (chave embutida). Na aba "Minha empresa", o registro de teste da pessoa,
-  // ou nenhum (ainda não assinado, ou adulterado): aí a página se recusa a confirmar qualquer coisa.
+  // ---------- configuração ativa ----------
+  // "Exemplo pronto: Lina": a configuração publicada da empresa fictícia (chave embutida).
+  // "Minha empresa": a configuração criada aqui ou recebida por link; nenhuma (ainda não criada, ou adulterada) trava a conferência.
   let aba: 'lina' | 'minha' = 'lina';
   let meu: { registry: Registry; doc: SignedRegistry; chavePublica: string } | null = null;
   let adulterado = false;
@@ -199,30 +211,36 @@ async function init(): Promise<void> {
     exemplos.parentElement!.hidden = lista.length === 0;
   };
 
+  const abaLina = document.getElementById('aba-lina') as HTMLButtonElement;
+  const abaMinha = document.getElementById('aba-minha') as HTMLButtonElement;
   const nomeDa = document.getElementById('nome-da');
   const nomeA = document.getElementById('nome-a');
+
   const atualizar = () => {
     const reg = ativo();
-    // O texto da página acompanha a empresa ativa: "em nome do Banco Azul", "O Banco Azul nunca pede".
+    input.disabled = button.disabled = !reg;
+    abaLina.setAttribute('aria-selected', String(aba === 'lina'));
+    abaMinha.setAttribute('aria-selected', String(aba === 'minha'));
+    abaMinha.textContent = meu ? meu.registry.nome : 'Minha empresa';
+    // O texto acompanha a empresa ativa: "em nome do Banco Azul", "O Banco Azul nunca pede".
     const empresa = aba === 'minha' && meu ? meu.registry : registroLina;
     if (nomeDa) nomeDa.textContent = empresa.da();
     if (nomeA) nomeA.textContent = empresa.a(true);
-    input.disabled = button.disabled = !reg;
     if (aba === 'lina') {
       status.dataset.state = 'ok';
-      status.textContent = `${registryLine(registroLina)} · ${registroLina.entries.length} itens`;
+      status.textContent = `Conferindo contra o exemplo pronto: ${registryLine(registroLina)} · ${registroLina.entries.length} itens`;
       mostrarExemplos(EXEMPLOS);
     } else if (adulterado) {
       status.dataset.state = 'erro';
-      status.textContent = 'Não consigo confirmar nada agora: a assinatura do registro não confere (ele foi adulterado). Nenhum item será mostrado como oficial.';
+      status.textContent = 'Não consigo confirmar nada agora: a assinatura da configuração não confere (ela foi adulterada). Nenhum item será mostrado como oficial.';
       mostrarExemplos([]);
     } else if (meu) {
       status.dataset.state = 'ok';
-      status.textContent = `Registro de teste de ${meu.registry.nome}, assinado neste navegador · válido até ${new Date(meu.registry.expiresAt).toLocaleDateString('pt-BR')} · ${meu.registry.entries.length} itens · só vale nesta página`;
+      status.textContent = `Conferindo contra a configuração de ${meu.registry.nome}, assinada · válida até ${new Date(meu.registry.expiresAt).toLocaleDateString('pt-BR')} · ${meu.registry.entries.length} itens`;
       mostrarExemplos(exemplosDoRegistro(meu.registry));
     } else {
       status.dataset.state = '';
-      status.textContent = 'Monte e assine o seu registro acima para começar a conferir.';
+      status.textContent = 'Você ainda não tem uma configuração. Crie a sua em "Configurar", logo acima, ou abra o link que a sua empresa mandou.';
       mostrarExemplos([]);
     }
   };
@@ -244,27 +262,22 @@ async function init(): Promise<void> {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(input.value);
   });
 
-  // ---------- abas ----------
-  const abaLina = document.getElementById('aba-lina') as HTMLButtonElement;
-  const abaMinha = document.getElementById('aba-minha') as HTMLButtonElement;
-  const painelMinha = document.getElementById('painel-minha')!;
-  const txPainel = document.getElementById('tx-painel')!;
-  const txSoLina = document.getElementById('tx-so-lina')!;
   const trocarAba = (nova: 'lina' | 'minha') => {
     aba = nova;
-    abaLina.setAttribute('aria-selected', String(nova === 'lina'));
-    abaMinha.setAttribute('aria-selected', String(nova === 'minha'));
-    painelMinha.hidden = nova !== 'minha';
-    txPainel.hidden = nova !== 'lina';
-    txSoLina.hidden = nova === 'lina';
     result.replaceChildren();
     input.value = '';
     atualizar();
   };
   abaLina.addEventListener('click', () => trocarAba('lina'));
   abaMinha.addEventListener('click', () => trocarAba('minha'));
+  document.getElementById('ver-demo')?.addEventListener('click', () => trocarAba('lina'));
+  const irParaVerificar = (nova: 'lina' | 'minha') => {
+    trocarAba(nova);
+    document.getElementById('verificar')!.scrollIntoView({ block: 'start' });
+    input.focus({ preventScroll: true });
+  };
 
-  // ---------- formulário "Monte o seu registro" ----------
+  // ---------- configurar ----------
   const campos = {
     empresa: document.getElementById('m-empresa') as HTMLInputElement,
     sites: document.getElementById('m-sites') as HTMLTextAreaElement,
@@ -273,11 +286,10 @@ async function init(): Promise<void> {
   };
   const erros = document.getElementById('m-erros')!;
   const assinado = document.getElementById('m-assinado')!;
-  const chave = document.getElementById('m-chave')!;
-  const json = document.getElementById('m-json')!;
   const btnAdulterar = document.getElementById('m-adulterar') as HTMLButtonElement;
   const btnDesfazer = document.getElementById('m-desfazer') as HTMLButtonElement;
-  const explicacao = document.getElementById('m-adulterado')!;
+  const btnCopiar = document.getElementById('m-copiar') as HTMLButtonElement;
+  const campoLink = document.getElementById('m-link') as HTMLInputElement;
 
   const lerFormulario = (): FormularioRegistro => ({
     empresa: campos.empresa.value,
@@ -295,73 +307,144 @@ async function init(): Promise<void> {
     if (radio) radio.checked = true;
   };
 
-  const mostrarAssinado = (doc: SignedRegistry) => {
+  const linkDe = (m: NonNullable<typeof meu>) => `${location.origin}${location.pathname}#${codificarLink(m.doc, m.chavePublica)}`;
+
+  /** Mostra o resultado de "Assinar": o link para a equipe, a impressão digital e a configuração assinada. */
+  const mostrarAssinado = async (doc: SignedRegistry) => {
+    if (!meu) return;
     assinado.hidden = false;
-    chave.textContent = meu?.chavePublica ?? '';
-    json.textContent = JSON.stringify(doc, null, 2);
+    document.getElementById('m-nome')!.textContent = meu.registry.nome;
+    campoLink.value = linkDe(meu);
+    document.getElementById('m-impressao')!.textContent = await impressaoDigital(meu.chavePublica);
+    document.getElementById('m-chave')!.textContent = meu.chavePublica;
+    document.getElementById('m-json')!.textContent = JSON.stringify(doc, null, 2);
     btnAdulterar.hidden = adulterado;
     btnDesfazer.hidden = !adulterado;
-    explicacao.hidden = !adulterado;
+    document.getElementById('m-adulterado')!.hidden = !adulterado;
   };
 
-  /** Confere a assinatura de verdade (a mesma função da extensão), inclusive depois de adulterar. */
+  /** Confere a assinatura de verdade (a mesma função da extensão) e passa a usar a configuração. */
   const usar = async (doc: SignedRegistry, chavePublica: string): Promise<boolean> => {
     const r = await verifySignedRegistry(doc, chavePublica);
     if (!r.ok) return false;
     meu = { registry: r.registry, doc, chavePublica };
+    adulterado = false;
+    guardar({ doc, chavePublica });
     return true;
   };
 
   document.getElementById('form-minha')!.addEventListener('submit', async (e) => {
     e.preventDefault();
     erros.hidden = true;
-    let formulario: FormularioRegistro;
-    let doc: SignedRegistry;
-    let chavePublica: string;
+    let assinatura: { doc: SignedRegistry; chavePublica: string };
     try {
-      formulario = lerFormulario();
-      ({ doc, chavePublica } = await assinar(montarPayload(formulario)));
+      assinatura = await assinar(montarPayload(lerFormulario()));
     } catch (err) {
       const problemas = err instanceof ErroDoFormulario ? err.problemas : [`Não consegui assinar: ${err instanceof Error ? err.message : String(err)}`];
       erros.replaceChildren(...problemas.map((p) => el('li', undefined, p)));
       erros.hidden = false;
       return;
     }
-    adulterado = false;
-    if (await usar(doc, chavePublica)) {
-      guardar({ doc, chavePublica, formulario });
-      mostrarAssinado(doc);
+    if (await usar(assinatura.doc, assinatura.chavePublica)) {
+      await mostrarAssinado(assinatura.doc);
+      aba = 'minha';
       result.replaceChildren();
       atualizar();
-      input.focus();
+      assinado.scrollIntoView({ block: 'nearest' });
     }
   });
   document.getElementById('m-exemplo')!.addEventListener('click', () => preencher(EXEMPLO_FORMULARIO));
+  document.getElementById('m-testar')!.addEventListener('click', () => irParaVerificar('minha'));
+
+  btnCopiar.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(campoLink.value);
+      btnCopiar.textContent = 'Copiado!';
+    } catch {
+      campoLink.select(); // sem permissão para a área de transferência: a pessoa copia com Ctrl+C
+      btnCopiar.textContent = 'Selecionado: Ctrl+C';
+    }
+    setTimeout(() => (btnCopiar.textContent = 'Copiar link'), 2500);
+  });
 
   btnAdulterar.addEventListener('click', async () => {
     if (!meu) return;
     const falso = adulterar(meu.doc);
-    const r = await verifySignedRegistry(falso, meu.chavePublica); // falha: é o ponto da demonstração
-    adulterado = !r.ok;
-    mostrarAssinado(falso);
+    adulterado = !(await verifySignedRegistry(falso, meu.chavePublica)).ok; // falha: é o ponto da demonstração
+    await mostrarAssinado(falso);
+    aba = 'minha';
     result.replaceChildren();
     atualizar();
   });
-  btnDesfazer.addEventListener('click', () => {
+  btnDesfazer.addEventListener('click', async () => {
     if (!meu) return;
     adulterado = false;
-    mostrarAssinado(meu.doc);
+    await mostrarAssinado(meu.doc);
     atualizar();
   });
+
+  // ---------- receber um link de configuração ----------
+  const dialogo = document.getElementById('importar') as HTMLDialogElement;
+  const limparLink = () => history.replaceState(null, '', location.pathname + location.search);
+  const mostrarErroDoLink = (texto: string) => {
+    document.getElementById('i-ok')!.hidden = true;
+    document.getElementById('i-erro')!.hidden = false;
+    document.getElementById('i-erro-texto')!.textContent = texto;
+    dialogo.showModal();
+  };
+  document.getElementById('i-fechar')!.addEventListener('click', () => {
+    dialogo.close();
+    limparLink();
+  });
+
+  /** O link é dado não confiável: confere a assinatura e deixa a PESSOA decidir, vendo o que está aceitando. */
+  const receber = async (hash: string) => {
+    const recebido = decodificarLink(hash);
+    if (!recebido) return mostrarErroDoLink('Este link de configuração está quebrado ou incompleto. Peça um novo para quem mandou.');
+    const r = await verifySignedRegistry(recebido.doc, recebido.chavePublica).catch(() => null);
+    if (!r?.ok) {
+      return mostrarErroDoLink(
+        `Esta configuração não pode ser usada: ${r?.reason === 'registro expirado' ? 'ela venceu. Peça a versão atual para quem mandou.' : 'a assinatura não confere, ou seja, alguém mexeu nela depois de assinada. Não use e avise quem mandou.'}`,
+      );
+    }
+    document.getElementById('i-ok')!.hidden = false;
+    document.getElementById('i-erro')!.hidden = true;
+    document.getElementById('i-nome')!.textContent = r.registry.nome;
+    document.getElementById('i-itens')!.replaceChildren(
+      ...r.registry.entries.filter((e) => e.status === 'active').map((e) => el('li', undefined, `${ROTULO_TIPO[e.type] ?? e.type}: ${e.value}`)),
+    );
+    document.getElementById('i-impressao')!.textContent = await impressaoDigital(recebido.chavePublica);
+    const substitui = document.getElementById('i-substitui')!;
+    substitui.hidden = !meu || meu.chavePublica === recebido.chavePublica;
+    substitui.textContent = meu ? `Isto substitui a configuração que você usa hoje (${meu.registry.nome}).` : '';
+    dialogo.showModal();
+    document.getElementById('i-aceitar')!.onclick = async () => {
+      dialogo.close();
+      limparLink();
+      if (await usar(recebido.doc, recebido.chavePublica)) {
+        preencher(formularioDe(r.registry));
+        await mostrarAssinado(recebido.doc);
+        irParaVerificar('minha');
+      }
+    };
+    document.getElementById('i-recusar')!.onclick = () => {
+      dialogo.close();
+      limparLink();
+    };
+  };
 
   // Configuração de uma visita anterior: só volta se a assinatura ainda conferir (e não estiver vencida).
   const anterior = recuperar();
   if (anterior && (await usar(anterior.doc, anterior.chavePublica).catch(() => false))) {
-    preencher(anterior.formulario);
-    mostrarAssinado(anterior.doc);
+    preencher(formularioDe(meu!.registry));
+    await mostrarAssinado(anterior.doc);
+    aba = 'minha';
   }
-
   atualizar();
+  if (location.hash.startsWith('#config=')) await receber(location.hash);
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#config=')) void receber(location.hash);
+  });
 
   // ---------- antes de assinar ----------
   const txForm = document.getElementById('tx-form') as HTMLFormElement;
@@ -401,13 +484,16 @@ async function init(): Promise<void> {
   if (new URLSearchParams(location.search).has('tx') && txEx) {
     txInput.value = JSON.stringify(txEx.pedido, null, 2);
     analisar(txInput.value);
-    document.getElementById('tx-title')!.scrollIntoView({ block: 'start' });
+    document.getElementById('demonstracao')!.scrollIntoView({ block: 'start' });
   }
 
+  // ?q= vem do "Sair daqui" da extensão, que confere contra a Lina: a página explica com a mesma configuração.
   const q = new URLSearchParams(location.search).get('q');
   if (q) {
+    trocarAba('lina');
     input.value = q.slice(0, 100000);
     run(input.value);
+    document.getElementById('verificar')!.scrollIntoView({ block: 'start' });
   }
 }
 

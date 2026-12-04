@@ -203,6 +203,25 @@ try {
   await esperar(600);
   const travada = await avaliar(`({ desabilitado: document.getElementById('input').disabled, estado: document.getElementById('registry-status').dataset.state })`);
   conferir('minha empresa: adulterar o registro quebra a assinatura e a página se recusa a confirmar', travada.desabilitado && travada.estado === 'erro', JSON.stringify(travada));
+
+  // 6) O colega abre o link que a empresa mandou: vê o que está aceitando e passa a conferir contra a mesma configuração
+  await avaliar(`document.getElementById('m-desfazer').click(), true`);
+  await esperar(300);
+  const enviado = await avaliar(`({ link: document.getElementById('m-link').value, impressao: document.getElementById('m-impressao').textContent })`);
+  await avaliar(`localStorage.clear(), true`); // o colega começa sem configuração nenhuma
+  await abrir('about:blank');
+  await abrir(enviado.link);
+  const recebido = await avaliar(`({ aberto: document.getElementById('importar').open, nome: document.getElementById('i-nome').textContent, impressao: document.getElementById('i-impressao').textContent })`);
+  conferir(
+    'link de configuração: o colega vê a empresa e a mesma impressão digital antes de aceitar',
+    recebido.aberto && recebido.nome === 'Banco Azul' && recebido.impressao === enviado.impressao,
+    `${recebido.nome} · ${recebido.impressao}`,
+  );
+  await print('e2e-5-colega-recebe-link.png');
+  await avaliar(`document.getElementById('i-aceitar').click(), true`);
+  await esperar(800);
+  const doColega = await chip('Site imitando o seu');
+  conferir('link de configuração: depois de aceitar, o colega confere contra a configuração da empresa', doColega.risco === 'perigo' && doColega.fala.startsWith('Banco Azul:'));
 } finally {
   chrome.kill();
   servidor.close();

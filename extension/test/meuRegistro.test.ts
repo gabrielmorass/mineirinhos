@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adulterar, assinar, ErroDoFormulario, exemplosDoRegistro, montarPayload, type FormularioRegistro } from '../src/core/meuRegistro.ts';
+import { adulterar, assinar, codificarLink, decodificarLink, ErroDoFormulario, exemplosDoRegistro, formularioDe, impressaoDigital, montarPayload, type FormularioRegistro } from '../src/core/meuRegistro.ts';
 import { REGISTRY_PUBLIC_KEY } from '../src/core/publicKey.ts';
 import { verifySignedRegistry } from '../src/core/registry.ts';
 import { verify } from '../src/core/verify.ts';
@@ -109,5 +109,46 @@ describe('a ferramenta usando o registro da pessoa', () => {
       const v = verify(e.entrada, r.registry);
       expect(e.rotulo === 'Seu site' ? v.status : v.risk, e.rotulo).toBe(e.rotulo === 'Seu site' ? 'oficial' : 'perigo');
     }
+  });
+});
+
+describe('compartilhar a configuração por link', () => {
+  it('o link leva a configuração assinada inteira e volta igual', async () => {
+    const { doc, chavePublica } = await registroPronto();
+    const link = codificarLink(doc, chavePublica);
+    expect(link).toMatch(/^config=[A-Za-z0-9_-]+$/); // vai depois do "#": nada é enviado ao servidor
+    expect(decodificarLink(`#${link}`)).toEqual({ doc, chavePublica });
+  });
+
+  it('link quebrado ou que não é de configuração: nada', () => {
+    for (const h of ['', '#', '#config=', '#config=!!!', '#outra=abc', `#config=${'A'.repeat(40_000)}`]) {
+      expect(decodificarLink(h), h.slice(0, 20)).toBeNull();
+    }
+  });
+
+  it('link com a configuração alterada no caminho: a assinatura denuncia', async () => {
+    const { doc, chavePublica } = await registroPronto();
+    const recebido = decodificarLink(`#${codificarLink(adulterar(doc), chavePublica)}`);
+    expect(recebido).not.toBeNull();
+    expect((await verifySignedRegistry(recebido!.doc, recebido!.chavePublica, AGORA)).ok).toBe(false);
+  });
+
+  it('impressão digital curta da chave, para o colega conferir com quem mandou', async () => {
+    const a = await registroPronto();
+    const b = await registroPronto();
+    const ia = await impressaoDigital(a.chavePublica);
+    expect(ia).toMatch(/^[0-9A-F]{4}( [0-9A-F]{4}){3}$/);
+    expect(await impressaoDigital(a.chavePublica)).toBe(ia);
+    expect(await impressaoDigital(b.chavePublica)).not.toBe(ia);
+  });
+});
+
+describe('quem recebe o link vê a configuração no formulário', () => {
+  it('formularioDe devolve um formulário que gera a mesma configuração', async () => {
+    const { registry } = await registroPronto();
+    const f = formularioDe(registry);
+    expect(f).toMatchObject({ empresa: 'Banco Azul', artigo: 'o' });
+    const original = montarPayload(BANCO_AZUL, AGORA).entries.map((e) => [e.type, e.value]);
+    expect(montarPayload(f, AGORA).entries.map((e) => [e.type, e.value])).toEqual(original);
   });
 });

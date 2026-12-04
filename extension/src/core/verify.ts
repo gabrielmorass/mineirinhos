@@ -1,5 +1,5 @@
 import { analyzeText, analyzeUrl, looksLike, maxRisk, sortSignals, speaksAsBrand, type Risk, type Signal } from './heuristics.ts';
-import { MARCAS_CONHECIDAS } from './marcas.ts';
+import { HOSPEDAGEM_DE_TERCEIROS, MARCAS_CONHECIDAS } from './marcas.ts';
 import { analyzeEmailAddress, analyzeEmailAuth, dominioAscii, emailHeaders, registravel, semCabecalhosTecnicos, type ContextoMarca } from './email.ts';
 import { classifyInput, extractItems, parseEmailAddress, type EmailAddress, type Input } from './normalize.ts';
 import type { Registry, RegistryEntry } from './registry.ts';
@@ -295,18 +295,40 @@ function emailMessageSignals(text: string, registry: Registry) {
   return { signals, ehEmail, remetente, fromBruto: cab.from, remetenteOficial, dmarcPassou: auth.dmarc === 'pass', dmarcFalhou: auth.dmarc === 'fail', temVerificacao };
 }
 
+/**
+ * Link que não é motivo de alerta numa mensagem: o site de uma marca conhecida (YouTube, Google, bancos) ou o site do
+ * próprio remetente do e-mail. Nunca vale para endereços onde qualquer um publica (Forms, Drive, GitHub Pages...),
+ * nem para link com qualquer sinal (o chamador só pergunta sobre links sem sinal).
+ */
+function linkNeutro(link: string, remetente: string | null): boolean {
+  let host: string;
+  try {
+    host = new URL(/^https?:\/\//i.test(link) ? link : `https://${link}`).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  const reg = registravel(host);
+  if (HOSPEDAGEM_DE_TERCEIROS.has(host) || HOSPEDAGEM_DE_TERCEIROS.has(reg)) return false;
+  if (MARCAS_CONHECIDAS.some((m) => m.dominios.includes(reg))) return true;
+  if (host === 'gov.br' || host.endsWith('.gov.br')) return true; // só o governo registra .gov.br
+  return remetente !== null && reg === remetente;
+}
+
 function verifyText(raw: string, original: string, registry: Registry): Verdict {
   const email = emailMessageSignals(original, registry);
   // Daqui em diante, sem as linhas técnicas do cabeçalho: "mx.google.com" não é um link da mensagem.
   const text = email.ehEmail ? semCabecalhosTecnicos(original) : original;
   // O remetente entra com o nome de exibição ("Suporte Lina <...>"): é ali que mora o truque.
   const itens = extractItems(text).filter((i) => !email.remetente || i !== email.remetente.address);
+  const remetenteReg = email.remetente ? registravel(email.remetente.domain) : null;
   if (email.remetente && email.fromBruto) itens.unshift(email.fromBruto);
-  const details = itens
-    .map((item) => verify(item, registry))
+  const todos = itens.map((item) => verify(item, registry));
+  const details = todos
     // Um "@fulano" ou um e-mail qualquer na conversa não é suspeito; só importa se for oficial ou tiver sinais.
     .filter((d) => d.kind !== 'profile' || d.status !== 'nao_reconhecido' || d.risk === 'perigo')
-    .filter((d) => d.kind !== 'email' || d.status !== 'nao_reconhecido' || d.signals.length > 0);
+    .filter((d) => d.kind !== 'email' || d.status !== 'nao_reconhecido' || d.signals.length > 0)
+    // Link sem nenhum sinal para uma marca conhecida ou para o site de quem mandou o e-mail: não é motivo de alerta.
+    .filter((d) => !(d.kind === 'url' && d.status === 'nao_reconhecido' && d.signals.length === 0 && linkNeutro(d.input, remetenteReg)));
   // Com o "Mostrar original" colado, o cartão do remetente mostra o que o servidor disse (e não pede o original de novo).
   const cartaoRemetente = details[0];
   if (email.remetenteOficial && email.temVerificacao && cartaoRemetente?.kind === 'email' && cartaoRemetente.input === email.fromBruto) {
@@ -350,7 +372,9 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
   }
   // Pendência ("fatura em atraso", "pontos expiram", "CPF bloqueado") mandando para um link de fora: o formato do phishing.
   // Link para o próprio site de uma marca conhecida não conta (o e-mail de verdade do banco aponta para o site do banco).
-  const linkDeFora = details.some(
+  // Aqui vale TODO link, inclusive o do próprio remetente: "pendência no CPF" de um remetente desconhecido apontando
+  // para o site dele mesmo é phishing. Só o site de uma marca conhecida fica de fora.
+  const linkDeFora = todos.some(
     (d) => d.kind === 'url' && d.status !== 'oficial' && !MARCAS_CONHECIDAS.some((m) => m.dominios.includes(registravel(d.input.replace(/^[a-z]+:\/\//i, '').split(/[/?#]/)[0] ?? ''))),
   );
   if (ids.has('pendencia-com-pedido') && linkDeFora) {

@@ -363,7 +363,9 @@ const TEXT_RULES: TextRule[] = [
   {
     id: 'pede-pix',
     risk: 'atencao',
-    re: /(fa[cç]a|fazer|envie|enviar|me envia|realize|transfira|transferir|mande|mandar|me manda|pague|pagando|consegue|pode)[^.!?\n]{0,25}\bpix\b|chave pix|\bvia pix\b|\bpix de r\$/iu,
+    // Sempre com uma ordem ("faça um Pix", "pague via Pix", "me envia um pix de R$"): "pagamento via Pix efetuado" e
+    // "valide sua chave Pix" são avisos do próprio banco.
+    re: /(fa[cç]a|fazer|envie|enviar|me envia|realize|transfira|transferir|mande|mandar|me manda|pague|pagando|consegue|pode)[^.!?\n]{0,25}\bpix\b|\bpix de r\$|para a chave( pix)? \d/iu,
     reason: 'Pede um Pix ou uma transferência.',
   },
   {

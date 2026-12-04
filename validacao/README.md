@@ -88,6 +88,8 @@ Regras novas por padrão de golpe, não por frase: falsa central ("caso não rec
 | Todos os golpes pegos | 20 de 60 | 58 de 60 |
 | Alarmes falsos sérios | 3 de 40 | 0 de 40 |
 
+Depois, o ruído do amarelo: link para o site de uma marca conhecida (exceto onde qualquer um publica, como Forms e Drive), para o site de quem mandou o e-mail ou para um endereço `.gov.br` deixou de ser motivo de alerta, e "pagamento via Pix efetuado" deixou de contar como pedido de Pix. Legítimas em "atenção" no conjunto de desenvolvimento: de 7 para 0, sem perder nenhum golpe.
+
 **O "depois" não é medição cega:** as regras foram corrigidas olhando para este conjunto ([RESULTADO-desenvolvimento.md](RESULTADO-desenvolvimento.md)). Ele também conta o `[LINK]` omitido pela fonte como um link desconhecido, o que a primeira medição não fazia. O número que vale é o do segundo conjunto cego.
 
 **Daqui em diante, este conjunto vira conjunto de desenvolvimento:** as correções são feitas olhando para ele, então ele não serve mais para provar nada sozinho. A nova medição honesta usa um **segundo conjunto cego**, coletado depois das correções, de fontes diferentes ([prompt-gemini-2.md](prompt-gemini-2.md)).

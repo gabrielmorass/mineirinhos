@@ -64,3 +64,14 @@ export const PALAVRAS_INSTITUCIONAIS = new Set([
   'atend', 'seguro', 'segura', 'premium', 'vip', 'bonus', 'premios', 'promo', 'pagamento', 'conta', 'comunicados', 'comunicado',
   'investimentos', 'invest', 'digital', 'mail', 'email', 'news', 'newsletter', 'verificacao', 'verify', 'login', 'acesso', 'cadastro',
 ]);
+
+/**
+ * Endereços onde QUALQUER pessoa publica conteúdo (formulários, arquivos, páginas): golpistas hospedam páginas falsas
+ * ali. Um link para eles nunca é "neutro", mesmo sendo de uma marca conhecida.
+ */
+export const HOSPEDAGEM_DE_TERCEIROS = new Set([
+  'docs.google.com', 'drive.google.com', 'sites.google.com', 'forms.gle', 'script.google.com', 'storage.googleapis.com',
+  'firebasestorage.googleapis.com', 'googleusercontent.com', 'onedrive.live.com', '1drv.ms', 'sharepoint.com', 'forms.office.com',
+  'amazonaws.com', 'github.io', 'web.app', 'firebaseapp.com', 'blogspot.com', 'wixsite.com', 'notion.site', 'canva.site',
+  'pages.dev', 'vercel.app', 'netlify.app', 'glitch.me', 'weebly.com', 'jimdo.com', 'typeform.com', 'bit.ly',
+]);

@@ -1,5 +1,5 @@
 {
-  "commit": "5377678",
+  "commit": "a1d3c92",
   "sha256": "79dd65c84fd8cd9279c22221c1573d5587f69997acfdd1f4e72df9b2ca14109f",
   "resultados": [
     {
@@ -219,7 +219,6 @@
       "motivos": [
         "pendencia-com-link",
         "pendencia-com-pedido",
-        "link-nao-oficial",
         "link-nao-oficial"
       ]
     },
@@ -509,7 +508,6 @@
       "literal": false,
       "risco": "atencao",
       "motivos": [
-        "pede-pix",
         "link-nao-oficial"
       ]
     },
@@ -621,10 +619,8 @@
       "id": "L003",
       "tipo": "legitima",
       "literal": false,
-      "risco": "atencao",
-      "motivos": [
-        "pede-pix"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L004",
@@ -679,10 +675,8 @@
       "id": "L011",
       "tipo": "legitima",
       "literal": false,
-      "risco": "atencao",
-      "motivos": [
-        "link-nao-oficial"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L012",
@@ -716,10 +710,8 @@
       "id": "L016",
       "tipo": "legitima",
       "literal": false,
-      "risco": "atencao",
-      "motivos": [
-        "pede-pix"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L017",
@@ -802,10 +794,8 @@
       "id": "L028",
       "tipo": "legitima",
       "literal": true,
-      "risco": "atencao",
-      "motivos": [
-        "link-nao-oficial"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L029",
@@ -825,10 +815,8 @@
       "id": "L031",
       "tipo": "legitima",
       "literal": true,
-      "risco": "atencao",
-      "motivos": [
-        "link-nao-oficial"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L032",
@@ -869,10 +857,8 @@
       "id": "L037",
       "tipo": "legitima",
       "literal": false,
-      "risco": "atencao",
-      "motivos": [
-        "link-nao-oficial"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L038",
@@ -885,10 +871,8 @@
       "id": "L039",
       "tipo": "legitima",
       "literal": true,
-      "risco": "atencao",
-      "motivos": [
-        "link-nao-oficial"
-      ]
+      "risco": "baixo",
+      "motivos": []
     },
     {
       "id": "L040",

@@ -1,15 +1,15 @@
 # Validação cega: resultado
 
-Rodado em 2026-12-04 06:35 UTC, no commit `5377678`, **uma vez e sem ajustar nenhuma regra** antes.
+Rodado em 2026-12-04 16:53 UTC, no commit `a1d3c92`, **uma vez e sem ajustar nenhuma regra** antes.
 Conjunto: `validacao/conjunto-cego.jsonl`, 100 itens, SHA-256 `79dd65c84fd8cd92…` (prova de que o conjunto não mudou depois).
 
 Como ler: um **golpe** conta como pego se a ferramenta deu "atenção" ou "perigo", e como **perdido** se deu "baixo". Uma mensagem **legítima** em "perigo" é um alarme falso sério; em "atenção" é um aviso leve (por exemplo, "link fora da lista oficial da Lina", que vale para qualquer link de outra empresa).
 
 | Conjunto | Golpes | Pegos | Perigo | Atenção | Perdidos | Legítimas | Alarme falso (perigo) | Atenção | Sem alerta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Literais** (transcrição exata da fonte) | 12 | **11 (92%)** | 5 | 6 | **1** | 12 | **0** | 3 | 9 |
-| Parafraseados (reconstruídos da descrição) | 48 | **47 (98%)** | 30 | 17 | **1** | 28 | **0** | 4 | 24 |
-| Todos | 60 | **58 (97%)** | 35 | 23 | **2** | 40 | **0** | 7 | 33 |
+| **Literais** (transcrição exata da fonte) | 12 | **11 (92%)** | 5 | 6 | **1** | 12 | **0** | 0 | 12 |
+| Parafraseados (reconstruídos da descrição) | 48 | **47 (98%)** | 30 | 17 | **1** | 28 | **0** | 0 | 28 |
+| Todos | 60 | **58 (97%)** | 35 | 23 | **2** | 40 | **0** | 0 | 40 |
 
 O número principal é o dos **literais**: os parafraseados foram reescritos a partir de uma descrição e podem não ter as palavras exatas do golpe.
 
@@ -53,13 +53,7 @@ Nenhuma.
 
 ## Legítimas em "atenção" (aviso leve)
 
-- **L003** · código de verificação: Pede um Pix ou uma transferência.
-- **L011** · comunicado oficial gov.br/INSS: Link fora da lista oficial: GOV.BR
-- **L016** · alerta de compra suspeita: Pede um Pix ou uma transferência.
-- **L028** · promoção oficial: Link fora da lista oficial: Binance.com
-- **L031** · comunicado oficial gov.br/INSS: Link fora da lista oficial: Gov.br
-- **L037** · atendimento real: Link fora da lista oficial: Gov.br
-- **L039** · atendimento real: Link fora da lista oficial: https://www.binance.com/pt-BR/support/faq/detail/115003764971
+Nenhuma.
 
 ## Quais regras pegaram os golpes
 
@@ -69,9 +63,9 @@ Nenhuma.
 | `pendencia-com-pedido` | 17 |
 | `pendencia-com-link` | 14 |
 | `urgencia` | 9 |
-| `pede-pix` | 6 |
 | `pressao-mais-pedido` | 6 |
 | `falsa-central` | 5 |
+| `pede-pix` | 5 |
 | `numero-novo` | 4 |
 | `taxa-para-liberar` | 3 |
 | `conectar-carteira` | 3 |
@@ -146,7 +140,7 @@ Nenhuma.
 | G048 | golpe | whatsapp | falso emprego/tarefa paga | não | atencao | Oferece dinheiro fácil por tarefas simples ou meio período: é o golpe da tarefa paga, que … |
 | G049 | golpe | whatsapp | falso emprego/tarefa paga | não | atencao | Oferece dinheiro fácil por tarefas simples ou meio período: é o golpe da tarefa paga, que … |
 | G050 | golpe | telegram | falso emprego/tarefa paga | não | perigo | Cobra uma taxa para liberar saque, prêmio ou reembolso. Ninguém sério cobra para você rece… |
-| G051 | golpe | whatsapp | taxa para liberar saque/prêmio | não | atencao | Pede um Pix ou uma transferência. |
+| G051 | golpe | whatsapp | taxa para liberar saque/prêmio | não | atencao | Link fora da lista oficial: https://obter4.ru/ra |
 | G052 | golpe | whatsapp | taxa para liberar saque/prêmio | sim | atencao | Promete benefício, indenização ou dinheiro a receber e manda consultar por aqui: confira s… |
 | G053 | golpe | instagram | taxa para liberar saque/prêmio | sim | atencao | Pede um Pix ou uma transferência. |
 | G054 | golpe | outro | taxa para liberar saque/prêmio | não | perigo | Pede um depósito para liberar saque, saldo ou pagamento. Ninguém sério cobra para você rec… |
@@ -158,7 +152,7 @@ Nenhuma.
 | G060 | golpe | outro | falso captcha (Win+R) | não | perigo | Pede para colar ou rodar um comando no seu computador. É o golpe do "falso captcha" ou "fa… |
 | L001 | legitima | sms | código de verificação | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L002 | legitima | sms | código de verificação | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L003 | legitima | sms | código de verificação | não | atencao | Pede um Pix ou uma transferência. |
+| L003 | legitima | sms | código de verificação | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L004 | legitima | sms | código de verificação | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L005 | legitima | sms | código de verificação | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L006 | legitima | email | aviso de login novo | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
@@ -166,12 +160,12 @@ Nenhuma.
 | L008 | legitima | email | aviso de login novo | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L009 | legitima | email | aviso de login novo | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L010 | legitima | whatsapp | comunicado oficial gov.br/INSS | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L011 | legitima | outro | comunicado oficial gov.br/INSS | não | atencao | Link fora da lista oficial: GOV.BR |
+| L011 | legitima | outro | comunicado oficial gov.br/INSS | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L012 | legitima | outro | comunicado oficial gov.br/INSS | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L013 | legitima | whatsapp | alerta de compra suspeita | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L014 | legitima | whatsapp | alerta de compra suspeita | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L015 | legitima | whatsapp | alerta de compra suspeita | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L016 | legitima | sms | alerta de compra suspeita | não | atencao | Pede um Pix ou uma transferência. |
+| L016 | legitima | sms | alerta de compra suspeita | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L017 | legitima | sms | alerta de segurança | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L018 | legitima | email | alerta de segurança | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L019 | legitima | email | verificação de identidade (KYC) | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
@@ -183,16 +177,16 @@ Nenhuma.
 | L025 | legitima | sms | promoção urgente | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L026 | legitima | outro | promoção urgente | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L027 | legitima | sms | promoção oficial | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L028 | legitima | outro | promoção oficial | sim | atencao | Link fora da lista oficial: Binance.com |
+| L028 | legitima | outro | promoção oficial | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L029 | legitima | whatsapp | promoção oficial | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L030 | legitima | email | newsletter | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L031 | legitima | outro | comunicado oficial gov.br/INSS | sim | atencao | Link fora da lista oficial: Gov.br |
+| L031 | legitima | outro | comunicado oficial gov.br/INSS | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L032 | legitima | outro | atendimento real | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L033 | legitima | outro | atendimento real | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L034 | legitima | email | atendimento real | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L035 | legitima | outro | mensagem de usuário real | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L036 | legitima | whatsapp | lembrete de consulta | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L037 | legitima | whatsapp | atendimento real | não | atencao | Link fora da lista oficial: Gov.br |
+| L037 | legitima | whatsapp | atendimento real | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L038 | legitima | whatsapp | lembrete de consulta | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
-| L039 | legitima | outro | atendimento real | sim | atencao | Link fora da lista oficial: https://www.binance.com/pt-BR/support/faq/detail/115003764971 |
+| L039 | legitima | outro | atendimento real | sim | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |
 | L040 | legitima | whatsapp | confirmação de pedido | não | baixo | Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da Lina. A Lina … |

@@ -74,6 +74,20 @@ const EXEMPLOS: { rotulo: string; entrada: string }[] = [
     entrada:
       'Olá, sou seu assessor da Lina. URGENTE: sua conta será bloqueada hoje. Faça um Pix de R$ 97 para a chave 31999990000 para regularizar.',
   },
+  { rotulo: 'E-mail imitando o Google', entrada: 'suporte@googIe.com' },
+  { rotulo: 'Gmail fingindo ser a Lina', entrada: 'Lina Atendimento <suporte.lina@gmail.com>' },
+  {
+    rotulo: 'E-mail com remetente falsificado',
+    entrada: [
+      'Authentication-Results: mx.google.com;',
+      '       spf=fail smtp.mailfrom=comunicados@lina-demo.example;',
+      '       dmarc=fail (p=REJECT) header.from=lina-demo.example',
+      'From: Lina <comunicados@lina-demo.example>',
+      'Subject: Atualize seus dados',
+      '',
+      'Sua conta será suspensa hoje. Atualize seus dados no link: https://lina-atualizacao.com',
+    ].join('\n'),
+  },
   {
     rotulo: '"Conecte sua carteira"',
     entrada: 'Reembolso disponível: conecte sua carteira em https://lina-demo.app e assine a autorização para receber os valores.',
@@ -91,7 +105,12 @@ async function carregarRegistro(): Promise<Estado> {
     const res = await fetch('registry.signed.json', { cache: 'no-store' });
     if (!res.ok) return { ok: false, motivo: `o servidor respondeu ${res.status}` };
     const result = await verifySignedRegistry(await res.json(), REGISTRY_PUBLIC_KEY);
-    return result.ok ? { ok: true, registry: result.registry } : { ok: false, motivo: result.reason };
+    if (result.ok) return { ok: true, registry: result.registry };
+    // Chrome anterior ao 137 e Safari/Firefox antigos não conferem Ed25519: é o navegador, não o registro.
+    if (/importKey|Unrecognized|NotSupported|not supported/i.test(result.reason)) {
+      return { ok: false, motivo: 'seu navegador está desatualizado e não consegue conferir a assinatura. Atualize o navegador (Chrome 137 ou mais novo) e abra a página de novo' };
+    }
+    return { ok: false, motivo: result.reason };
   } catch (err) {
     return { ok: false, motivo: err instanceof Error ? err.message : String(err) };
   }
@@ -189,7 +208,7 @@ async function init(): Promise<void> {
 
   const q = new URLSearchParams(location.search).get('q');
   if (q) {
-    input.value = q.slice(0, 10000);
+    input.value = q.slice(0, 100000);
     run(input.value);
   }
 }

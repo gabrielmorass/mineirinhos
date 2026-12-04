@@ -48,6 +48,18 @@ describe('regras de segurança do veredito', () => {
     expect(v.message).not.toMatch(/golpe/i);
   });
 
+  it('quem fala em nome da Lina e manda link ou carteira de fora vira perigo, com esse motivo', () => {
+    const v = verify('Suporte Lina: para continuar, acesse https://minha-conta-segura.com', reg);
+    expect(v.risk).toBe('perigo');
+    expect(v.signals.map((s) => s.id)).toContain('fala-em-nome-da-lina');
+  });
+
+  it('citar a Lina com link de jornal não é falar em nome dela (fica em atenção, não em perigo)', () => {
+    const v = verify('Viu que a Lina lançou o app novo? Saiu no Tecnoblog: https://tecnoblog.net/noticias/lina-app', reg);
+    expect(v.risk).toBe('atencao');
+    expect(v.signals.map((s) => s.id)).not.toContain('fala-em-nome-da-lina');
+  });
+
   it('o resumo oficial aparece para o investidor comparar', () => {
     expect(verify('LN-7K3P-Q9WD', reg).message).toContain('Manutenção programada');
   });

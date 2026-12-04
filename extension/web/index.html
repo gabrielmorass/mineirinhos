@@ -24,18 +24,22 @@
       </header>
 
       <form id="form" class="panel" autocomplete="off">
-        <label for="input">Link, carteira, perfil, código de comunicado ou a mensagem inteira</label>
+        <label for="input">Link, e-mail, carteira, perfil, código de comunicado ou a mensagem inteira</label>
         <textarea
           id="input"
           rows="4"
-          maxlength="10000"
+          maxlength="100000"
           spellcheck="false"
-          placeholder="Ex.: https://…, 0x…, @perfil, LN-XXXX-XXXX ou cole a mensagem"
+          placeholder="Ex.: https://…, nome@empresa.com, 0x…, @perfil, LN-XXXX-XXXX ou cole a mensagem"
         ></textarea>
         <div class="actions">
           <button id="check" type="submit">Verificar</button>
           <span class="hint">Ctrl + Enter também verifica</span>
         </div>
+        <p class="hint">
+          Recebeu um e-mail estranho? No Gmail, abra o e-mail, clique nos três pontinhos e em <strong>Mostrar original</strong>, e
+          cole aqui o texto inteiro: a página lê a verificação do servidor (DMARC) e diz se o remetente foi falsificado.
+        </p>
         <div class="examples-wrap">
           <span class="hint">Experimente:</span>
           <div id="examples" class="examples"></div>
@@ -88,6 +92,11 @@
           <li>Código recebido por SMS, e-mail ou app.</li>
           <li>Pix ou depósito para "regularizar" ou "desbloquear" a conta.</li>
           <li>Que você "conecte" ou "valide" a carteira em outro site.</li>
+          <li>Que você instale um programa de acesso remoto (AnyDesk, TeamViewer…) ou cole um comando no computador.</li>
+          <li>
+            Nada em nome de "pentest", "auditoria", "KYC", "Banco Central" ou "carteira dessincronizada". Termo técnico não
+            é motivo para entregar acesso, código, chave ou dinheiro.
+          </li>
         </ul>
       </section>
 

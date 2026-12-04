@@ -179,6 +179,15 @@ export class Registry {
     return this.entries.find((e) => e.type === 'profile' && e.value.toLowerCase().endsWith(suffix));
   }
 
+  /**
+   * Nome da marca, para as heurísticas reconhecerem quem usa o nome dela ("suporte-lina.com", "Suporte Lina:").
+   * Vem do emissor assinado: "Lina (demonstração)" → ["Lina"]. Nunca torna nada oficial.
+   */
+  brandNames(): string[] {
+    const nome = this.issuer.split(/[\s(]/)[0] ?? '';
+    return /^\p{L}{3,}$/u.test(nome) ? [nome] : [];
+  }
+
   activeDomains(): string[] {
     return this.domains.filter((e) => e.status === 'active').map((e) => e.value);
   }

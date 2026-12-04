@@ -92,7 +92,7 @@ chrome.contextMenus.onClicked.addListener((info) => {
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Response) => void) => {
   if (sender.id !== chrome.runtime.id) return false;
-  if (msg?.type === 'verify' && typeof msg.input === 'string' && msg.input.length <= 10_000) {
+  if (msg?.type === 'verify' && typeof msg.input === 'string' && msg.input.length <= 100_000) {
     getRegistry()
       .then((reg) => sendResponse({ ok: true, verdict: verify(msg.input, reg) }))
       .catch((err) => sendResponse({ ok: false, error: String(err) }));

@@ -78,4 +78,16 @@ Os nossos casos de teste davam "0 falso negativo em 70 casos" porque as regras f
 
 **O que a medição mostrou:** a falsa central do banco ("caso desconheça, ligue 0800") e o phishing por e-mail sem link visível passavam inteiros; "você consegue me enviar um pix?" escapava da regra de Pix (que esperava "envie"); a regra de negação apagava o pedido do falso captcha ("Eu não sou um robô", pressione Windows + R); e códigos de verificação legítimos ("digite este código… não compartilhe") eram acusados de pedir código.
 
+### Correções feitas a partir dele (commit `e8bb580`)
+
+Regras novas por padrão de golpe, não por frase: falsa central ("caso não reconheça, ligue"), número novo e falso parente, pendência com pedido de ação e com link de fora, depósito para liberar saque, alarme de vírus, tarefa paga, grupo e convite de investimento, benefício a receber, herança, boleto anexo; Pix com outros verbos; negação que não atravessa aspas; e o código de verificação do próprio serviço deixou de ser acusado. Cada uma com teste e com frases legítimas parecidas que não podem virar alerta.
+
+| No conjunto de desenvolvimento | Antes | Depois |
+| --- | --- | --- |
+| Golpes literais pegos | 1 de 12 | 11 de 12 |
+| Todos os golpes pegos | 20 de 60 | 58 de 60 |
+| Alarmes falsos sérios | 3 de 40 | 0 de 40 |
+
+**O "depois" não é medição cega:** as regras foram corrigidas olhando para este conjunto ([RESULTADO-desenvolvimento.md](RESULTADO-desenvolvimento.md)). Ele também conta o `[LINK]` omitido pela fonte como um link desconhecido, o que a primeira medição não fazia. O número que vale é o do segundo conjunto cego.
+
 **Daqui em diante, este conjunto vira conjunto de desenvolvimento:** as correções são feitas olhando para ele, então ele não serve mais para provar nada sozinho. A nova medição honesta usa um **segundo conjunto cego**, coletado depois das correções, de fontes diferentes ([prompt-gemini-2.md](prompt-gemini-2.md)).

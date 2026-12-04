@@ -1,4 +1,4 @@
-// Gera os ícones da extensão (escudo com visto) em static/icons/.
+// Gera os ícones da extensão (escudo com visto) em static/icons/ e os da página instalável (PWA) em web/icons/.
 // Uso: npm run icons. Só usa o Node: desenha em memória e grava PNG.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
@@ -41,7 +41,11 @@ function insideCheck(x: number, y: number, size: number): boolean {
   return d <= thickness;
 }
 
-function render(size: number): Buffer {
+/**
+ * `escala` < 1 encolhe o escudo no centro; `fundo` pinta o resto do quadrado.
+ * O ícone "maskable" do Android é recortado em círculo ou gota: o escudo precisa caber na zona segura (80% do centro).
+ */
+function render(size: number, escala = 1, fundo?: readonly number[]): Buffer {
   const rgba = Buffer.alloc(size * size * 4);
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
@@ -49,8 +53,10 @@ function render(size: number): Buffer {
       let check = 0;
       for (let sy = 0; sy < SAMPLES; sy++) {
         for (let sx = 0; sx < SAMPLES; sx++) {
-          const x = (px + (sx + 0.5) / SAMPLES) / size;
-          const y = (py + (sy + 0.5) / SAMPLES) / size;
+          const x0 = (px + (sx + 0.5) / SAMPLES) / size;
+          const y0 = (py + (sy + 0.5) / SAMPLES) / size;
+          const x = escala === 1 ? x0 : (x0 - 0.5) / escala + 0.5;
+          const y = escala === 1 ? y0 : (y0 - 0.5) / escala + 0.5;
           if (!insideShield(x, y)) continue;
           shield++;
           if (insideCheck(x, y, size)) check++;
@@ -59,8 +65,12 @@ function render(size: number): Buffer {
       const n = SAMPLES * SAMPLES;
       const i = (py * size + px) * 4;
       const c = shield ? check / shield : 0;
-      for (let k = 0; k < 3; k++) rgba[i + k] = Math.round((SHIELD[k] ?? 0) * (1 - c) + (CHECK[k] ?? 0) * c);
-      rgba[i + 3] = Math.round((255 * shield) / n);
+      const a = shield / n;
+      for (let k = 0; k < 3; k++) {
+        const cor = (SHIELD[k] ?? 0) * (1 - c) + (CHECK[k] ?? 0) * c;
+        rgba[i + k] = Math.round(fundo ? cor * a + (fundo[k] ?? 0) * (1 - a) : cor);
+      }
+      rgba[i + 3] = fundo ? 255 : Math.round((255 * shield) / n);
     }
   }
   return encodePng(size, rgba);
@@ -108,4 +118,14 @@ await mkdir(outDir, { recursive: true });
 for (const size of SIZES) {
   await writeFile(new URL(`icon-${size}.png`, outDir), render(size));
   console.log(`static/icons/icon-${size}.png`);
+}
+
+// Página instalável (PWA): 192 e 512 px, e a versão "maskable" (fundo cheio, escudo na zona segura).
+const webDir = new URL('../web/icons/', import.meta.url);
+await mkdir(webDir, { recursive: true });
+const FUNDO = [0xf6, 0xf8, 0xfa];
+for (const size of [192, 512]) {
+  await writeFile(new URL(`icon-${size}.png`, webDir), render(size));
+  await writeFile(new URL(`maskable-${size}.png`, webDir), render(size, 0.7, FUNDO));
+  console.log(`web/icons/icon-${size}.png, web/icons/maskable-${size}.png`);
 }

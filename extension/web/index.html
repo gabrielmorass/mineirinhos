@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Cole um link, carteira, perfil, código de comunicado ou mensagem e veja se é oficial, conferido contra um registro assinado." />
     <title>Isto é oficial? · Mineirinhos</title>
     <link rel="icon" href="icons/icon-32.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="theme-color" content="#1f3a5f" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -34,6 +37,7 @@
         ></textarea>
         <div class="actions">
           <button id="check" type="submit">Verificar</button>
+          <button id="colar" type="button" class="secundario" hidden>Colar</button>
           <span class="hint">Ctrl + Enter também verifica</span>
         </div>
         <p class="hint">
@@ -46,9 +50,26 @@
         </div>
       </form>
 
+      <p id="compartilhado" class="compartilhado" hidden>Mensagem recebida pelo <strong>Compartilhar</strong>. Ela foi analisada aqui no seu aparelho e não foi enviada para lugar nenhum.</p>
       <section id="result" class="result" aria-live="polite" tabindex="-1"></section>
 
       <p id="registry-status" class="registry-status">Carregando o registro oficial…</p>
+
+      <section class="panel celular" aria-labelledby="celular-title">
+        <h2 id="celular-title" class="section-title">No celular</h2>
+        <p class="lead small">
+          <strong>Android:</strong> instale esta página. Ela passa a aparecer no botão <strong>Compartilhar</strong> do WhatsApp:
+          segure a mensagem suspeita, toque em Compartilhar e escolha <strong>É oficial?</strong>. A análise abre na hora.
+        </p>
+        <p class="lead small">
+          <strong>iPhone:</strong> o Safari não deixa sites aparecerem no Compartilhar. Copie a mensagem e toque em
+          <strong>Colar</strong>, aqui em cima.
+        </p>
+        <div class="actions">
+          <button id="instalar" type="button" hidden>Instalar no celular</button>
+          <span id="instalar-dica" class="hint">No Chrome do Android: menu ⋮ → <strong>Instalar app</strong> (ou "Adicionar à tela inicial").</span>
+        </div>
+      </section>
 
       <section class="panel" aria-labelledby="tx-title">
         <h2 id="tx-title" class="section-title">Antes de assinar na carteira</h2>

@@ -27,7 +27,7 @@ if (!CHROME) throw new Error('Chrome não encontrado (defina CHROME_PATH).');
 if (!existsSync(join(DIST, 'inpage.js'))) throw new Error('Rode npm run build antes.');
 
 // ---------- servidor local da dapp ----------
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const servidor = createServer((req, res) => {
   const caminho = new URL(req.url, 'http://x').pathname.replace(/^\/+/, '') || 'index.html';
   const arquivo = join(DIST_WEB, caminho);
@@ -181,6 +181,43 @@ try {
   await esperar(1500);
   const { targetInfo } = await cdp('Target.getTargetInfo', { targetId });
   conferir('"Sair daqui" leva para a página "Isto é oficial?" explicando o endereço', targetInfo.url.startsWith('https://gabrielmorass.github.io/mineirinhos/?q='), targetInfo.url);
+
+  // 5) Página instalável (PWA) com "Compartilhar" do WhatsApp. Em 127.0.0.1, que o navegador trata como seguro.
+  const PAGINA = `http://127.0.0.1:${PORTA}/`;
+  await abrir(PAGINA);
+  const swPronto = await avaliar(`Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 5000))])`);
+  conferir('página: o service worker foi registrado', swPronto === true);
+  const { errors: errosManifesto, data: manifestoBruto } = await cdp('Page.getAppManifest', {}, s);
+  const manifesto = manifestoBruto ? JSON.parse(manifestoBruto) : {};
+  conferir(
+    'página: o Chrome leu o manifesto com o "Compartilhar" (share_target)',
+    (errosManifesto ?? []).length === 0 && manifesto.share_target?.params?.text === 'text',
+    (errosManifesto ?? []).map((e) => e.message).join('; '),
+  );
+  const { installabilityErrors } = await cdp('Page.getInstallabilityErrors', {}, s);
+  conferir('página: o Chrome considera a página instalável', installabilityErrors.length === 0, installabilityErrors.map((e) => e.errorId).join(', '));
+
+  // O que o Android faz quando a pessoa escolhe "É oficial?" no Compartilhar do WhatsApp:
+  const golpe = 'Sou da Lina. Para liberar seu saque pague a taxa de R$ 150 via Pix hoje.';
+  await abrir(`${PAGINA}?text=${encodeURIComponent(golpe)}`);
+  await esperar(800);
+  const compartilhado = await avaliar(
+    `({ risco: document.querySelector('#result .card')?.dataset.risk, aviso: !document.getElementById('compartilhado').hidden, busca: location.search })`,
+  );
+  conferir(
+    'compartilhar do WhatsApp: a mensagem é analisada na hora e some da barra de endereço',
+    compartilhado.risco === 'perigo' && compartilhado.aviso && compartilhado.busca === '',
+    JSON.stringify(compartilhado),
+  );
+  await print('e2e-4-compartilhado.png');
+
+  // Sem internet: o service worker serve a página guardada.
+  await cdp('Network.enable', {}, s);
+  await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, s);
+  await abrir(PAGINA);
+  const offline = await avaliar(`document.title`);
+  await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, s);
+  conferir('página: abre sem internet', /Isto é oficial/.test(offline ?? ''), offline);
 } finally {
   chrome.kill();
   servidor.close();

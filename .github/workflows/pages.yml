@@ -34,6 +34,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # A extensão pronta para instalar, baixável na própria página (sem precisar de Node para compilar).
+      - name: Extensão em .zip na página
+        run: cd dist && zip -qr ../dist-web/e-oficial-extensao.zip .
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

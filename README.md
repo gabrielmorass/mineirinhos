@@ -73,10 +73,14 @@ npm ci
 npm run typecheck
 npm test            # testes do registro, das heurísticas e da carteira
 npm run build       # dist/ (extensão) e dist-web/ (página pública + dapp de demonstração)
-npm run e2e         # Chrome de verdade com a extensão: tela da Lina, cancelar (4001) e continuar
+npm run e2e         # Chrome de verdade com a extensão (29 conferências): Lina antes da carteira, faixa de aviso,
+                    # configuração da empresa e link para a equipe, empresa adicionada pelo próprio site (HTTPS local,
+                    # certificado gerado com openssl; sem openssl essa parte é pulada), Gmail e ataques à extensão
+npm run validacao   # validação cega: mede validacao/conjunto-cego.jsonl uma vez (ou: -- outro.jsonl saida.md)
+npm run validacao:fontes   # confere se os itens literais do conjunto estão mesmo nas fontes (acessa a internet)
 ```
 
-- **Extensão:** `chrome://extensions` → ative o **Modo do desenvolvedor** → **Carregar sem compactação** → `extension/dist`.
+- **Extensão:** sem compilar, baixe o `.zip` na seção **Extensão** da [página pública](https://gabrielmorass.github.io/mineirinhos/#extensao) (gerado a cada publicação). Compilando: `chrome://extensions` → ative o **Modo do desenvolvedor** → **Carregar sem compactação** → `extension/dist`.
 - **Página pública:** qualquer servidor estático na pasta `extension/dist-web` (por exemplo, `npx serve extension/dist-web`). Para ver a interceptação, abra `dapp-demo.html` com a extensão instalada.
 
 ### Laboratório

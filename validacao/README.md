@@ -126,3 +126,16 @@ Coletada pelo Gemini (Deep Research ligado) em 04/12/2026 com a versão 2 de [pr
 
 Conjunto medido: [conjunto-cego-2.jsonl](conjunto-cego-2.jsonl), 63 itens (28 golpes, 35 legítimas), SHA-256 `8f922558b2c15efb…`.
 
+### Segundo conjunto: resultado (uma medição)
+
+[RESULTADO-2.md](RESULTADO-2.md). Comparado com o primeiro conjunto (que era 1 de 12 nos literais):
+
+| | Golpes literais pegos | Legítimas literais em perigo | Legítimas literais em atenção |
+| --- | --- | --- | --- |
+| Primeiro conjunto (antes das correções) | 1 de 12 (8%) | 0 de 12 | — |
+| **Segundo conjunto** | **6 de 11 (55%)** | **5 de 25** | 11 de 25 |
+
+- **Golpes literais perdidos (5):** G120, G121 e G122 são frases soltas de páginas educativas ("Transferência via Pix confirmada. Reconhece esta transação?" é também o texto de um alerta real de banco). Os dois perdidos de verdade: G104 (anúncio "verifique se seus dados foram expostos", pede só o CPF) e G108 (e-mail "confirme sua identidade para manter o acesso", cujo botão de link não aparece no texto).
+- **Alarmes falsos sérios (5):** todos modelos de cobrança com link (L103, L104, L107, L108, L119). Para a camada genérica, "fatura em aberto, regularize pelo link" de uma empresa que a pessoa não configurou tem exatamente o formato do phishing de cobrança. Esse resultado depende da decisão 4 (marcadores de link tratados como link): sem link, esses modelos não chegariam a perigo. Com a empresa configurada, o link dela seria oficial.
+- **Parafraseados:** 5 de 17 golpes. A maioria é descrição da mensagem, não a mensagem (ver os limites acima).
+

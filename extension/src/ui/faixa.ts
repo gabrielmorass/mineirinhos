@@ -17,7 +17,8 @@ export function mostrarFaixa(v: Verdict, css: string, aoSair: () => void): void 
 
   const texto = el('div', 'faixa-texto');
   texto.append(
-    el('strong', undefined, v.status === 'revogado' ? 'Cuidado: este site foi desativado pela Lina' : 'Cuidado: este site não é da Lina'),
+    // O nome é o da empresa cuja configuração acusou o site (a imitação do Banco Azul fala do Banco Azul).
+    el('strong', undefined, v.status === 'revogado' ? `Cuidado: este site foi desativado ${v.empresa?.pela ?? 'pela empresa'}` : `Cuidado: este site não é ${v.empresa?.da ?? 'oficial'}`),
     el('span', undefined, v.signals[0]?.reason ?? v.message),
     el('span', 'faixa-dica', 'Não digite senhas, códigos nem a frase da sua carteira aqui.'),
   );

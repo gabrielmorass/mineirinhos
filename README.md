@@ -15,6 +15,8 @@ Em paralelo, montamos o laboratório de segurança, inclusive um sistema que gra
 | Página pública "Isto é oficial?" (sem login, sem instalar nada) | https://gabrielmorass.github.io/mineirinhos/ |
 | Dapp de demonstração (a extensão barrando golpes na carteira) | https://gabrielmorass.github.io/mineirinhos/dapp-demo.html |
 | Caixa de e-mail de demonstração (golpes e e-mails comuns; com a extensão, os golpes ganham aviso) | https://gabrielmorass.github.io/mineirinhos/caixa-de-entrada.html |
+| Banco Azul, empresa fictícia: site oficial, que publica a configuração assinada | https://bancoazul-demo.github.io/ |
+| Site **falso** que imita o Banco Azul ("0" no lugar do "o"), para ver a faixa de aviso | https://banc0azul-demo.github.io/ |
 | Vídeo pitch (3 min) | _a publicar_ |
 | Repositório | https://github.com/gabrielmorass/mineirinhos |
 
@@ -76,7 +78,7 @@ npm ci
 npm run typecheck
 npm test            # testes do registro, das heurísticas e da carteira
 npm run build       # dist/ (extensão) e dist-web/ (página pública + dapp de demonstração)
-npm run e2e         # Chrome de verdade com a extensão (31 conferências): Lina antes da carteira, faixa de aviso,
+npm run e2e         # Chrome de verdade com a extensão (32 conferências): Lina antes da carteira, faixa de aviso,
                     # configuração da empresa e link para a equipe, empresa adicionada pelo próprio site (HTTPS local,
                     # certificado gerado com openssl; sem openssl essa parte é pulada), Gmail e ataques à extensão
 npm run validacao   # validação cega: mede validacao/conjunto-cego.jsonl uma vez (ou: -- outro.jsonl saida.md)
@@ -100,8 +102,8 @@ Tudo roda no CI do GitHub a cada push. O **[relatório de qualidade](docs/QUALID
 
 | | |
 | --- | --- |
-| Testes | **297 de 297**; cobertura do núcleo (regras, assinatura, carteira, e-mail): **95% das linhas** |
-| Chrome real com a extensão | **31 de 31** conferências; acessibilidade: **0 problemas** nos temas claro e escuro |
+| Testes | **306 de 306**; cobertura do núcleo (regras, assinatura, carteira, e-mail): **95% das linhas** |
+| Chrome real com a extensão | **32 de 32** conferências; acessibilidade: **0 problemas** nos temas claro e escuro |
 | Tempo de uma verificação | mediana **0,1 ms**, pior caso **1 ms** (233 entradas reais) |
 | Robustez | 18 entradas hostis de até 200 KB e 3.000 mensagens aleatórias: **nenhuma trava nem erro**; pior caso 61 ms, e o tempo cresce em linha reta (1 MB em cerca de 0,35 s) |
 | Segurança do repositório | gitleaks: **nenhum segredo**; npm audit: **0 vulnerabilidades** (a extensão não tem dependência em produção) |
@@ -116,7 +118,7 @@ Por camada:
 | **Validação cega, segundo conjunto** (63 mensagens de fontes novas, conferidas automaticamente na página de origem) | Uma medição, depois das correções do primeiro, com as regras registradas antes | Literais: **6 de 11 golpes pegos (55%)**; 3 dos 5 perdidos são frases soltas de páginas educativas ("Compra suspeita. Clique para cancelar"). **5 alarmes falsos sérios em 25 legítimas**, todos modelos de cobrança com link ("sua fatura está em aberto, regularize em [link]"): para a camada genérica, cobrança de empresa desconhecida com link tem o mesmo formato do phishing. **Mantido de propósito:** cobrança com pendência e link de uma empresa que a pessoa não configurou continua em perigo ("antes prevenir"); a saída é a empresa publicar a configuração dela. Todos: 11 de 28 golpes ([RESULTADO-2.md](validacao/RESULTADO-2.md)). Depois de corrigir as duas falhas de verdade (não é mais medição cega): 8 de 11 golpes literais, sem nenhum alarme falso novo |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Configuração da empresa, link para a equipe e extensão | 35 testes: várias configurações ao mesmo tempo (Lina + empresas), carteira reconhecendo a carteira da empresa, quem pode gravar empresas, sufixo público e domínio de outra empresa recusados, formulário com erros em português, assinatura no navegador, adulteração, link que volta igual, link quebrado ou alterado no caminho, impressão digital, a chave da extensão recusando a configuração da página, exemplos gerados, artigo ("do Banco Azul") | Tudo passa |
-| Interceptação, simulação e faixa de aviso | 14 testes da interceptação (inclusive a API antiga `send`/`sendAsync`) + 11 da simulação + 31 conferências num Chrome real (`npm run e2e`): configuração da empresa, chave da empresa reaproveitada, iframe vazio, colega abrindo o link, extensão usando a configuração, golpe denunciado, empresa adicionada pelo próprio site (HTTPS local), Gmail, e um site tentando responder no lugar da extensão | Tudo passa |
+| Interceptação, simulação e faixa de aviso | 14 testes da interceptação (inclusive a API antiga `send`/`sendAsync`) + 11 da simulação + 32 conferências num Chrome real (`npm run e2e`): configuração da empresa, chave da empresa reaproveitada, iframe vazio, colega abrindo o link, extensão usando a configuração, golpe denunciado, empresa adicionada pelo próprio site (HTTPS local), Gmail, a caixa de e-mail de demonstração, e um site tentando responder no lugar da extensão | Tudo passa |
 | Acessibilidade | `npm run acessibilidade`: página (3 estados), importação, popup, tela da Lina (perigo e pedido comum), faixa e aviso do Gmail, nos temas claro e escuro | **0 problemas** de contraste (WCAG AA), nome acessível e foco visível. Na primeira rodada, todos os botões no tema escuro e as etiquetas verdes no claro estavam abaixo do mínimo, e a faixa vermelha não mostrava o foco: corrigidos |
 | Interceptação com carteira real | MetaMask 13.59 na [dapp de teste oficial da MetaMask](https://metamask.github.io/test-dapp/), em 01/12/2026 | A Lina aparece **antes** da MetaMask: transação (atenção) e Permit (perigo). [Prints](#interceptação-com-a-metamask) |
 | Laboratório · cartório | 17 testes contra o original e o corrigido | Original: **13 falham** (as falhas existem). Corrigido: **17 passam** |

@@ -19,6 +19,8 @@ export interface Verdict {
   signals: Signal[];
   /** Itens encontrados dentro de uma mensagem colada. */
   details?: Verdict[];
+  /** De qual empresa é a configuração que deu este veredito ("da Lina" / "do Banco Azul"; "pela Lina" / "pelo Banco Azul"). */
+  empresa?: { da: string; pela: string };
 }
 
 function fmtDate(iso: string | undefined): string {
@@ -33,6 +35,10 @@ function base(input: string, kind: Input['kind']): Pick<Verdict, 'input' | 'kind
 
 /** Ponto de entrada: o investidor colou algo, devolvemos o veredito. */
 export function verify(raw: string, registry: Registry): Verdict {
+  return { ...verificarItem(raw, registry), empresa: { da: registry.da(), pela: `pel${registry.a()}` } };
+}
+
+function verificarItem(raw: string, registry: Registry): Verdict {
   const input = classifyInput(raw);
   switch (input.kind) {
     case 'url':

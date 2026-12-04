@@ -1,6 +1,6 @@
 # Relatório de qualidade
 
-Bateria completa rodada em **04/12/2026**, a partir de uma instalação limpa (`npm ci`), sobre o commit `241e822` (mais as mudanças deste relatório, que só renomeiam uma variável de teste e acrescentam os scripts de medição).
+Bateria completa rodada em **04/12/2026**, a partir de uma instalação limpa (`npm ci`), sobre o commit `241e822`. Testes, cobertura, e2e e acessibilidade foram repetidos no mesmo dia depois da caixa de e-mail de demonstração (versão 0.3.0): os números abaixo são os dessa repetição.
 
 Ambiente: Arch Linux, Intel Core i7-1355U, Node.js 22.23, Google Chrome 158. Os tempos são desta máquina; em outra, mudam na proporção.
 
@@ -9,9 +9,9 @@ Ambiente: Arch Linux, Intel Core i7-1355U, Node.js 22.23, Google Chrome 158. Os 
 | Área | Resultado |
 | --- | --- |
 | Tipos (TypeScript estrito) | **0 erros** |
-| Testes automatizados | **297 de 297** passam, em 18 arquivos |
+| Testes automatizados | **306 de 306** passam, em 19 arquivos |
 | Cobertura do núcleo (`src/core`: regras, assinatura, carteira, e-mail) | **95% das linhas**, 83% dos desvios, 94% das funções |
-| Teste no Chrome real com a extensão (`npm run e2e`) | **31 de 31** conferências |
+| Teste no Chrome real com a extensão (`npm run e2e`) | **32 de 32** conferências |
 | Acessibilidade (`npm run acessibilidade`, temas claro e escuro) | **0 problemas** de contraste, nome acessível e foco |
 | Detecção nos casos de teste | 70 casos (28 legítimos, 42 golpes): **0 falso positivo, 0 falso negativo** |
 | Carteira | 21 pedidos (9 legítimos, 12 maliciosos): **0 falso negativo**, 1 falso positivo aceito de propósito |
@@ -32,10 +32,10 @@ Ambiente: Arch Linux, Intel Core i7-1355U, Node.js 22.23, Google Chrome 158. Os 
 
 | Parte | Linhas | Desvios | Funções |
 | --- | --- | --- | --- |
-| Núcleo (`src/core`) | 95,3% (1.103/1.158) | 82,8% (1.157/1.397) | 94,2% (262/278) |
+| Núcleo (`src/core`) | 95,5% (1.124/1.177) | 83,0% (1.179/1.421) | 93,8% (273/291) |
 | Interface e cola do navegador (popup, página, background, telas) | 6,6% | 9,3% | 11,3% |
 
-A interface quase não aparece na cobertura porque não roda em testes de unidade: ela depende do navegador. Quem a testa é o `npm run e2e`, que abre o Chrome com a extensão e confere o fluxo de verdade (31 conferências), e o `npm run acessibilidade`. Os arquivos do núcleo com menos cobertura são `meuRegistro.ts` (86%, mensagens de erro do formulário) e `wallet/simulate.ts` (91%, respostas raras da carteira).
+A interface quase não aparece na cobertura porque não roda em testes de unidade: ela depende do navegador. Quem a testa é o `npm run e2e`, que abre o Chrome com a extensão e confere o fluxo de verdade (32 conferências), e o `npm run acessibilidade`. Os arquivos do núcleo com menos cobertura são `meuRegistro.ts` (86%, mensagens de erro do formulário) e `wallet/simulate.ts` (91%, respostas raras da carteira).
 
 ### Detecção
 

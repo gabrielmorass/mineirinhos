@@ -1,6 +1,6 @@
 {
   "name": "mineirinhos-extensao",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Extensão de navegador: verifica se link, carteira, perfil ou comunicado é oficial contra um registro assinado.",

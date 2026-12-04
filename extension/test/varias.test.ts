@@ -105,3 +105,10 @@ describe('mensagem de uma empresa com outra configurada ao lado', () => {
     expect(verificarEmTodas('De: Banco Azul <avisos@bancoazul.example>\n\nSua conta será bloqueada. Regularize em https://bancoazul-regulariza.example', todas).risk).toBe('perigo');
   });
 });
+
+describe('o veredito diz de qual empresa é a configuração que o deu', () => {
+  it('a imitação do Banco Azul fala do Banco Azul, a da Lina fala da Lina (é o título da faixa)', () => {
+    expect(verificarEmTodas('https://banc0azul.example', todas).empresa).toEqual({ da: 'do Banco Azul', pela: 'pelo Banco Azul' });
+    expect(verificarEmTodas('https://lina-dem0.example', todas).empresa).toEqual({ da: 'da Lina', pela: 'pela Lina' });
+  });
+});

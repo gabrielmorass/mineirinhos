@@ -5,3 +5,8 @@
 # criada na nossa cópia local. Foram truncados no commit seguinte.
 1e1e5c0c988c6315d43a37d902401ea8a684e059:lab/falhas/06-senhas.md:generic-api-key:36
 1e1e5c0c988c6315d43a37d902401ea8a684e059:lab/falhas/06-senhas.md:generic-api-key:37
+#
+# Commit 1095423 (extension/test/historico.test.ts, linha 9): `const TOKEN = '0xb213…383b'` é o ENDEREÇO público
+# do contrato do token de teste (o "USDC" da demonstração, o mesmo de extension/src/dapp-demo.ts), não uma chave.
+# O alerta vem só do nome da variável ("TOKEN") seguido de um valor hexadecimal.
+1095423cd6b7816e634bcd82bb60bdf608323b46:extension/test/historico.test.ts:generic-api-key:9

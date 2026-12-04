@@ -1,5 +1,5 @@
 import { decodificarLink, impressaoDigital, problemasDaConfiguracaoRecebida } from './core/meuRegistro.ts';
-import { conferirPeloDominio, urlDoDominio } from './core/dominio.ts';
+import { conferirPeloDominio, lerPublicacao, urlDoDominio } from './core/dominio.ts';
 import { verifySignedRegistry, type Registry, type SignedRegistry } from './core/registry.ts';
 import type { Message, Response } from './messages.ts';
 import { el } from './ui/render.ts';
@@ -40,7 +40,7 @@ async function buscarNoSite(dominio: string): Promise<void> {
   try {
     const res = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) });
     if (!res.ok) return erro(`Não há configuração publicada em ${new URL(url).hostname} (o site respondeu ${res.status}). Peça o link à empresa.`);
-    conteudo = await res.json();
+    conteudo = await lerPublicacao(res);
   } catch {
     return erro(`Não consegui buscar a configuração em ${new URL(url).hostname}. Confira o endereço ou peça o link à empresa.`);
   }

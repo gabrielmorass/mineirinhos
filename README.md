@@ -157,6 +157,7 @@ No cartório, a correção é o diff entre [`original/`](lab/cartorio/original/)
 - **A interceptação é proteção de interface.** Ela roda dentro da página, como as extensões de segurança de carteira do mercado. Até 04/12 havia três caminhos para passar por fora da Lina, todos fechados com testes:
   - **a API antiga** (`send`, `sendAsync`) e **o método interno `_rpcRequest` da MetaMask**, por onde os outros passam: agora também passam pela Lina;
   - **o site responder "continuar" no lugar da extensão:** a página e a extensão conversavam por `window.postMessage`, que o site enxerga. Agora as duas metades da extensão trocam entre si, antes de qualquer código do site rodar, um elemento que nunca fica no documento, e falam só por ele. O teste no Chrome instala esse ataque numa página e confere que o site não vê nenhum pedido;
+  - **iframe vazio:** o site criava um `about:blank`, pegava a carteira injetada lá dentro e pedia a assinatura por ela, sem a Lina (achado na revisão de segurança; o teste no Chrome falhava antes da correção). Agora a proteção roda também nesses iframes;
   - **o tempo limite:** se a extensão não responder em 1,5 s, o pedido não segue mais em silêncio: um aviso do próprio navegador pergunta à pessoa (a referência a esse aviso é guardada antes de o site carregar).
 
   O que continua fora do alcance: caminhos internos de **outras** carteiras (cobrimos os da MetaMask) e um site que rode código antes da extensão, o que o navegador não permite em páginas comuns. A carteira continua sendo a última palavra.

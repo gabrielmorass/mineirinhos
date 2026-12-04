@@ -118,6 +118,7 @@ function mostrarTela(v: WalletVerdict | null): Promise<Decisao> {
 // ---------- faixa de aviso: site em perigo ----------
 // A pessoa nem precisa abrir o popup: ao entrar num site que imita a Lina, a faixa aparece no topo.
 async function conferirEsteSite(): Promise<void> {
+  if (window !== window.top) return; // a faixa é só do documento principal (não aparece dentro de anúncios e iframes)
   try {
     const res = (await chrome.runtime.sendMessage({ type: 'verify', input: location.href } satisfies Message)) as Response;
     if (res.ok && 'verdict' in res && deveAvisarNaPagina(res.verdict)) {

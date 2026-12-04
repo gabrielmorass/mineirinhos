@@ -4,7 +4,7 @@ import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import type { Registry } from './core/registry.ts';
 import { escolherRegistro, type FonteDeRegistro } from './core/registryLoader.ts';
 import { adicionarEmpresa, carregarEmpresas, podeAlterarEmpresas, removerEmpresa, type EmpresaCarregada, type EmpresaGuardada } from './core/empresas.ts';
-import { conferirPeloDominio, decidirAtualizacao, urlDoDominio } from './core/dominio.ts';
+import { conferirPeloDominio, decidirAtualizacao, lerPublicacao, urlDoDominio } from './core/dominio.ts';
 import { decodificarLink } from './core/meuRegistro.ts';
 import { analisarCarteiraEmTodas, verificarEmTodas } from './core/varias.ts';
 import type { Message, RegistryInfo, Response } from './messages.ts';
@@ -83,7 +83,7 @@ async function atualizarPelosDominios(): Promise<void> {
       try {
         const res = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) });
         if (!res.ok) continue;
-        const r = await conferirPeloDominio(g.dominio, await res.json());
+        const r = await conferirPeloDominio(g.dominio, await lerPublicacao(res));
         if (!r.ok) continue;
         const decisao = decidirAtualizacao(g, r);
         if (decisao.acao === 'atualizar') {

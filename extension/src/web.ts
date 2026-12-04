@@ -369,7 +369,7 @@ async function init(): Promise<void> {
   /** Confere a assinatura de verdade (a mesma função da extensão) e passa a usar a configuração. */
   const usar = async (doc: SignedRegistry, chavePublica: string): Promise<boolean> => {
     const r = await verifySignedRegistry(doc, chavePublica);
-    if (!r.ok) return false;
+    if (!r.ok || problemasDaConfiguracaoRecebida(r.registry).length > 0) return false;
     meu = { registry: r.registry, doc, chavePublica };
     adulterado = false;
     guardar({ doc, chavePublica });

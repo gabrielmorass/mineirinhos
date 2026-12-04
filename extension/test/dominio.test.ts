@@ -58,3 +58,12 @@ describe('atualização automática pelo domínio', () => {
     expect(decidirAtualizacao(nova, antiga)).toEqual({ acao: 'manter' });
   });
 });
+
+describe('resposta do site com limite de tamanho', () => {
+  it('arquivo gigante é recusado', async () => {
+    const { lerPublicacao, LIMITE_PUBLICACAO } = await import('../src/core/dominio.ts');
+    await expect(lerPublicacao(new Response('x'.repeat(LIMITE_PUBLICACAO + 1)))).rejects.toThrow(/grande/);
+    await expect(lerPublicacao(new Response('{}', { headers: { 'content-length': String(LIMITE_PUBLICACAO * 10) } }))).rejects.toThrow(/grande/);
+    expect(await lerPublicacao(new Response('{"a":1}'))).toEqual({ a: 1 });
+  });
+});

@@ -76,3 +76,12 @@ describe('quem pode gravar empresas na extensão', () => {
     expect(podeAlterarEmpresas({ id: ID, url: `chrome-extension://${ID}evil/x.html` }, ID, BASE)).toBe(false);
   });
 });
+
+describe('empresa adicionada "pelo domínio": o domínio precisa estar entre os oficiais', () => {
+  it('recusa gravar com um domínio que a configuração não lista', async () => {
+    const ba = await assinada('Banco Azul', 'bancoazul.example');
+    expect(await adicionarEmpresa([], ba, AGORA, 'banc0azul.example')).toMatchObject({ erro: expect.stringMatching(/banc0azul\.example/) });
+    const ok = await adicionarEmpresa([], ba, AGORA, 'bancoazul.example');
+    expect('lista' in ok && ok.lista[0]?.dominio).toBe('bancoazul.example');
+  });
+});

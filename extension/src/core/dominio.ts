@@ -11,6 +11,17 @@ import { verifySignedRegistry, type Registry, type SignedRegistry } from './regi
  */
 
 export const CAMINHO_PUBLICACAO = '/.well-known/e-oficial.json';
+/** Uma configuração cabe folgada em 200 KB; resposta maior é recusada sem ser lida inteira. */
+export const LIMITE_PUBLICACAO = 200_000;
+
+/** Lê a resposta do site com limite de tamanho (um site não trava a extensão com um arquivo gigante). */
+export async function lerPublicacao(res: Response): Promise<unknown> {
+  const declarado = Number(res.headers.get('content-length') ?? '0');
+  if (declarado > LIMITE_PUBLICACAO) throw new Error('arquivo grande demais');
+  const texto = await res.text();
+  if (texto.length > LIMITE_PUBLICACAO) throw new Error('arquivo grande demais');
+  return JSON.parse(texto);
+}
 
 /** "bancoazul.com.br", "https://bancoazul.com.br/..." → endereço HTTPS fixo do arquivo. Sem HTTPS, sem domínio de verdade: null. */
 export function urlDoDominio(entrada: string): string | null {

@@ -202,6 +202,28 @@ try {
   await tecla('Escape', 'Escape', 27);
   await esperar(400);
 
+  // Ataque por iframe vazio: o site cria um about:blank, a carteira aparece lá dentro (como a MetaMask injetaria)
+  // e o site pede a assinatura por ela. A proteção roda também ali: a carteira não é chamada sem a Lina.
+  await avaliar(`(() => {
+    const f = document.createElement('iframe');
+    f.id = 'ataque';
+    document.body.append(f);
+    return true;
+  })()`);
+  await esperar(500);
+  await avaliar(`(() => {
+    const w = document.getElementById('ataque').contentWindow;
+    window.__chamadasNoIframe = 0;
+    // Conta só o pedido de assinatura: as leituras que a Lina faz antes de mostrar a tela (simulação, histórico) são consultas.
+    w.ethereum = { request: async (a) => { if (a.method === 'eth_sendTransaction') window.__chamadasNoIframe++; return '0x0'; } };
+    w.ethereum.request({ method: 'eth_sendTransaction', params: [{ to: '0xb2136e898662f29fcb7e567ea8177c49c578383b', data: '0x095ea7b3000000000000000000000000ebbeb939c1f0cc949d1b4d8b48c6da0e28d847abffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff' }] });
+    return true;
+  })()`);
+  await esperar(1500);
+  const iframe = await avaliar(`({ chamadas: window.__chamadasNoIframe, lina: !!document.getElementById('ataque').contentDocument.querySelector('mineirinhos-lina') })`);
+  conferir('iframe vazio: a carteira de dentro do iframe também passa pela Lina', iframe.chamadas === 0 && iframe.lina, JSON.stringify(iframe));
+  await avaliar(`document.getElementById('ataque').remove(), true`);
+
   const chain = await avaliar(`window.ethereum.request({ method: 'eth_chainId' })`);
   conferir('eth_chainId passa direto, sem tela', chain === '0xaa36a7' && !(await telaAberta()));
 

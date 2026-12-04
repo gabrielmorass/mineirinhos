@@ -75,6 +75,10 @@ export async function adicionarEmpresa(
   }
   const problemas = problemasDaConfiguracaoRecebida(r.registry);
   if (problemas.length > 0) return { erro: `Configuração recusada: ${problemas.join(' ')}` };
+  // "Adicionada pelo domínio" só vale se o domínio está entre os oficiais da própria configuração (a mesma regra da busca).
+  if (dominio && r.registry.findDomain(dominio)?.status !== 'active') {
+    return { erro: `A configuração não lista ${dominio} como site oficial: ela não pode ser marcada como confirmada por esse domínio.` };
+  }
   const anterior = lista.find((e) => e.chavePublica !== nova.chavePublica && mesmoNome(nomeDe(e.doc), r.registry.nome));
   const resto = lista.filter((e) => e.chavePublica !== nova.chavePublica && e !== anterior);
   return {

@@ -14,11 +14,11 @@ Marque `[x]` ao concluir e faça commit junto com o código.
 | Documentos do nível fácil (protocolo, resposta em 30 minutos, 5 mensagens falsas, revisão sem código) | `docs/` e `lab/revisao-inicial.md` | Prontos |
 | Laboratório: 11 falhas corrigidas com testes, em dois sistemas (cartório próprio + OWASP Juice Shop) | `lab/` | Pronto, no CI |
 | Teste de sobrecarga e alerta de incidente | `lab/carga/` | Pronto, no CI |
-| README de entrega, roteiro do vídeo, textos do formulário | `README.md`, `docs/demo.md`, `docs/formulario-entrega.md` | Prontos |
+| README de entrega e textos do formulário | `README.md`, `docs/formulario-entrega.md` | Prontos |
 
 **Falta para a entrega (sexta, 04/12, às 23h59):**
 
-- [ ] Gravar o vídeo de até 3 minutos seguindo [docs/demo.md](docs/demo.md) e publicar com acesso público
+- [ ] Gravar o vídeo de até 3 minutos (o roteiro fica fora do repositório) e publicar com acesso público
 - [ ] No README: trocar o "_a publicar_" pelo link do vídeo e completar a linha "(Time: completar com quem revisou o quê.)" na seção de uso de IA
 - [ ] Preencher a aba "Meu projeto" em hacklabglina.com/times com os textos de [docs/formulario-entrega.md](docs/formulario-entrega.md) (resumo, detalhes, uso de IA e os links) e conferir o selo "Projeto enviado"
 - [ ] (Opcional) Ensaiar o vídeo com o cronômetro e, se der, mostrar numa mentoria individual antes de entregar
@@ -119,7 +119,7 @@ A organização confirmou em 01/12 que não fornece sistema: o laboratório é m
 
 ## Etapa 8 · Demo e apresentação
 
-- [x] 8.1 Roteiro do vídeo em `docs/demo.md`, com `node lab/cartorio/demo.mjs` e `node lab/demo.mjs` mostrando o antes e depois
+- [x] 8.1 Roteiro do vídeo (fora do repositório), com `node lab/cartorio/demo.mjs` e `node lab/demo.mjs` mostrando o antes e depois
 - [x] 8.2 Tabela final de métricas de cada camada (seção "Testes e métricas" do README)
 - [ ] 8.3 Slides. **Opcional:** o vídeo e o README já contam a história com a frase-guia
 - [ ] 8.4 Ensaio cronometrado do vídeo

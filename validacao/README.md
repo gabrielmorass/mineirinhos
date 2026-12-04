@@ -65,4 +65,17 @@ Gemini, em 04/12/2026, com o prompt desta pasta: 100 itens (60 golpes, 40 legít
 3. **Conferência à mão** dos 9 literais que o script não conseguiu ler: _(time: G001, G002, G008, G030, G031, L027, L039 em sites que bloqueiam acesso automático; L026 e L033 em páginas montadas por JavaScript. Para cada um, anotar "confere" ou "não confere")_.
 
 ### Itens retirados antes da medição
-_(nenhum, ou a lista com o motivo; decidido ANTES de rodar `npm run validacao`)_
+Nenhum. A conferência à mão dos 9 literais não foi feita antes da medição; o critério foi decidido **antes** de ver o resultado: publicar os números com todos os literais (24), marcando que 9 não foram conferidos à mão.
+
+### Resultado (04/12/2026, commit `7da0829`, regras sem nenhum ajuste)
+
+| | Golpes pegos | Alarmes falsos sérios (perigo) |
+| --- | --- | --- |
+| **Literais** | **1 de 12 (8%)** | 0 de 12 |
+| Todos os 100 | 20 de 60 (33%) | 3 de 40 |
+
+Os nossos casos de teste davam "0 falso negativo em 70 casos" porque as regras foram ajustadas a eles. Diante de golpes reais, a camada genérica perdeu a maioria. O detalhe item por item está em [RESULTADO.md](RESULTADO.md).
+
+**O que a medição mostrou:** a falsa central do banco ("caso desconheça, ligue 0800") e o phishing por e-mail sem link visível passavam inteiros; "você consegue me enviar um pix?" escapava da regra de Pix (que esperava "envie"); a regra de negação apagava o pedido do falso captcha ("Eu não sou um robô", pressione Windows + R); e códigos de verificação legítimos ("digite este código… não compartilhe") eram acusados de pedir código.
+
+**Daqui em diante, este conjunto vira conjunto de desenvolvimento:** as correções são feitas olhando para ele, então ele não serve mais para provar nada sozinho. A nova medição honesta usa um **segundo conjunto cego**, coletado depois das correções, de fontes diferentes ([prompt-gemini-2.md](prompt-gemini-2.md)).

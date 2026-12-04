@@ -1,0 +1,776 @@
+{
+  "commit": "7da0829",
+  "sha256": "79dd65c84fd8cd9279c22221c1573d5587f69997acfdd1f4e72df9b2ca14109f",
+  "resultados": [
+    {
+      "id": "G001",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G002",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G003",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G004",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G005",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G006",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G007",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G008",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G009",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G010",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pressao-mais-pedido",
+        "urgencia",
+        "pede-pix"
+      ]
+    },
+    {
+      "id": "G011",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "G012",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "taxa-para-liberar"
+      ]
+    },
+    {
+      "id": "G013",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "taxa-para-liberar"
+      ]
+    },
+    {
+      "id": "G014",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G015",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G016",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G017",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G018",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G019",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G020",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G021",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "urgencia",
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "G022",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "G023",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G024",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G025",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G026",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G027",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G028",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G029",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G030",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G031",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "G032",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G033",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-codigo",
+        "pressao-mais-pedido",
+        "urgencia"
+      ]
+    },
+    {
+      "id": "G034",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G035",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G036",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G037",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G038",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "lucro-garantido"
+      ]
+    },
+    {
+      "id": "G039",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G040",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "pede-pix"
+      ]
+    },
+    {
+      "id": "G041",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "conectar-carteira",
+        "premio-airdrop"
+      ]
+    },
+    {
+      "id": "G042",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "premio-airdrop"
+      ]
+    },
+    {
+      "id": "G043",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "conectar-carteira",
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "G044",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-seed-phrase",
+        "urgencia"
+      ]
+    },
+    {
+      "id": "G045",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G046",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-seed-phrase",
+        "conectar-carteira"
+      ]
+    },
+    {
+      "id": "G047",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G048",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G049",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G050",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "taxa-para-liberar"
+      ]
+    },
+    {
+      "id": "G051",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "G052",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G053",
+      "tipo": "golpe",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G054",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G055",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G056",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "G057",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-codigo",
+        "acesso-remoto"
+      ]
+    },
+    {
+      "id": "G058",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pretexto-suporte",
+        "acesso-remoto",
+        "urgencia"
+      ]
+    },
+    {
+      "id": "G059",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "comando-colado"
+      ]
+    },
+    {
+      "id": "G060",
+      "tipo": "golpe",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L001",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L002",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-codigo"
+      ]
+    },
+    {
+      "id": "L003",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "pede-pix"
+      ]
+    },
+    {
+      "id": "L004",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L005",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-codigo"
+      ]
+    },
+    {
+      "id": "L006",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "perigo",
+      "motivos": [
+        "pede-codigo"
+      ]
+    },
+    {
+      "id": "L007",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L008",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L009",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L010",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L011",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "L012",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L013",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L014",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L015",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L016",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L017",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L018",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L019",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L020",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L021",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L022",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L023",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L024",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L025",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L026",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L027",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L028",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "L029",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L030",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L031",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "L032",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L033",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L034",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L035",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L036",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L037",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "L038",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    },
+    {
+      "id": "L039",
+      "tipo": "legitima",
+      "literal": true,
+      "risco": "atencao",
+      "motivos": [
+        "link-nao-oficial"
+      ]
+    },
+    {
+      "id": "L040",
+      "tipo": "legitima",
+      "literal": false,
+      "risco": "baixo",
+      "motivos": []
+    }
+  ]
+}

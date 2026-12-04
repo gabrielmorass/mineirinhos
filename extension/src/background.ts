@@ -3,8 +3,9 @@ import { badgeFor } from './core/badge.ts';
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import type { Registry } from './core/registry.ts';
 import { escolherRegistro, type FonteDeRegistro } from './core/registryLoader.ts';
-import { analyzeWalletRequest } from './core/wallet/analyze.ts';
-import { verify } from './core/verify.ts';
+import { adicionarEmpresa, carregarEmpresas, podeAlterarEmpresas, removerEmpresa, type EmpresaCarregada, type EmpresaGuardada } from './core/empresas.ts';
+import { decodificarLink } from './core/meuRegistro.ts';
+import { analisarCarteiraEmTodas, verificarEmTodas } from './core/varias.ts';
 import type { Message, RegistryInfo, Response } from './messages.ts';
 
 // ---------- registro ----------
@@ -45,6 +46,44 @@ function getRegistry(): Promise<Registry> {
   return carregando;
 }
 
+// ---------- empresas aceitas (Fase 2) ----------
+// Guardadas no armazenamento local da extensão. Conferidas de novo (assinatura, validade, conteúdo) ao carregar.
+
+const CHAVE_EMPRESAS = 'empresas';
+let empresasCache: EmpresaCarregada[] | null = null;
+
+async function lerGuardadas(): Promise<EmpresaGuardada[]> {
+  const { [CHAVE_EMPRESAS]: lista } = await chrome.storage.local.get(CHAVE_EMPRESAS);
+  return Array.isArray(lista) ? (lista as EmpresaGuardada[]) : [];
+}
+
+async function getEmpresas(): Promise<EmpresaCarregada[]> {
+  empresasCache ??= await carregarEmpresas(await lerGuardadas());
+  return empresasCache;
+}
+
+chrome.storage.onChanged.addListener((mudancas, area) => {
+  if (area === 'local' && CHAVE_EMPRESAS in mudancas) {
+    empresasCache = null;
+    void atualizarSeloDaAbaAtiva();
+  }
+});
+
+/** Empresas aceitas e válidas primeiro; a Lina (exemplo) por último. Sem a Lina (registro indisponível), só as empresas. */
+async function getRegistries(): Promise<Registry[]> {
+  const empresas = (await getEmpresas()).flatMap((e) => (e.registry ? [e.registry] : []));
+  const lina = await getRegistry().catch((err: unknown) => {
+    if (empresas.length === 0) throw err;
+    return null;
+  });
+  return lina ? [...empresas, lina] : empresas;
+}
+
+/** Gravar e remover empresas: só as páginas da própria extensão (o popup e a tela de importação), nunca um site. */
+function deUmaPaginaDaExtensao(sender: chrome.runtime.MessageSender): boolean {
+  return podeAlterarEmpresas(sender, chrome.runtime.id, chrome.runtime.getURL(''));
+}
+
 // ---------- selo no ícone ----------
 
 async function updateBadge(tabId: number, url: string | undefined): Promise<void> {
@@ -53,7 +92,7 @@ async function updateBadge(tabId: number, url: string | undefined): Promise<void
     return;
   }
   try {
-    const badge = badgeFor(verify(url, await getRegistry()));
+    const badge = badgeFor(verificarEmTodas(url, await getRegistries()));
     await chrome.action.setBadgeText({ tabId, text: badge.text });
     if (badge.color) await chrome.action.setBadgeBackgroundColor({ tabId, color: badge.color });
     await chrome.action.setTitle({ tabId, title: badge.title });
@@ -65,6 +104,11 @@ async function updateBadge(tabId: number, url: string | undefined): Promise<void
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.url || changeInfo.status === 'complete') void updateBadge(tabId, tab.url);
 });
+
+async function atualizarSeloDaAbaAtiva(): Promise<void> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+  if (tab?.id !== undefined) await updateBadge(tab.id, tab.url);
+}
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   chrome.tabs.get(tabId).then((tab) => updateBadge(tabId, tab.url), () => undefined);
@@ -83,8 +127,8 @@ chrome.contextMenus.onClicked.addListener((info) => {
   if (!input) return;
   // openPopup precisa ser chamado ainda dentro do gesto do usuário.
   chrome.action.openPopup().catch(() => undefined);
-  void getRegistry().then((reg) =>
-    chrome.storage.session.set({ lastCheck: { input, verdict: verify(input, reg), at: Date.now() } }),
+  void getRegistries().then((regs) =>
+    chrome.storage.session.set({ lastCheck: { input, verdict: verificarEmTodas(input, regs), at: Date.now() } }),
   );
 });
 
@@ -93,8 +137,8 @@ chrome.contextMenus.onClicked.addListener((info) => {
 chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Response) => void) => {
   if (sender.id !== chrome.runtime.id) return false;
   if (msg?.type === 'verify' && typeof msg.input === 'string' && msg.input.length <= 100_000) {
-    getRegistry()
-      .then((reg) => sendResponse({ ok: true, verdict: verify(msg.input, reg) }))
+    getRegistries()
+      .then((regs) => sendResponse({ ok: true, verdict: verificarEmTodas(msg.input, regs) }))
       .catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   }
@@ -105,8 +149,8 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Re
       sendResponse({ ok: false, error: 'pedido grande demais' });
       return false;
     }
-    getRegistry()
-      .then((reg) => sendResponse({ ok: true, wallet: analyzeWalletRequest(msg.request, reg) }))
+    getRegistries()
+      .then((regs) => sendResponse({ ok: true, wallet: analisarCarteiraEmTodas(msg.request, regs) }))
       .catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   }
@@ -120,17 +164,63 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse: (r: Re
     return true;
   }
   if (msg?.type === 'info') {
-    getRegistry()
-      .then((reg) => {
+    Promise.all([getRegistry(), getEmpresas()])
+      .then(([reg, empresas]) => {
         const info: RegistryInfo = {
           issuer: reg.issuer,
           issuedAt: reg.issuedAt,
           expiresAt: reg.expiresAt,
           entries: reg.entries.length,
         };
-        sendResponse({ ok: true, info });
+        sendResponse({
+          ok: true,
+          info,
+          empresas: empresas.map((e) => ({
+            nome: e.nome,
+            chavePublica: e.chavePublica,
+            impressao: e.impressao,
+            itens: e.itens,
+            expiresAt: e.expiresAt,
+            ativa: e.registry !== null,
+            ...(e.motivo ? { motivo: e.motivo } : {}),
+          })),
+        });
       })
       .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+
+  // ---------- empresas (Fase 2) ----------
+
+  // Um site pede para abrir a tela de importação com o link que a pessoa clicou. Só abre a tela: quem aceita é a pessoa.
+  if (msg?.type === 'abrir-importacao' && typeof msg.link === 'string' && sender.tab) {
+    if (!decodificarLink(msg.link)) {
+      sendResponse({ ok: false, error: 'link de configuração inválido' });
+      return false;
+    }
+    chrome.tabs.create({ url: `${chrome.runtime.getURL('importar.html')}#${msg.link.replace(/^#/, '')}` }).then(
+      () => sendResponse({ ok: false, error: 'aberta a tela de importação' }),
+      (err) => sendResponse({ ok: false, error: String(err) }),
+    );
+    return true;
+  }
+
+  if (msg?.type === 'importar' || msg?.type === 'remover') {
+    if (!deUmaPaginaDaExtensao(sender)) {
+      sendResponse({ ok: false, error: 'só a própria extensão pode alterar as empresas aceitas' });
+      return false;
+    }
+    (async (): Promise<Response> => {
+      const lista = await lerGuardadas();
+      if (msg.type === 'remover') {
+        await chrome.storage.local.set({ [CHAVE_EMPRESAS]: removerEmpresa(lista, msg.chavePublica) });
+        return { ok: true, removida: true };
+      }
+      const r = await adicionarEmpresa(lista, { doc: msg.doc, chavePublica: msg.chavePublica });
+      if ('erro' in r) return { ok: false, error: r.erro };
+      await chrome.storage.local.set({ [CHAVE_EMPRESAS]: r.lista });
+      return { ok: true, importada: r.nome, ...(r.substituiu ? { substituiu: r.substituiu } : {}) };
+    })().then(sendResponse, (err: unknown) => sendResponse({ ok: false, error: String(err) }));
     return true;
   }
   return false;

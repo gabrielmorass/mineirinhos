@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adicionar empresa · É oficial?</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="pagina">
+    <header>
+      <strong>É oficial? · Adicionar a configuração de uma empresa</strong>
+    </header>
+
+    <section id="colar">
+      <p>Cole o link de configuração que a sua empresa mandou.</p>
+      <textarea id="link" rows="3" spellcheck="false" placeholder="https://…/#config=…"></textarea>
+      <button id="abrir" type="button">Continuar</button>
+    </section>
+
+    <section id="conferir" hidden>
+      <p>Este link traz a configuração de <strong id="nome"></strong>, assinada e sem alterações. Ela diz que são oficiais:</p>
+      <ul id="itens" class="itens"></ul>
+      <p>Impressão digital da chave: <code id="impressao" class="impressao"></code></p>
+      <p id="substitui" class="alerta" hidden></p>
+      <p class="aviso">
+        <strong>Só aceite se você recebeu este link de alguém da sua empresa, por um canal interno</strong>, e se a impressão
+        digital for a mesma que essa pessoa vê. Um golpista pode mandar um link parecido, com o site dele marcado como oficial.
+        Depois de aceita, a extensão passa a usar esta configuração no selo do ícone, na faixa de aviso e antes de cada
+        assinatura na carteira.
+      </p>
+      <div class="botoes">
+        <button id="aceitar" type="button">Aceitar e proteger</button>
+        <button id="recusar" type="button" class="secundario">Recusar</button>
+      </div>
+    </section>
+
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <p id="pronto" class="pronto" role="status" hidden></p>
+    <script type="module" src="importar.js"></script>
+  </body>
+</html>

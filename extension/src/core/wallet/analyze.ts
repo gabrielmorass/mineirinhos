@@ -37,12 +37,17 @@ export interface WalletVerdict {
   /** Antes e depois na carteira (saldo, permissões), quando a carteira respondeu às leituras. */
   efeitos: Efeito[];
   method: string;
+  /**
+   * O pedido envolve algo desta configuração: uma carteira dela (destino, quem recebe a permissão...) ou o site dela.
+   * Com várias configurações (Lina + empresas), é a que reconhece o pedido que explica melhor (core/varias.ts).
+   */
+  reconheceOficial: boolean;
 }
 
 export { ANALYZED_METHODS } from './methods.ts';
 
 /** O que os analisadores internos devolvem; os efeitos da simulação entram no fim. */
-type Base = Omit<WalletVerdict, 'method' | 'efeitos'>;
+type Base = Omit<WalletVerdict, 'method' | 'efeitos' | 'reconheceOficial'>;
 
 const UNLIMITED_THRESHOLD = 1n << 255n;
 
@@ -447,7 +452,9 @@ export function analyzeWalletRequest(req: WalletRequest, registry: Registry): Wa
     reasons.push({ id: 'simulacao-falharia', risk: 'atencao', reason: `A simulação na rede indica que esta transação falharia (${sim.motivo}). Você pagaria a taxa à toa.` });
     riscoFinal = maxRisk(risk, 'atencao');
   }
-  return { ...base, risk: riscoFinal, summary: falaFinal, reasons, efeitos, method: req.method };
+  const enderecos = JSON.stringify(req.params ?? null).match(/0x[0-9a-fA-F]{40}/g) ?? [];
+  const reconheceOficial = origin.official || enderecos.some((a) => registry.findWallet(a)?.status === 'active');
+  return { ...base, risk: riscoFinal, summary: falaFinal, reasons, efeitos, method: req.method, reconheceOficial };
 }
 
 /** O estado vem da página: aceitamos só o formato esperado, com textos curtos. */

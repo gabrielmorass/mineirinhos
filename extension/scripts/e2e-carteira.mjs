@@ -51,7 +51,7 @@ const chrome = spawn(
     '--no-default-browser-check',
     '--window-size=1000,900',
     // Só neste teste: os domínios de demonstração apontam para o servidor local (eles não existem na internet).
-    '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1',
+    '--host-resolver-rules=MAP lina-dem0.example 127.0.0.1, MAP lina-demo.example 127.0.0.1, MAP banc0azul.example 127.0.0.1, MAP bancoazul.example 127.0.0.1',
     // Runners Ubuntu 24.04 restringem o sandbox do Chrome; só no CI, e só para esta página de teste local.
     ...(process.env.CI ? ['--no-sandbox'] : []),
     // Chrome anterior ao 137 (ex.: uma máquina local desatualizada) só tem Ed25519 no WebCrypto com esta flag.
@@ -222,6 +222,49 @@ try {
   await esperar(800);
   const doColega = await chip('Site imitando o seu');
   conferir('link de configuração: depois de aceitar, o colega confere contra a configuração da empresa', doColega.risco === 'perigo' && doColega.fala.startsWith('Banco Azul:'));
+
+  // 7) Fase 2: a configuração da empresa dentro da extensão
+  const hashConfig = enviado.link.slice(enviado.link.indexOf('#'));
+  // 7a) Um site só consegue ABRIR a tela de importação da extensão: nada é aceito sem a pessoa clicar lá.
+  await abrir(`http://127.0.0.1:${PORTA}/`);
+  await avaliar(`window.postMessage({ fonte: 'mineirinhos-site', tipo: 'abrir-importacao', link: ${JSON.stringify('__H__')} }, location.origin), true`.replace('__H__', hashConfig));
+  await esperar(2000);
+  const { targetInfos } = await cdp('Target.getTargets');
+  const alvoImportar = targetInfos.find((t) => t.type === 'page' && t.url.startsWith(`chrome-extension://${extId}/importar.html`));
+  let s2 = null;
+  const naTela = async (expr) => (await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, s2)).result.value;
+  if (alvoImportar) {
+    ({ sessionId: s2 } = await cdp('Target.attachToTarget', { targetId: alvoImportar.targetId, flatten: true }));
+    await esperar(800);
+  }
+  const antes = s2 ? await naTela(`chrome.runtime.sendMessage({ type: 'info' }).then((r) => r.empresas.length)`) : null;
+  const nomeNaTela = s2 ? await naTela(`document.getElementById('nome').textContent`) : '';
+  conferir('extensão: um site só abre a tela de importação; nada é aceito sem o clique da pessoa', !!alvoImportar && antes === 0 && nomeNaTela === 'Banco Azul', `empresas antes do clique: ${antes}`);
+  if (s2 && PRINTS) {
+    const { data } = await cdp('Page.captureScreenshot', { format: 'png' }, s2);
+    writeFileSync(join(PRINTS, 'e2e-7-tela-importacao.png'), Buffer.from(data, 'base64'));
+  }
+  // 7b) A pessoa aceita na tela da extensão.
+  if (s2) {
+    await naTela(`document.getElementById('aceitar').click(), true`);
+    await esperar(800);
+  }
+  const depois = s2 ? await naTela(`chrome.runtime.sendMessage({ type: 'info' }).then((r) => r.empresas.map((e) => e.nome + ':' + e.ativa))`) : [];
+  conferir('extensão: depois do aceite, a configuração do Banco Azul fica ativa', JSON.stringify(depois) === '["Banco Azul:true"]', JSON.stringify(depois));
+  // 7c) A faixa vermelha passa a valer para quem imita o Banco Azul (a Lina sozinha não conhece esse nome).
+  await abrir(`http://banc0azul.example:${PORTA}/index.html`);
+  conferir('extensão: faixa de aviso no site que imita o Banco Azul', await faixaAberta());
+  await print('e2e-6-faixa-banco-azul.png');
+  await abrir(`http://bancoazul.example:${PORTA}/index.html`);
+  conferir('extensão: sem faixa no site oficial do Banco Azul', !(await faixaAberta()));
+  if (PRINTS) {
+    const { targetId: alvoPopup } = await cdp('Target.createTarget', { url: `chrome-extension://${extId}/popup.html` });
+    const { sessionId: s3 } = await cdp('Target.attachToTarget', { targetId: alvoPopup, flatten: true });
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 420, height: 720, deviceScaleFactor: 1, mobile: false }, s3);
+    await esperar(1200);
+    const { data } = await cdp('Page.captureScreenshot', { format: 'png' }, s3);
+    writeFileSync(join(PRINTS, 'e2e-8-popup-empresas.png'), Buffer.from(data, 'base64'));
+  }
 } finally {
   chrome.kill();
   servidor.close();

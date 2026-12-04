@@ -127,3 +127,17 @@ async function conferirEsteSite(): Promise<void> {
   }
 }
 void conferirEsteSite();
+
+// ---------- configuração de empresa: a página "É oficial?" pede para abrir a tela de importação ----------
+// O site só consegue ABRIR a tela da extensão; o aceite é da pessoa, lá. Um pedido a cada 5 s, no máximo,
+// para nenhum site abrir abas em sequência.
+let ultimoPedidoDeImportacao = 0;
+window.addEventListener('message', (ev: MessageEvent) => {
+  if (ev.source !== window) return;
+  const data = ev.data as { fonte?: unknown; tipo?: unknown; link?: unknown } | undefined;
+  if (!data || data.fonte !== 'mineirinhos-site' || data.tipo !== 'abrir-importacao' || typeof data.link !== 'string') return;
+  if (Date.now() - ultimoPedidoDeImportacao < 5000 || data.link.length > 30_000) return;
+  ultimoPedidoDeImportacao = Date.now();
+  void chrome.runtime.sendMessage({ type: 'abrir-importacao', link: data.link } satisfies Message).catch(() => undefined);
+  window.postMessage({ fonte: 'mineirinhos-extensao', tipo: 'importacao-aberta' }, location.origin);
+});

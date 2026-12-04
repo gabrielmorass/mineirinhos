@@ -25,7 +25,7 @@ const common = {
 const builds = [
   {
     ...common,
-    entryPoints: { background: 'src/background.ts', popup: 'src/popup.ts' },
+    entryPoints: { background: 'src/background.ts', popup: 'src/popup.ts', importar: 'src/importar.ts' },
     target: 'chrome120',
     outdir: 'dist',
   },

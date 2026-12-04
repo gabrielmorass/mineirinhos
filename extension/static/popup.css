@@ -95,3 +95,20 @@ button:hover { background: #0550ae; }
 
 footer { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
 .card-registry { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* Tela de importação de empresa (página da extensão) e lista de empresas no popup */
+body.pagina { width: auto; max-width: 620px; margin: 32px auto; padding: 0 16px; font-size: 15px; }
+.itens { padding-left: 20px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.impressao { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+.aviso { padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--warn); background: var(--warn-bg); }
+.alerta { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad); }
+.erro { color: var(--bad); }
+.pronto { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--ok); background: var(--ok-bg); }
+.botoes { display: flex; gap: 8px; }
+.botoes button { width: auto; flex: 1; }
+button.secundario { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+button.secundario:hover { background: var(--ok-bg); }
+.empresas { list-style: none; padding: 0; margin: 0; }
+.empresas li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.empresas li .muted { display: block; }
+.empresas li button { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; }

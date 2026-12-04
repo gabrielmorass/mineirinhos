@@ -357,6 +357,25 @@ async function init(): Promise<void> {
   document.getElementById('m-exemplo')!.addEventListener('click', () => preencher(EXEMPLO_FORMULARIO));
   document.getElementById('m-testar')!.addEventListener('click', () => irParaVerificar('minha'));
 
+  // Levar a configuração para a extensão: a página só PEDE para abrir a tela de importação dela (ponte.ts);
+  // quem aceita é a pessoa, numa página da própria extensão.
+  const statusExtensao = document.getElementById('m-extensao-status')!;
+  document.getElementById('m-extensao')!.addEventListener('click', () => {
+    if (!meu || adulterado) return;
+    let respondeu = false;
+    const ouvir = (ev: MessageEvent) => {
+      if (ev.source !== window || (ev.data as { fonte?: string })?.fonte !== 'mineirinhos-extensao') return;
+      respondeu = true;
+      statusExtensao.textContent = 'Abrimos a tela da extensão numa aba nova: confira a impressão digital e aceite lá.';
+    };
+    window.addEventListener('message', ouvir);
+    window.postMessage({ fonte: 'mineirinhos-site', tipo: 'abrir-importacao', link: `#${codificarLink(meu.doc, meu.chavePublica)}` }, location.origin);
+    setTimeout(() => {
+      window.removeEventListener('message', ouvir);
+      if (!respondeu) statusExtensao.textContent = 'Não encontramos a extensão "É oficial?" neste navegador. Ela está no repositório (pasta extension/dist): depois de instalar, clique de novo.';
+    }, 1500);
+  });
+
   btnCopiar.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(campoLink.value);

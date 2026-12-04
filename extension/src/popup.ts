@@ -1,5 +1,5 @@
 import type { Verdict } from './core/verify.ts';
-import type { Message, RegistryInfo, Response } from './messages.ts';
+import type { EmpresaInfo, Message, RegistryInfo, Response } from './messages.ts';
 import { ehSiteComum } from './core/badge.ts';
 import { el, registryLine, renderSiteComum, renderVerdict } from './ui/render.ts';
 
@@ -29,6 +29,31 @@ async function verifyInto(target: HTMLElement, input: string, esteSite = false):
   }
 }
 
+/** Empresas aceitas: a extensão confere tudo contra elas (e contra a Lina, o exemplo). */
+function mostrarEmpresas(empresas: EmpresaInfo[]): void {
+  const lista = document.getElementById('empresas')!;
+  const lina = el('li');
+  lina.append(el('span', undefined, 'Lina (exemplo, sempre ativa)'));
+  const itens = empresas.map((e) => {
+    const li = el('li');
+    const texto = el('span');
+    texto.append(
+      el('strong', undefined, e.nome),
+      el('span', 'muted', e.ativa ? `${e.impressao} · válida até ${new Date(e.expiresAt).toLocaleDateString('pt-BR')}` : `Não vale: ${e.motivo ?? 'inválida'}`),
+    );
+    const remover = el('button', 'secundario', 'Remover');
+    remover.type = 'button';
+    remover.addEventListener('click', async () => {
+      await send({ type: 'remover', chavePublica: e.chavePublica });
+      const novo = await send({ type: 'info' }).catch(() => null);
+      mostrarEmpresas(novo?.ok && 'empresas' in novo ? novo.empresas : []);
+    });
+    li.append(texto, remover);
+    return li;
+  });
+  lista.replaceChildren(...itens, lina);
+}
+
 async function init(): Promise<void> {
   const siteResult = document.getElementById('site-result')!;
   const lastSection = document.getElementById('last')!;
@@ -41,10 +66,14 @@ async function init(): Promise<void> {
   const info = await send({ type: 'info' }).catch(() => null);
   if (info?.ok && 'info' in info) {
     registryInfo = info.info;
-    footer.textContent = `${registryLine(info.info)} · ${info.info.entries} itens`;
+    footer.textContent = `Exemplo (Lina): ${registryLine(info.info)} · ${info.info.entries} itens`;
   } else {
     footer.textContent = 'Registro oficial indisponível: não consigo confirmar nada como oficial agora.';
   }
+  mostrarEmpresas(info?.ok && 'empresas' in info ? info.empresas : []);
+  document.getElementById('adicionar')!.addEventListener('click', () => {
+    void chrome.tabs.create({ url: chrome.runtime.getURL('importar.html') });
+  });
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.url && /^https?:/i.test(tab.url)) await verifyInto(siteResult, tab.url, true);

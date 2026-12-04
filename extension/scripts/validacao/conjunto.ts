@@ -89,7 +89,8 @@ export function rearmar(s: string): string {
 export const LINK_OMITIDO = 'https://link-omitido-pela-fonte.example/';
 
 export function montarEntrada(item: ItemCego): string {
-  const corpo = rearmar(item.texto).replace(/\\n/g, '\n').replace(/\[LINK\]/g, LINK_OMITIDO);
+  // "[LINK]" e as variações dos modelos de mensagem ("[link]", "[Link do WhatsApp]", "[link para pagamento]").
+  const corpo = rearmar(item.texto).replace(/\\n/g, '\n').replace(/\[link[^\]\n]{0,40}\]/gi, LINK_OMITIDO);
   const remetente = rearmar(item.remetente).trim();
   if (item.canal === 'email' && remetente.includes('@')) return `De: ${remetente}\n${corpo}`;
   return corpo;

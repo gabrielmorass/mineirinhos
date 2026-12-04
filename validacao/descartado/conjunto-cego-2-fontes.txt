@@ -1,0 +1,48 @@
+G101 ·  90% dos trechos encontrados na página
+G102 ·  67% dos trechos encontrados na página
+G103 · 100% dos trechos encontrados na página
+G104 · 100% dos trechos encontrados na página
+G108 ·  89% dos trechos encontrados na página
+G110 · fonte 403 (bloqueia acesso automático): conferir à mão
+G112 · fonte 403 (bloqueia acesso automático): conferir à mão
+G113 · fonte 403 (bloqueia acesso automático): conferir à mão
+G114 · fonte 403 (bloqueia acesso automático): conferir à mão
+G115 · 100% dos trechos encontrados na página
+G118 · fonte 429 (bloqueia acesso automático): conferir à mão
+G119 ·  75% dos trechos encontrados na página
+G120 · 100% dos trechos encontrados na página
+G121 · 100% dos trechos encontrados na página
+G122 · 100% dos trechos encontrados na página
+G123 · 100% dos trechos encontrados na página
+G129 · trecho_da_fonte não está na página: descartar
+L101 · 100% dos trechos encontrados na página
+L102 · 100% dos trechos encontrados na página
+L103 · 100% dos trechos encontrados na página
+L104 · 100% dos trechos encontrados na página
+L105 · 100% dos trechos encontrados na página
+L106 · 100% dos trechos encontrados na página
+L107 · 100% dos trechos encontrados na página
+L108 · 100% dos trechos encontrados na página
+L109 · 100% dos trechos encontrados na página
+L110 · 100% dos trechos encontrados na página
+L111 · 100% dos trechos encontrados na página
+L112 · 100% dos trechos encontrados na página
+L113 ·  86% dos trechos encontrados na página
+L114 · 100% dos trechos encontrados na página
+L115 · 100% dos trechos encontrados na página
+L116 · 100% dos trechos encontrados na página
+L117 · 100% dos trechos encontrados na página
+L118 · 100% dos trechos encontrados na página
+L119 · 100% dos trechos encontrados na página
+L120 · 100% dos trechos encontrados na página
+L121 · 100% dos trechos encontrados na página
+L122 ·  92% dos trechos encontrados na página
+L123 · 100% dos trechos encontrados na página
+L125 · 100% dos trechos encontrados na página
+L129 · fonte 403 (bloqueia acesso automático): conferir à mão
+L130 · fonte 403 (bloqueia acesso automático): conferir à mão
+L133 · trecho_da_fonte não está na página: descartar
+L134 · fonte 403 (bloqueia acesso automático): conferir à mão
+L135 · 100% dos trechos encontrados na página
+
+fonte conferida: 54 · página inexistente: 0 · página inicial: 0 · trecho ausente: 2 · bloqueada (à mão): 8

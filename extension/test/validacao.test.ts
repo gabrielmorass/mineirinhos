@@ -43,6 +43,13 @@ describe('validação cega: leitura do conjunto', () => {
 });
 
 describe('validação cega: link omitido pela fonte', () => {
+  it('as variações de marcador de link dos modelos também viram o link neutro', () => {
+    expect(montarEntrada(item({ texto: 'Pague: [link para pagamento]. Dúvidas: [Link do WhatsApp]. Ou [link]' }))).toBe(
+      'Pague: https://link-omitido-pela-fonte.example/. Dúvidas: https://link-omitido-pela-fonte.example/. Ou https://link-omitido-pela-fonte.example/',
+    );
+    expect(montarEntrada(item({ texto: 'Olá [Nome], fatura de R$ [valor]' }))).toBe('Olá [Nome], fatura de R$ [valor]');
+  });
+
   it('"[LINK]" vira um link desconhecido neutro (a mensagem real tinha um link)', () => {
     expect(montarEntrada(item({ texto: 'Acesse o link: [LINK]' }))).toBe('Acesse o link: https://link-omitido-pela-fonte.example/');
   });

@@ -105,3 +105,24 @@ Coletada pelo Gemini em 04/12/2026 com a primeira versão de [prompt-gemini-2.md
 
 Conclusão: as mensagens não têm origem verificável e não servem como medição cega. O prompt foi endurecido (versão 2): modo Deep Research obrigatório, menos itens aceitos, página inicial proibida como fonte e um `trecho_da_fonte` copiado da página, que `npm run validacao:fontes` procura automaticamente.
 
+### Segundo conjunto, tentativa 2: registro antes da medição
+
+Coletada pelo Gemini (Deep Research ligado) em 04/12/2026 com a versão 2 de [prompt-gemini-2.md](prompt-gemini-2.md): 64 itens (29 golpes, 35 legítimas), 38 marcados como literais. Arquivo bruto: [descartado/conjunto-cego-2-bruto.jsonl](descartado/conjunto-cego-2-bruto.jsonl) (SHA-256 `7c3c08c2ddb721d7…`).
+
+**Conferência das fontes** (`npm run validacao:fontes`, resultado em [descartado/conjunto-cego-2-fontes.txt](descartado/conjunto-cego-2-fontes.txt)): nenhuma página inexistente, nenhuma página inicial; 54 itens com a página e o trecho confirmados automaticamente; 8 em sites que bloqueiam acesso automático (Reclame Aqui e um 429); 2 com o trecho não encontrado.
+
+**Decisões, tomadas e registradas antes de rodar a ferramenta** (este texto entra num commit anterior ao da medição):
+1. **G129 sai.** A página só descreve o golpe ("uma compra… como R$ 3.890 nas Lojas Americanas"); o SMS dado como literal, com `0800 123 4567`, não está nela. Foi montado a partir da descrição.
+2. **L133 fica.** O trecho está na página, que carrega o texto por JavaScript (a busca simples não o via).
+3. **G110 deixa de contar como literal.** A fonte (Reclame Aqui) bloqueia acesso automático e não foi conferida; o item continua no conjunto, como parafraseado.
+4. **Marcadores de link dos modelos** (`[link]`, `[Link do WhatsApp]`, `[link para pagamento]`…) passam a ser tratados como o `[LINK]` do primeiro conjunto: um link desconhecido neutro. Conferido que o resultado do primeiro conjunto não muda com isso.
+5. **O número principal continua sendo o dos literais conferidos:** 11 golpes e 25 legítimas.
+
+**Limites, registrados antes da medição:**
+- **20 das 25 legítimas literais são modelos de mensagem de cobrança** publicados por empresas de pagamento (InfinitePay, Cobmais, Stone, Moveo, Neofin, ToExceed), com marcadores como `[Nome]` e `[Valor]`, e não mensagens capturadas de uma caixa de entrada. As legítimas ficam concentradas em cobrança (20 de 35).
+- **Vários golpes literais são exemplos ilustrativos** de páginas educativas (G119 a G123), não capturas de uma vítima; G119 usa domínio e telefone fictícios.
+- **Muitos itens parafraseados são descrições** da mensagem ("Falso atendente pede que o cliente instale um programa…"), não a mensagem. Um detector de texto não tem como acertar por elas; por isso ficam fora do número principal.
+- Nenhum golpe de pedido de frase de recuperação; uma única falsa entrega, um único airdrop e um único falso captcha.
+
+Conjunto medido: [conjunto-cego-2.jsonl](conjunto-cego-2.jsonl), 63 itens (28 golpes, 35 legítimas), SHA-256 `8f922558b2c15efb…`.
+

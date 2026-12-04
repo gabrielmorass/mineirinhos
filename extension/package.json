@@ -13,7 +13,8 @@
     "keygen": "node scripts/keygen.ts",
     "sign": "node scripts/sign-registry.ts",
     "icons": "node scripts/icons.ts",
-    "e2e": "node scripts/e2e-carteira.mjs"
+    "e2e": "node scripts/e2e-carteira.mjs",
+    "validacao": "node scripts/validacao-cega.ts"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

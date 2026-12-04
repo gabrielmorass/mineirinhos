@@ -16,11 +16,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
+  # Dois jobs, como no modelo oficial do GitHub Pages: um constrói e envia o pacote, o outro publica.
+  # Num job só, a publicação vinha logo depois do envio e às vezes não achava o pacote
+  # ("No artifacts named github-pages were found"), porque o GitHub ainda não o tinha registrado.
+  construir:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     defaults:
       run:
         working-directory: extension
@@ -41,5 +41,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: extension/dist-web
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+    steps:
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # Segunda tentativa, se o pacote ainda não estava registrado na primeira.
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5

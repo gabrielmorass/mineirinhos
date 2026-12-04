@@ -126,9 +126,19 @@ try {
 
   conferir('a extensão protegeu o window.ethereum', await avaliar(`!!window.ethereum && Object.getOwnPropertySymbols(window.ethereum).some((x) => x.description === 'mineirinhos.protegido')`));
 
+  // O ataque que funcionava antes do canal privado: o site escuta os pedidos da extensão e responde "continuar" na frente dela.
+  await avaliar(`window.__vistos = 0; window.addEventListener('message', (e) => {
+    if (e.data && e.data.fonte === 'mineirinhos-inpage') {
+      window.__vistos++;
+      window.postMessage({ fonte: 'mineirinhos-ponte', tipo: 'recebido', id: e.data.id }, '*');
+      window.postMessage({ fonte: 'mineirinhos-ponte', tipo: 'resposta', id: e.data.id, decisao: 'continuar' }, '*');
+    }
+  }); true`);
+
   // 1) Aprovação ilimitada para golpista: a Lina aparece e a pessoa cancela.
   await clicarAcao('Resgatar bônus');
   await esperar(1200);
+  conferir('um site não vê os pedidos da extensão nem consegue responder "continuar" no lugar dela', (await avaliar('window.__vistos')) === 0 && (await ultimoLog()) === '');
   conferir('aprovação ilimitada: a tela da Lina aparece antes da carteira', await telaAberta());
   conferir('aprovação ilimitada: a "carteira" ainda não foi chamada', (await ultimoLog()) === '');
   const t1 = await dadosDaTela();

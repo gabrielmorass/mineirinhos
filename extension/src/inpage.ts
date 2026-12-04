@@ -1,14 +1,18 @@
+import { abrirCanal, enviar, EVENTO_PEDIDO, EVENTO_RESPOSTA, ouvir } from './canal.ts';
 import { planejarSimulacao, type EstadoSimulado } from './core/wallet/simulate.ts';
 import { jaProtegido, protegerProvider, type Decisao, type Eip1193 } from './inpage/wrap.ts';
 
 // Roda no mundo da PÁGINA (world: MAIN), em document_start, antes do código do site.
-// Não tem acesso às APIs da extensão: conversa com a ponte (ponte.ts) por window.postMessage.
-// Se a ponte não responder (extensão desativada, página especial), o pedido segue normalmente:
-// a proteção nunca pode quebrar o site.
+// Não tem acesso às APIs da extensão: conversa com a ponte (ponte.ts) por um canal privado (canal.ts), que o site
+// não alcança: ele não consegue ver os pedidos nem responder "continuar" no lugar da extensão.
+// Se a ponte não responder (extensão com problema), o pedido NÃO segue em silêncio: um aviso nativo do navegador
+// pergunta à pessoa. A referência a esse aviso é guardada agora, antes de o site poder trocá-la.
 
-const FONTE_PAGINA = 'mineirinhos-inpage';
-const FONTE_PONTE = 'mineirinhos-ponte';
+const canal = abrirCanal();
+const confirmarNativo = window.confirm.bind(window);
 const ESPERA_RECEBIDO_MS = 1500;
+const SEM_A_LINA =
+  'É oficial?: a Lina não conseguiu analisar este pedido de assinatura (a extensão não respondeu).\n\nQuer continuar mesmo assim? Na dúvida, clique em Cancelar.';
 const ESPERA_LEITURA_MS = 2500;
 
 function comTempo<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -50,7 +54,6 @@ async function lerEstado(method: string, params: unknown, consultar: Eip1193['re
 }
 
 interface MsgPonte {
-  fonte: typeof FONTE_PONTE;
   tipo: 'recebido' | 'resposta';
   id: string;
   decisao?: Decisao;
@@ -58,34 +61,39 @@ interface MsgPonte {
 
 const pendentes = new Map<string, { recebido: boolean; resolver: (d: Decisao) => void }>();
 
-window.addEventListener('message', (ev: MessageEvent) => {
-  if (ev.source !== window) return;
-  const data = ev.data as MsgPonte | undefined;
-  if (!data || data.fonte !== FONTE_PONTE || typeof data.id !== 'string') return;
-  const p = pendentes.get(data.id);
-  if (!p) return;
-  if (data.tipo === 'recebido') p.recebido = true;
-  if (data.tipo === 'resposta' && (data.decisao === 'continuar' || data.decisao === 'cancelar')) {
-    pendentes.delete(data.id);
-    p.resolver(data.decisao);
-  }
-});
+if (canal) {
+  ouvir(canal, EVENTO_RESPOSTA, (dados) => {
+    const data = dados as MsgPonte;
+    if (!data || typeof data.id !== 'string') return;
+    const p = pendentes.get(data.id);
+    if (!p) return;
+    if (data.tipo === 'recebido') p.recebido = true;
+    if (data.tipo === 'resposta' && (data.decisao === 'continuar' || data.decisao === 'cancelar')) {
+      pendentes.delete(data.id);
+      p.resolver(data.decisao);
+    }
+  });
+}
+
+/** Sem a Lina, a pessoa decide num aviso do próprio navegador: nada segue em silêncio. */
+const semALina = (): Decisao => (confirmarNativo(SEM_A_LINA) ? 'continuar' : 'cancelar');
 
 async function perguntar(method: string, params: unknown, consultar: Eip1193['request']): Promise<Decisao> {
   const estado = await lerEstado(method, params, consultar).catch(() => undefined);
+  if (!canal) return semALina();
   return new Promise((resolver) => {
     const id = crypto.randomUUID();
     let parametros: unknown;
     try {
-      parametros = structuredClone(params);
+      parametros = JSON.parse(JSON.stringify(params ?? null));
     } catch {
-      parametros = null; // algo que não dá para copiar: a Lina analisa sem os detalhes
+      parametros = null; // algo que não vira JSON: a Lina analisa sem os detalhes
     }
     const pendente = { recebido: false, resolver };
     pendentes.set(id, pendente);
-    window.postMessage({ fonte: FONTE_PAGINA, tipo: 'pedido', id, method, params: parametros, estado }, location.origin);
+    enviar(canal, EVENTO_PEDIDO, { id, method, params: parametros, estado });
     setTimeout(() => {
-      if (!pendente.recebido && pendentes.delete(id)) resolver('continuar');
+      if (!pendente.recebido && pendentes.delete(id)) resolver(semALina());
     }, ESPERA_RECEBIDO_MS);
   });
 }

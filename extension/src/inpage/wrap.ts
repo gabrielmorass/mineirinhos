@@ -8,9 +8,10 @@ import { isAnalyzedMethod } from '../core/wallet/methods.ts';
  * Envolve também a API antiga (send e sendAsync), que a MetaMask ainda aceita: sem isso, um site
  * malicioso pediria a assinatura por ela e a Lina nem apareceria.
  *
- * Limitação (documentada): proteção de interface dentro da página. Um site malicioso sofisticado
- * pode tentar falar com a carteira por outro caminho (por exemplo, métodos internos da carteira).
- * A carteira continua sendo a última palavra.
+ * Envolve também o método interno _rpcRequest da MetaMask, por onde os outros passam.
+ *
+ * Limitação (documentada): proteção de interface dentro da página. Outras carteiras podem ter outros caminhos
+ * internos. A carteira continua sendo a última palavra.
  */
 
 export type Decisao = 'continuar' | 'cancelar';
@@ -32,6 +33,8 @@ type CallbackJsonRpc = (err: unknown, res?: unknown) => void;
 type ProviderLegado = Eip1193 & {
   send?: (...args: unknown[]) => unknown;
   sendAsync?: (payload: unknown, callback: CallbackJsonRpc) => unknown;
+  /** Método interno da MetaMask (no protótipo): request, send e sendAsync passam por ele. */
+  _rpcRequest?: (payload: unknown, callback: CallbackJsonRpc) => unknown;
 } & Record<symbol, unknown>;
 
 const MARCA = Symbol.for('mineirinhos.protegido');
@@ -78,6 +81,7 @@ export function protegerProvider(provider: unknown, perguntar: Perguntar): boole
   const original = p.request.bind(p);
   const sendOriginal = typeof p.send === 'function' ? p.send.bind(p) : null;
   const sendAsyncOriginal = typeof p.sendAsync === 'function' ? p.sendAsync.bind(p) : null;
+  const rpcRequestOriginal = typeof p._rpcRequest === 'function' ? p._rpcRequest.bind(p) : null;
 
   // Enquanto repassamos um pedido JÁ APROVADO para a carteira, ela pode chamar os próprios métodos por dentro
   // (ex.: sendAsync que usa this.request). Nesse trecho síncrono, nada pergunta de novo: a Lina aparece uma vez só.
@@ -138,6 +142,9 @@ export function protegerProvider(provider: unknown, perguntar: Perguntar): boole
   const novos: Record<string, unknown> = { request: protegido };
 
   if (sendAsyncOriginal) novos.sendAsync = comCallback(sendAsyncOriginal);
+  // Quem chama o método interno direto também passa pela Lina. Quando o próprio request da carteira o usa por dentro,
+  // o pedido já foi aprovado e está "repassando": não pergunta de novo.
+  if (rpcRequestOriginal) novos._rpcRequest = comCallback(rpcRequestOriginal);
 
   if (sendOriginal) {
     const sendComCallback = comCallback((payload, cb) => sendOriginal(payload, cb));

@@ -212,3 +212,49 @@ describe('interceptação da API antiga (send e sendAsync)', () => {
     expect(chamadas).toEqual(['eth_sendTransaction']);
   });
 });
+
+describe('método interno _rpcRequest (como na MetaMask)', () => {
+  const tx: Payload = { id: 9, jsonrpc: '2.0', method: 'eth_sendTransaction', params: [{ to: '0x1' }] };
+
+  /** Como a MetaMask: request e sendAsync passam pelo _rpcRequest do protótipo. */
+  function carteiraComInterno() {
+    const chamadas: string[] = [];
+    class Base {
+      _rpcRequest(payload: Payload, cb: Callback) {
+        chamadas.push(payload.method);
+        queueMicrotask(() => cb(null, { id: payload.id, jsonrpc: '2.0', result: '0xassinado' }));
+      }
+      request(args: Payload) {
+        return new Promise((ok, erro) => this._rpcRequest({ id: 1, jsonrpc: '2.0', ...args }, (e, r) => (e ? erro(e) : ok((r as { result: unknown }).result))));
+      }
+    }
+    return { provider: new Base(), chamadas };
+  }
+
+  it('chamar o _rpcRequest direto também passa pela Lina', async () => {
+    const { provider, chamadas } = carteiraComInterno();
+    const perguntar = vi.fn<Perguntar>(async () => 'cancelar');
+    expect(protegerProvider(provider, perguntar)).toBe(true);
+    const { err } = await new Promise<{ err: unknown }>((resolve) => provider._rpcRequest(tx, (e) => resolve({ err: e })));
+    expect((err as RecusadoPelaLina).code).toBe(4001);
+    expect(perguntar).toHaveBeenCalledTimes(1);
+    expect(chamadas).toEqual([]);
+  });
+
+  it('request que usa o _rpcRequest por dentro: a Lina pergunta uma vez só', async () => {
+    const { provider, chamadas } = carteiraComInterno();
+    const perguntar = vi.fn<Perguntar>(async () => 'continuar');
+    protegerProvider(provider, perguntar);
+    await expect(provider.request({ method: 'eth_sendTransaction', params: [{ to: '0x1' }] })).resolves.toBe('0xassinado');
+    expect(perguntar).toHaveBeenCalledTimes(1);
+    expect(chamadas).toEqual(['eth_sendTransaction']);
+  });
+
+  it('leitura pelo _rpcRequest passa direto', async () => {
+    const { provider } = carteiraComInterno();
+    const perguntar = vi.fn<Perguntar>(async () => 'cancelar');
+    protegerProvider(provider, perguntar);
+    await new Promise((resolve) => provider._rpcRequest({ id: 3, method: 'eth_chainId' }, resolve));
+    expect(perguntar).not.toHaveBeenCalled();
+  });
+});

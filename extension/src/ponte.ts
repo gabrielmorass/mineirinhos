@@ -1,3 +1,4 @@
+import { abrirCanal, enviar, EVENTO_PEDIDO, EVENTO_RESPOSTA, ouvir } from './canal.ts';
 import type { WalletRequest, WalletVerdict } from './core/wallet/analyze.ts';
 import type { Message, Response } from './messages.ts';
 import { deveAvisarNaPagina } from './core/badge.ts';
@@ -12,31 +13,30 @@ import overlayCss from './ui/overlay.css';
 
 type Decisao = 'continuar' | 'cancelar';
 
-const FONTE_PAGINA = 'mineirinhos-inpage';
-const FONTE_PONTE = 'mineirinhos-ponte';
-
 interface Pedido {
-  fonte: typeof FONTE_PAGINA;
-  tipo: 'pedido';
   id: string;
   method: string;
   params: unknown;
   estado?: unknown;
 }
 
-const responder = (id: string, tipo: 'recebido' | 'resposta', decisao?: Decisao) =>
-  window.postMessage({ fonte: FONTE_PONTE, tipo, id, decisao }, location.origin);
+// Canal privado com o inpage.ts (canal.ts): o site não vê os pedidos nem consegue responder no lugar da ponte.
+const canal = abrirCanal();
+const responder = (id: string, tipo: 'recebido' | 'resposta', decisao?: Decisao) => {
+  if (canal) enviar(canal, EVENTO_RESPOSTA, { tipo, id, decisao });
+};
 
 // Um pedido por vez: se o site mandar vários, a Lina mostra em fila.
 let fila: Promise<void> = Promise.resolve();
 
-window.addEventListener('message', (ev: MessageEvent) => {
-  if (ev.source !== window) return;
-  const data = ev.data as Pedido | undefined;
-  if (!data || data.fonte !== FONTE_PAGINA || data.tipo !== 'pedido' || typeof data.id !== 'string' || typeof data.method !== 'string') return;
-  responder(data.id, 'recebido');
-  fila = fila.then(async () => responder(data.id, 'resposta', await tratar(data)));
-});
+if (canal) {
+  ouvir(canal, EVENTO_PEDIDO, (dados) => {
+    const data = dados as Pedido;
+    if (!data || typeof data.id !== 'string' || typeof data.method !== 'string') return;
+    responder(data.id, 'recebido');
+    fila = fila.then(async () => responder(data.id, 'resposta', await tratar(data)));
+  });
+}
 
 async function tratar(pedido: Pedido): Promise<Decisao> {
   let verdict: WalletVerdict | null = null;

@@ -6,10 +6,10 @@ import { demoRegistry } from './fixtures/registro.ts';
 
 const reg = demoRegistry();
 const EU = '0x5e1f0000000000000000000000000000000c0ffe';
-const TOKEN = '0xb2136e898662f29fcb7e567ea8177c49c578383b';
+const USDC_DE_TESTE = '0xb2136e898662f29fcb7e567ea8177c49c578383b';
 const GOLPISTA = '0xebbeb939c1f0cc949d1b4d8b48c6da0e28d847ab';
 const OFICIAL = '0x224d821f26aaa1258f4e9a8028efbc3102204117';
-const tx = (data: string, to = TOKEN, value = '0x0') => [{ from: EU, to, data, value }];
+const tx = (data: string, to = USDC_DE_TESTE, value = '0x0') => [{ from: EU, to, data, value }];
 
 describe('quem recebe o dinheiro ou a permissão', () => {
   it('approve, transfer, setApprovalForAll, envio de ETH e Permit', () => {
@@ -17,7 +17,7 @@ describe('quem recebe o dinheiro ou a permissão', () => {
     expect(contraparte('eth_sendTransaction', tx(encodeCall('transfer(address,uint256)', [GOLPISTA, 5n])))).toBe(GOLPISTA);
     expect(contraparte('eth_sendTransaction', tx(encodeCall('setApprovalForAll(address,bool)', [GOLPISTA, true])))).toBe(GOLPISTA);
     expect(contraparte('eth_sendTransaction', tx('0x', GOLPISTA, '0x1'))).toBe(GOLPISTA);
-    const permit = JSON.stringify({ primaryType: 'Permit', domain: { verifyingContract: TOKEN }, message: { owner: EU, spender: GOLPISTA, value: '1' } });
+    const permit = JSON.stringify({ primaryType: 'Permit', domain: { verifyingContract: USDC_DE_TESTE }, message: { owner: EU, spender: GOLPISTA, value: '1' } });
     expect(contraparte('eth_signTypedData_v4', [EU, permit])).toBe(GOLPISTA);
     expect(contraparte('personal_sign', ['0x68', EU])).toBeNull();
   });

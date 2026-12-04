@@ -81,6 +81,8 @@ npm run e2e         # Chrome de verdade com a extensão (31 conferências): Lina
 npm run validacao   # validação cega: mede validacao/conjunto-cego.jsonl uma vez (ou: -- outro.jsonl saida.md)
 npm run validacao:fontes   # confere as fontes do conjunto: a página existe, não é a inicial, o trecho está nela (acessa a internet)
 npm run acessibilidade     # contraste, nomes e teclado no Chrome real, temas claro e escuro (depois do build)
+npm run cobertura          # testes com cobertura de código
+npm run qualidade          # detecção, tempo de cada verificação, entradas hostis e fuzz
 ```
 
 - **Extensão:** sem compilar, baixe o `.zip` na seção **Extensão** da [página pública](https://gabrielmorass.github.io/mineirinhos/#extensao) (gerado a cada publicação). Compilando: `chrome://extensions` → ative o **Modo do desenvolvedor** → **Carregar sem compactação** → `extension/dist`.
@@ -93,7 +95,17 @@ npm run acessibilidade     # contraste, nomes e teclado no Chrome real, temas cl
 
 ## Testes e métricas
 
-Tudo roda no CI do GitHub a cada push.
+Tudo roda no CI do GitHub a cada push. O **[relatório de qualidade](docs/QUALIDADE.md)** junta a bateria completa de 04/12/2026, a partir de uma instalação limpa:
+
+| | |
+| --- | --- |
+| Testes | **297 de 297**; cobertura do núcleo (regras, assinatura, carteira, e-mail): **95% das linhas** |
+| Chrome real com a extensão | **31 de 31** conferências; acessibilidade: **0 problemas** nos temas claro e escuro |
+| Tempo de uma verificação | mediana **0,1 ms**, pior caso **1 ms** (233 entradas reais) |
+| Robustez | 18 entradas hostis de até 200 KB e 3.000 mensagens aleatórias: **nenhuma trava nem erro**; pior caso 61 ms, e o tempo cresce em linha reta (1 MB em cerca de 0,35 s) |
+| Segurança do repositório | gitleaks: **nenhum segredo**; npm audit: **0 vulnerabilidades** (a extensão não tem dependência em produção) |
+
+Por camada:
 
 | Camada | O que é testado | Resultado |
 | --- | --- | --- |

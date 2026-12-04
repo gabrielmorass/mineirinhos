@@ -16,11 +16,14 @@
     "e2e": "node scripts/e2e-carteira.mjs",
     "validacao": "node scripts/validacao-cega.ts",
     "acessibilidade": "node scripts/acessibilidade.mjs",
+    "cobertura": "vitest run --coverage --coverage.provider=v8 --coverage.include=src/**",
+    "qualidade": "node scripts/qualidade/medir.ts",
     "validacao:fontes": "node scripts/validacao/conferir-fontes.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",
     "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

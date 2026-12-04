@@ -15,6 +15,7 @@
     "icons": "node scripts/icons.ts",
     "e2e": "node scripts/e2e-carteira.mjs",
     "validacao": "node scripts/validacao-cega.ts",
+    "acessibilidade": "node scripts/acessibilidade.mjs",
     "validacao:fontes": "node scripts/validacao/conferir-fontes.mjs"
   },
   "devDependencies": {

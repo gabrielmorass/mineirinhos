@@ -1,5 +1,5 @@
 :root {
-  --ok: #1a7f37;
+  --ok: #187233;
   --ok-bg: #e6f4ea;
   --warn: #9a6700;
   --warn-bg: #fff8c5;
@@ -8,6 +8,7 @@
   --ink: #1f2328;
   --muted: #656d76;
   --line: #d0d7de;
+  --page: #ffffff;
   color-scheme: light dark;
 }
 
@@ -22,6 +23,7 @@
     --ink: #e6edf3;
     --muted: #8d96a0;
     --line: #30363d;
+    --page: #151b23;
   }
 }
 
@@ -33,6 +35,7 @@ body {
   padding: 12px 14px;
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
+  background: var(--page);
 }
 
 header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }

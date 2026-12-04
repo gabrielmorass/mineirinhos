@@ -73,11 +73,12 @@ npm ci
 npm run typecheck
 npm test            # testes do registro, das heurísticas e da carteira
 npm run build       # dist/ (extensão) e dist-web/ (página pública + dapp de demonstração)
-npm run e2e         # Chrome de verdade com a extensão (29 conferências): Lina antes da carteira, faixa de aviso,
+npm run e2e         # Chrome de verdade com a extensão (31 conferências): Lina antes da carteira, faixa de aviso,
                     # configuração da empresa e link para a equipe, empresa adicionada pelo próprio site (HTTPS local,
                     # certificado gerado com openssl; sem openssl essa parte é pulada), Gmail e ataques à extensão
 npm run validacao   # validação cega: mede validacao/conjunto-cego.jsonl uma vez (ou: -- outro.jsonl saida.md)
-npm run validacao:fontes   # confere se os itens literais do conjunto estão mesmo nas fontes (acessa a internet)
+npm run validacao:fontes   # confere as fontes do conjunto: a página existe, não é a inicial, o trecho está nela (acessa a internet)
+npm run acessibilidade     # contraste, nomes e teclado no Chrome real, temas claro e escuro (depois do build)
 ```
 
 - **Extensão:** sem compilar, baixe o `.zip` na seção **Extensão** da [página pública](https://gabrielmorass.github.io/mineirinhos/#extensao) (gerado a cada publicação). Compilando: `chrome://extensions` → ative o **Modo do desenvolvedor** → **Carregar sem compactação** → `extension/dist`.
@@ -99,7 +100,8 @@ Tudo roda no CI do GitHub a cada push.
 | **Validação cega** (100 mensagens reais coletadas por quem não viu as regras, [validacao/](validacao/)) | Uma medição, sem ajuste prévio | Literais: **1 de 12 golpes pegos (8%)**, 0 alarme falso sério em 12 legítimas. Todos: 20 de 60 golpes, 3 alarmes falsos em 40. Depois das correções feitas a partir dele (não é mais medição cega): 58 de 60 golpes e 0 alarme falso sério. A medição honesta seguinte usa um segundo conjunto, de fontes novas ([validacao/README.md](validacao/README.md)) |
 | Carteira (Lina) | 21 pedidos de assinatura: 9 legítimos e 12 maliciosos | **1 falso positivo (11%)**, aceito de propósito, e **0 falso negativo** |
 | Configuração da empresa, link para a equipe e extensão | 35 testes: várias configurações ao mesmo tempo (Lina + empresas), carteira reconhecendo a carteira da empresa, quem pode gravar empresas, sufixo público e domínio de outra empresa recusados, formulário com erros em português, assinatura no navegador, adulteração, link que volta igual, link quebrado ou alterado no caminho, impressão digital, a chave da extensão recusando a configuração da página, exemplos gerados, artigo ("do Banco Azul") | Tudo passa |
-| Interceptação, simulação e faixa de aviso | 14 testes da interceptação (inclusive a API antiga `send`/`sendAsync`) + 11 da simulação + 29 conferências num Chrome real (`npm run e2e`): configuração da empresa, colega abrindo o link, extensão usando a configuração, golpe denunciado, empresa adicionada pelo próprio site (HTTPS local), Gmail, e um site tentando responder no lugar da extensão | Tudo passa |
+| Interceptação, simulação e faixa de aviso | 14 testes da interceptação (inclusive a API antiga `send`/`sendAsync`) + 11 da simulação + 31 conferências num Chrome real (`npm run e2e`): configuração da empresa, chave da empresa reaproveitada, iframe vazio, colega abrindo o link, extensão usando a configuração, golpe denunciado, empresa adicionada pelo próprio site (HTTPS local), Gmail, e um site tentando responder no lugar da extensão | Tudo passa |
+| Acessibilidade | `npm run acessibilidade`: página (3 estados), importação, popup, tela da Lina (perigo e pedido comum), faixa e aviso do Gmail, nos temas claro e escuro | **0 problemas** de contraste (WCAG AA), nome acessível e foco visível. Na primeira rodada, todos os botões no tema escuro e as etiquetas verdes no claro estavam abaixo do mínimo, e a faixa vermelha não mostrava o foco: corrigidos |
 | Interceptação com carteira real | MetaMask 13.59 na [dapp de teste oficial da MetaMask](https://metamask.github.io/test-dapp/), em 01/12/2026 | A Lina aparece **antes** da MetaMask: transação (atenção) e Permit (perigo). [Prints](#interceptação-com-a-metamask) |
 | Laboratório · cartório | 17 testes contra o original e o corrigido | Original: **13 falham** (as falhas existem). Corrigido: **17 passam** |
 | Sobrecarga e alerta (cartório) | Enxurrada de logins e pedidos de 8 MB, com um cliente legítimo medindo o serviço ([lab/carga](lab/carga/README.md)) | Corrigido: **100% atendido**, p95 até 17 ms; senhas testadas pelo atacante: **20.542/s → 7,5/s**; alertas de incidente entregues ao webhook |

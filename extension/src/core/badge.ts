@@ -12,7 +12,7 @@ export interface Badge {
  */
 export function badgeFor(v: Verdict): Badge {
   if (v.status === 'oficial' && v.risk === 'baixo') {
-    return { text: '✓', color: '#1a7f37', title: `Oficial: ${v.entry?.label ?? ''}` };
+    return { text: '✓', color: '#187233', title: `Oficial: ${v.entry?.label ?? ''}` };
   }
   if (v.risk === 'perigo') {
     return { text: '!', color: '#cf222e', title: `Perigo: ${v.signals[0]?.reason ?? v.title}` };

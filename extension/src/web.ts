@@ -2,7 +2,6 @@ import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import { verifySignedRegistry, type Registry, type SignedRegistry } from './core/registry.ts';
 import {
   adulterar,
-  assinar,
   codificarLink,
   decodificarLink,
   ErroDoFormulario,
@@ -11,6 +10,11 @@ import {
   impressaoDigital,
   montarPayload,
   problemasDaConfiguracaoRecebida,
+  arquivoDaChave,
+  assinarCom,
+  gerarChave,
+  lerArquivoDaChave,
+  type ChaveDaEmpresa,
   type FormularioRegistro,
 } from './core/meuRegistro.ts';
 import { verify } from './core/verify.ts';
@@ -312,6 +316,36 @@ async function init(): Promise<void> {
     if (radio) radio.checked = true;
   };
 
+  // A chave da empresa: só na memória, enquanto a página está aberta (ver core/meuRegistro.ts).
+  let chaveDaEmpresa: ChaveDaEmpresa | null = null;
+  let chaveNova = false;
+  const statusChave = document.getElementById('m-chave-status')!;
+  const arquivoChave = document.getElementById('m-arquivo-chave') as HTMLInputElement;
+  document.getElementById('m-carregar-chave')!.addEventListener('click', () => arquivoChave.click());
+  arquivoChave.addEventListener('change', async () => {
+    const arquivo = arquivoChave.files?.[0];
+    arquivoChave.value = '';
+    if (!arquivo) return;
+    try {
+      chaveDaEmpresa = await lerArquivoDaChave(JSON.parse(await arquivo.text()));
+      chaveNova = false;
+      const impressao = await impressaoDigital(chaveDaEmpresa.publica);
+      const diferente = meu && meu.chavePublica !== chaveDaEmpresa.publica;
+      statusChave.textContent = `Chave da empresa carregada (impressão ${impressao}). As próximas assinaturas saem com ela.${
+        diferente ? ' Atenção: ela é diferente da configuração atual desta página.' : ''
+      }`;
+    } catch (err) {
+      statusChave.textContent = err instanceof Error ? err.message : 'Não consegui ler este arquivo.';
+    }
+  });
+  document.getElementById('m-baixar-chave')!.addEventListener('click', () => {
+    if (!chaveDaEmpresa || !meu) return;
+    const a = document.createElement('a');
+    a.href = `data:application/json;charset=utf-8,${encodeURIComponent(arquivoDaChave(chaveDaEmpresa, meu.registry.nome))}`;
+    a.download = `chave-${meu.registry.nome.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-')}.json`;
+    a.click();
+  });
+
   const linkDe = (m: NonNullable<typeof meu>) => `${location.origin}${location.pathname}#${codificarLink(m.doc, m.chavePublica)}`;
 
   /** Mostra o resultado de "Assinar": o link para a equipe, a impressão digital e a configuração assinada. */
@@ -325,6 +359,8 @@ async function init(): Promise<void> {
     document.getElementById('m-endereco-publicacao')!.textContent = primeiro ? `https://${primeiro}/.well-known/e-oficial.json` : 'https://<seu site>/.well-known/e-oficial.json';
     document.getElementById('m-chave')!.textContent = meu.chavePublica;
     document.getElementById('m-json')!.textContent = JSON.stringify(doc, null, 2);
+    // Enquanto a chave estiver na memória, dá para baixá-la; logo depois de criada, o aviso para guardar.
+    document.getElementById('m-guardar-chave')!.hidden = !(chaveDaEmpresa && chaveDaEmpresa.publica === meu.chavePublica);
     btnAdulterar.hidden = adulterado;
     btnDesfazer.hidden = !adulterado;
     document.getElementById('m-adulterado')!.hidden = !adulterado;
@@ -345,7 +381,20 @@ async function init(): Promise<void> {
     erros.hidden = true;
     let assinatura: { doc: SignedRegistry; chavePublica: string };
     try {
-      assinatura = await assinar(montarPayload(lerFormulario()));
+      const payload = montarPayload(lerFormulario());
+      if (!chaveDaEmpresa) {
+        // Já existe uma configuração e a chave dela não foi carregada: assinar agora troca a chave. A pessoa decide sabendo disso.
+        if (meu) {
+          const impressaoAtual = await impressaoDigital(meu.chavePublica);
+          const seguir = window.confirm(
+            `Você já tem uma configuração assinada (impressão ${impressaoAtual}), mas a chave da empresa não está carregada.\n\nAssinar agora cria uma chave NOVA: a impressão digital muda, e quem adicionou a empresa pelo site recebe um alerta em vez da atualização.\n\nPara manter a mesma, clique em Cancelar e use "Já tenho a chave da empresa". Continuar com uma chave nova?`,
+          );
+          if (!seguir) return;
+        }
+        chaveDaEmpresa = await gerarChave();
+        chaveNova = true;
+      }
+      assinatura = await assinarCom(payload, chaveDaEmpresa);
     } catch (err) {
       const problemas = err instanceof ErroDoFormulario ? err.problemas : [`Não consegui assinar: ${err instanceof Error ? err.message : String(err)}`];
       erros.replaceChildren(...problemas.map((p) => el('li', undefined, p)));
@@ -353,6 +402,8 @@ async function init(): Promise<void> {
       return;
     }
     if (await usar(assinatura.doc, assinatura.chavePublica)) {
+      if (chaveNova) statusChave.textContent = 'Chave da empresa criada agora: baixe-a logo abaixo e guarde em lugar seguro.';
+      chaveNova = false;
       await mostrarAssinado(assinatura.doc);
       aba = 'minha';
       result.replaceChildren();

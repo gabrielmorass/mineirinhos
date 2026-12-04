@@ -131,8 +131,15 @@
           <textarea id="m-golpes" rows="2" spellcheck="false" placeholder="premios-bancoazul.example"></textarea>
           <div class="actions">
             <button type="submit">Assinar a configuração</button>
+            <button type="button" id="m-carregar-chave" class="secundario">Já tenho a chave da empresa</button>
             <button type="button" id="m-exemplo" class="secundario">Preencher com um exemplo</button>
+            <input type="file" id="m-arquivo-chave" accept=".json,application/json" hidden />
           </div>
+          <p id="m-chave-status" class="hint">
+            Na primeira assinatura, a página cria a chave da sua empresa. Para atualizar depois (por exemplo, denunciar um
+            golpe novo), carregue a mesma chave: assim a impressão digital não muda e quem adicionou a empresa recebe a
+            atualização sozinho.
+          </p>
           <ul id="m-erros" class="form-error" role="alert" hidden></ul>
         </form>
 
@@ -145,6 +152,14 @@
           <div class="link-compartilhar">
             <input id="m-link" type="text" readonly aria-label="Link da configuração" />
             <button type="button" id="m-copiar">Copiar link</button>
+          </div>
+          <div id="m-guardar-chave" class="aviso-teste" hidden>
+            <p>
+              <strong>Baixe a chave da empresa e guarde em lugar seguro.</strong> Você vai precisar dela para atualizar esta
+              configuração com a mesma impressão digital. Sem ela, uma atualização sai com outra chave, e quem adicionou a
+              empresa recebe um alerta em vez da atualização. A página não guarda a chave: ao fechar, ela some daqui.
+            </p>
+            <button type="button" id="m-baixar-chave">Baixar a chave da empresa</button>
           </div>
           <p class="impressao">
             Impressão digital da chave: <code id="m-impressao"></code><br />

@@ -156,15 +156,63 @@ export function montarPayload(f: FormularioRegistro, agora: Date = new Date()): 
   }
 }
 
-/**
- * Gera um par de chaves Ed25519 NO NAVEGADOR e assina o registro. A chave privada não sai daqui e é descartada:
- * para mudar o registro, assina-se de novo (com uma chave nova).
- */
-export async function assinar(payload: RegistryPayload): Promise<{ doc: SignedRegistry; chavePublica: string }> {
+// ---------- a chave da empresa ----------
+// A empresa assina com a MESMA chave a cada atualização: é ela que dá a impressão digital que a equipe conferiu e que
+// faz a atualização pelo site chegar sozinha (a extensão só troca sozinha uma configuração da mesma chave).
+// A chave privada sai num arquivo que a empresa guarda. A página não a guarda: ela fica só na memória enquanto
+// a página está aberta (o armazenamento do navegador é compartilhado com outras páginas do mesmo endereço).
+
+export interface ChaveDaEmpresa {
+  privada: CryptoKey;
+  /** Pública, em base64 (a que vai junto da configuração e gera a impressão digital). */
+  publica: string;
+  jwk: JsonWebKey;
+}
+
+const deBase64UrlParaBase64 = (s: string) => s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=');
+
+export async function gerarChave(): Promise<ChaveDaEmpresa> {
   const par = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
-  const assinatura = await crypto.subtle.sign('Ed25519', par.privateKey, new TextEncoder().encode(canonicalize(payload)));
-  const chavePublica = bytesToBase64(new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey)));
-  return { doc: { payload, signature: bytesToBase64(new Uint8Array(assinatura)), keyId: 'teste-no-navegador' }, chavePublica };
+  const jwk = await crypto.subtle.exportKey('jwk', par.privateKey);
+  return { privada: par.privateKey, publica: bytesToBase64(new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey))), jwk };
+}
+
+/** O arquivo que a empresa guarda. Diz o que é, para ninguém confundir com a configuração (que é pública). */
+export function arquivoDaChave(chave: ChaveDaEmpresa, empresa: string): string {
+  return JSON.stringify(
+    {
+      tipo: 'e-oficial/chave-privada',
+      empresa,
+      aviso: 'Chave secreta da configuração da empresa. Guarde em lugar seguro e não mande para ninguém: quem tem este arquivo assina em nome da empresa.',
+      jwk: chave.jwk,
+    },
+    null,
+    2,
+  );
+}
+
+export async function lerArquivoDaChave(conteudo: unknown): Promise<ChaveDaEmpresa> {
+  const o = conteudo as { tipo?: unknown; jwk?: JsonWebKey } | null;
+  const jwk = o && typeof o === 'object' ? o.jwk : undefined;
+  if (!o || o.tipo !== 'e-oficial/chave-privada' || !jwk || jwk.kty !== 'OKP' || jwk.crv !== 'Ed25519' || typeof jwk.d !== 'string' || typeof jwk.x !== 'string') {
+    throw new Error('Este arquivo não é a chave da empresa (o arquivo "chave-…json" baixado na primeira assinatura).');
+  }
+  try {
+    const privada = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, true, ['sign']);
+    return { privada, publica: deBase64UrlParaBase64(jwk.x), jwk };
+  } catch {
+    throw new Error('Não consegui ler a chave deste arquivo: ele pode estar corrompido.');
+  }
+}
+
+export async function assinarCom(payload: RegistryPayload, chave: ChaveDaEmpresa): Promise<{ doc: SignedRegistry; chavePublica: string }> {
+  const assinatura = await crypto.subtle.sign('Ed25519', chave.privada, new TextEncoder().encode(canonicalize(payload)));
+  return { doc: { payload, signature: bytesToBase64(new Uint8Array(assinatura)), keyId: 'chave-da-empresa' }, chavePublica: chave.publica };
+}
+
+/** Assina com uma chave nova (os testes e quem só quer experimentar). */
+export async function assinar(payload: RegistryPayload): Promise<{ doc: SignedRegistry; chavePublica: string }> {
+  return assinarCom(payload, await gerarChave());
 }
 
 /** O que um golpista faria se invadisse o servidor: incluir o site dele como "oficial". A assinatura não confere mais. */

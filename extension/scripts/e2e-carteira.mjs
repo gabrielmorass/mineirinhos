@@ -6,7 +6,7 @@
 // O Chrome atual não aceita --load-extension; o caminho suportado para testes é o comando
 // Extensions.loadUnpacked do protocolo de depuração, via --remote-debugging-pipe.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as createServerHttps } from 'node:https';
 import { tmpdir } from 'node:os';
@@ -352,6 +352,39 @@ try {
     await esperar(1000);
     conferir('Gmail: e-mail comum de uma pessoa: nenhum aviso', !(await avisoNoEmail()));
   }
+
+  // 10) A chave da empresa entre uma assinatura e outra: baixa o arquivo, fecha a página, volta, carrega e assina de novo.
+  const pastaDownloads = mkdtempSync(join(tmpdir(), 'mineirinhos-downloads-'));
+  await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: pastaDownloads });
+  await abrir(`http://127.0.0.1:${PORTA}/`);
+  await avaliar(`localStorage.clear(), true`);
+  await abrir(`http://127.0.0.1:${PORTA}/`);
+  await avaliar(`document.getElementById('m-exemplo').click(); document.querySelector('#form-minha button[type=submit]').click(); true`);
+  await esperar(1200);
+  const impressao1 = await avaliar(`document.getElementById('m-impressao').textContent`);
+  await avaliar(`document.getElementById('m-baixar-chave').click(), true`);
+  let arquivoChave = null;
+  for (let i = 0; i < 20 && !arquivoChave; i++) {
+    await esperar(250);
+    const achado = readdirSync(pastaDownloads).find((n) => n.startsWith('chave-') && n.endsWith('.json'));
+    if (achado) arquivoChave = join(pastaDownloads, achado);
+  }
+  await abrir(`http://127.0.0.1:${PORTA}/`); // "outro dia": a chave não está mais na memória
+  if (arquivoChave) {
+    const { root } = await cdp('DOM.getDocument', {}, s);
+    const { nodeId } = await cdp('DOM.querySelector', { nodeId: root.nodeId, selector: '#m-arquivo-chave' }, s);
+    await cdp('DOM.setFileInputFiles', { nodeId, files: [arquivoChave] }, s);
+    await esperar(800);
+  }
+  const statusCarregada = await avaliar(`document.getElementById('m-chave-status').textContent`);
+  await avaliar(`document.getElementById('m-golpes').value += '\nbancoazul-bonus.example'; document.querySelector('#form-minha button[type=submit]').click(); true`);
+  await esperar(1200);
+  const impressao2 = await avaliar(`document.getElementById('m-impressao').textContent`);
+  conferir(
+    'chave da empresa: baixada, recarregada outro dia, e a atualização sai com a mesma impressão digital',
+    !!arquivoChave && statusCarregada.includes(impressao1) && impressao2 === impressao1,
+    `${impressao1} → ${impressao2}`,
+  );
   if (PRINTS) {
     const { targetId: alvoPopup } = await cdp('Target.createTarget', { url: `chrome-extension://${extId}/popup.html` });
     const { sessionId: s3 } = await cdp('Target.attachToTarget', { targetId: alvoPopup, flatten: true });

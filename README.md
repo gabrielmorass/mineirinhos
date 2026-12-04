@@ -20,7 +20,7 @@ Todos os dados são **fictícios**: os domínios `.example` são reservados (RFC
 ## Como testar em 2 minutos
 
 1. Abra a [página pública](https://gabrielmorass.github.io/mineirinhos/) e clique em **Site oficial** (verde) e em **Site imitando** (vermelho, com o motivo).
-2. Clique em **Falso assessor**: a mensagem inteira é analisada, com os motivos em português.
+2. Clique em **Falso assessor**: a mensagem inteira é analisada, com os motivos em português. Depois, em **E-mail com remetente falsificado**: a página lê o DMARC do "Mostrar original" e mostra que o remetente foi falsificado.
 3. Na seção **Antes de assinar**, clique em **Aprovação ilimitada** e depois em **Depósito de 50 USDC na Lina**: a Lina explica cada pedido de assinatura.
 4. Com a extensão instalada ([como instalar](#extensão-e-página-pública)), abra a [dapp de demonstração](https://gabrielmorass.github.io/mineirinhos/dapp-demo.html) e peça "Resgatar bônus": a Lina aparece **antes** da carteira.
 5. Laboratório: o [cartório](lab/cartorio/README.md) mostra o sistema que grava na cadeia "escrevendo a mentira" e a correção; o [relatório](lab/RELATORIO.md) tem as 11 falhas com prova e correção. No [CI](https://github.com/gabrielmorass/mineirinhos/actions), o job `laboratorio` mostra os testes falhando no original e passando no corrigido.

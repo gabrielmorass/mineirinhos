@@ -10,20 +10,20 @@ Para copiar e colar em hacklabglina.com/times → **Meu projeto**. Prazo: **sext
 | Link para o repositório público | https://github.com/gabrielmorass/mineirinhos |
 | Link da solução | https://gabrielmorass.github.io/mineirinhos/ |
 
-## Resumo do projeto (1.477 de 1.500 caracteres)
+## Resumo do projeto (1.481 de 1.500 caracteres)
 
 ```text
 Golpista não precisa invadir nada: basta parecer oficial. E na carteira cripto a pessoa assina uma permissão sem saber que está entregando tudo. Nossa resposta tem três camadas.
 
-1) Registro assinado: a empresa lista seus sites, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519. Só ele diz "oficial". O investidor cola um link, carteira, perfil ou mensagem na página "Isto é oficial?" ou na extensão e tem a resposta em segundos. Se a assinatura falhar ou o registro vencer, a resposta é "não consigo confirmar", nunca um selo.
+1) Registro assinado: a empresa lista sites, carteiras, perfis e códigos de comunicado num registro assinado com Ed25519. Só ele diz "oficial". O investidor cola um link, e-mail, carteira ou mensagem na página "Isto é oficial?" ou na extensão e tem a resposta em segundos. Assinatura inválida ou registro vencido: "não consigo confirmar", nunca um selo.
 
-2) Heurísticas: desconfiam do resto. Domínio que imita o oficial, truque do @ na URL, perfil falso, pedido de código ou de frase de recuperação, urgência com Pix. Graduam o risco, mas nunca dizem "oficial".
+2) Heurísticas: desconfiam do resto e explicam o porquê. Domínio que imita o oficial (apontando a letra trocada), taxa para liberar saque, pedido de AnyDesk, jargão técnico usado como pretexto ("pentest", "Banco Central") e e-mail com remetente falsificado, lendo o DMARC do "Mostrar original". Graduam o risco, nunca dizem "oficial".
 
-3) Lina na carteira: antes de a carteira abrir, a extensão decodifica o pedido de assinatura e a Lina explica em português o que sai, para quem e com que risco. Barra aprovação ilimitada, setApprovalForAll, Permit e assinatura cega.
+3) Lina na carteira: antes de a carteira abrir, a extensão decodifica o pedido e a Lina explica em português o que sai, para quem, com que risco e como fica o saldo depois.
 
-No laboratório, montado por nós, corrigimos 11 falhas em dois sistemas: um cartório nosso, que grava comunicados numa cadeia de teste e, sem login, aceitava gravar um comunicado oficial falso (a "mentira"), e o OWASP Juice Shop (admin sem senha, contas vazadas, segredos no código). Cada teste falha no original e passa no corrigido.
+No laboratório, montado por nós, corrigimos 11 falhas em dois sistemas: um cartório nosso, que grava comunicados numa cadeia de teste e, sem login, aceitava gravar um comunicado falso (a "mentira"), e o OWASP Juice Shop. Cada teste falha no original e passa no corrigido.
 
-Medimos os erros também: nenhum golpe passou como seguro nos casos testados. Inclui protocolo do investidor e roteiro de resposta em 30 minutos.
+Validação cega: mensagens reais de golpe, coletadas por quem não viu as regras; publicamos acertos e erros. Inclui protocolo do investidor e resposta em 30 minutos.
 ```
 
 ## Detalhes do projeto
@@ -37,6 +37,7 @@ COMO TESTAR EM 2 MINUTOS (sem login, sem instalar nada)
 1. Abra https://gabrielmorass.github.io/mineirinhos/
 2. Clique em "Site oficial" (verde) e em "Site imitando" (vermelho, com o motivo).
 3. Clique em "Falso assessor": a mensagem inteira é analisada.
+   Depois, em "E-mail com remetente falsificado": a página lê o DMARC do "Mostrar original" e mostra que o remetente foi falsificado.
 4. Na seção "Antes de assinar", clique em "Aprovação ilimitada" e em "Depósito de 50 USDC na Lina": a Lina explica cada pedido.
 Com a extensão instalada (repositório → extension/dist), a dapp de demonstração mostra a Lina aparecendo ANTES da carteira: https://gabrielmorass.github.io/mineirinhos/dapp-demo.html
 Todos os dados são fictícios (domínios .example, carteiras de teste).
@@ -47,6 +48,7 @@ Médio: serviço que responde "oficial" ou "não reconhecido" contra um registro
 Difícil (parte): teste de sobrecarga com o serviço de pé e alerta de incidente por webhook (cartório), decodificação de transações com risco baixo/atenção/perigo e resumo da Lina, simulação do antes e depois na carteira (saldo e permissões lidos da rede; aviso quando a transação falharia), interceptação antes da carteira, heurísticas contra phishing e testes contra falsos positivos.
 
 VALIDAÇÃO
+- Validação cega: [preencher com o resultado de validacao/RESULTADO.md: golpes reais pegos e alarmes falsos, só itens literais].
 - Verificação + heurísticas: 70 casos (28 legítimos, 42 golpes, incluindo engenharia social com jargão técnico, como falso pentest, falsa auditoria TPRM e falso captcha, e e-mails com remetente falsificado, lidos pelo DMARC do "Mostrar original"): 0 falso positivo, 0 falso negativo.
 - Carteira: 21 pedidos (9 legítimos, 12 golpes): 1 falso positivo assumido (transferência para um amigo pede para conferir o endereço), 0 falso negativo.
 - Extensão num Chrome real (npm run e2e): a tela da Lina aparece antes da carteira; cancelar devolve ao site a recusa padrão (4001).

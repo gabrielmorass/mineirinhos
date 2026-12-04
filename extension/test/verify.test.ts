@@ -74,6 +74,43 @@ describe('selo no ícone', () => {
   });
 });
 
+describe('popup: site comum não fica amarelo', () => {
+  it('site comum (fora do registro, sem nenhum sinal) usa o cartão neutro', async () => {
+    const { ehSiteComum } = await import('../src/core/badge.ts');
+    for (const u of ['https://www.wikipedia.org', 'https://github.com/x', 'https://www.google.com']) {
+      expect(ehSiteComum(verify(u, reg)), u).toBe(true);
+    }
+  });
+
+  it('oficial, revogado ou com qualquer sinal continua com o cartão de risco', async () => {
+    const { ehSiteComum } = await import('../src/core/badge.ts');
+    for (const u of ['https://lina-demo.example', 'https://lina-promo.example', 'https://bit.ly/x', 'https://lina-dem0.example', 'https://suporte-lina.com']) {
+      expect(ehSiteComum(verify(u, reg)), u).toBe(false);
+    }
+    expect(ehSiteComum(verify('Oi, tudo bem?', reg))).toBe(false); // só vale para endereço
+  });
+});
+
+describe('cor do cartão: verde só para o oficial', () => {
+  it('oficial é verde; não reconhecido sem sinais é neutro; atenção e perigo mantêm a cor', async () => {
+    const { corDoCartao } = await import('../src/core/badge.ts');
+    expect(corDoCartao(verify('https://lina-demo.example', reg)).risco).toBe('baixo');
+    expect(corDoCartao(verify('Oi! A reunião de amanhã ficou para as 15h.', reg))).toEqual({ risco: 'neutro', rotulo: 'Sem sinais conhecidos' });
+    expect(corDoCartao(verify('https://bit.ly/x', reg)).risco).toBe('atencao');
+    expect(corDoCartao(verify('https://lina-dem0.example', reg)).risco).toBe('perigo');
+  });
+});
+
+describe('mensagem sem sinais', () => {
+  it('não diz "sem sinais de golpe" (que soa como "pode confiar"): diz que não prova nada e lembra o que a Lina nunca pede', () => {
+    const v = verify('Oi! A reunião de amanhã ficou para as 15h.', reg);
+    expect(v.risk).toBe('baixo');
+    expect(v.message).not.toMatch(/não encontrei sinais de golpe/i);
+    expect(v.message).toContain('não prova');
+    expect(v.message).toContain('nunca pede');
+  });
+});
+
 describe('faixa de aviso dentro da página', () => {
   it('aparece só em endereço de perigo: imitação, revogado e truque do @', async () => {
     const { deveAvisarNaPagina } = await import('../src/core/badge.ts');

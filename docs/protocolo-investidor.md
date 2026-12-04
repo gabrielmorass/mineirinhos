@@ -13,7 +13,8 @@ Recebeu um link, uma carteira, um perfil, um áudio ou um comunicado em nome da 
 | Resposta | O que significa | O que fazer |
 | --- | --- | --- |
 | **Oficial** (verde) | O item está no registro da Lina, assinado digitalmente pela empresa | Pode seguir. Em carteiras, confira o endereço inteiro antes de enviar |
-| **Não reconhecido · atenção** (amarelo) | Não está no registro e tem algum sinal estranho | Não aja ainda. Confira cada link e código, ou fale com a Lina pelos canais oficiais |
+| **Não reconhecido · atenção** (amarelo) | Não está no registro. Se houver algo estranho, o motivo aparece embaixo | Não aja ainda. Se disseram que é da Lina, não é: confira pelos canais oficiais |
+| **Não é da Lina** (cinza, só no popup) | Um site comum, aberto na navegação, sem nenhum sinal | Nada a fazer. Só não digite dados da Lina ali |
 | **Não reconhecido · perigo** (vermelho) | Não está no registro e tem sinais fortes de golpe | Não clique, não pague, não passe códigos. Feche e, se puder, reporte |
 | **Desativado / cancelado** (vermelho) | Já foi da Lina, mas foi revogado | Não use mais. Desconsidere as instruções |
 

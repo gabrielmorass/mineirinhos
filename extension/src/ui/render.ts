@@ -1,3 +1,4 @@
+import { corDoCartao } from '../core/badge.ts';
 import type { Registry } from '../core/registry.ts';
 import type { Verdict } from '../core/verify.ts';
 import type { WalletVerdict } from '../core/wallet/analyze.ts';
@@ -43,10 +44,11 @@ export function renderVerdict(v: Verdict, opts: RenderOptions = {}): HTMLElement
   const { compact = false, registry } = opts;
   const card = el('div', compact ? 'card compact' : 'card');
   card.dataset.status = v.status;
-  card.dataset.risk = v.risk;
+  const cor = corDoCartao(v);
+  card.dataset.risk = cor.risco;
 
   const head = el('div', 'card-head');
-  head.append(el('span', 'pill status', STATUS_LABEL[v.status]), el('span', 'pill risk', RISK_LABEL[v.risk]));
+  head.append(el('span', 'pill status', STATUS_LABEL[v.status]), el('span', 'pill risk', cor.rotulo));
   card.append(head);
 
   card.append(el('p', 'card-title', compact ? `${v.title}: ${v.input}` : v.title));
@@ -68,6 +70,23 @@ export function renderVerdict(v: Verdict, opts: RenderOptions = {}): HTMLElement
   if (!compact && v.status === 'oficial' && registry) {
     card.append(el('p', 'card-registry', registryLine(registry)));
   }
+  return card;
+}
+
+/** Popup, "Este site", num site comum: neutro, sem amarelo. Quem só está navegando não precisa de alerta. */
+export function renderSiteComum(v: Verdict): HTMLElement {
+  const card = el('div', 'card');
+  card.dataset.risk = 'neutro';
+  const head = el('div', 'card-head');
+  head.append(el('span', 'pill', 'Não é da Lina'));
+  card.append(head, el('p', 'card-title', 'Este site não é da Lina'));
+  const msg = el('p', 'card-msg');
+  msg.append(
+    el('strong', undefined, 'Lina: '),
+    document.createTextNode('Tudo bem se você não esperava que fosse. Mas, se alguém disse que este site é da Lina, não é: não digite senha, código nem a frase da sua carteira aqui.'),
+  );
+  card.append(msg);
+  card.title = v.input;
   return card;
 }
 

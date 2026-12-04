@@ -378,7 +378,7 @@ function verifyText(raw: string, original: string, registry: Registry): Verdict 
   } else if (officialCode) {
     message = 'Os itens desta mensagem conferem com o registro oficial. Compare o texto com o resumo do comunicado.';
   } else {
-    message = 'Não encontrei sinais de golpe. Ainda assim, uma mensagem não se prova sozinha: confira links, carteiras e códigos.';
+    message = `Não achei sinais conhecidos de golpe, mas isso não prova que a mensagem é da ${marca}. A ${marca} nunca pede senha, código, frase de recuperação ou Pix por mensagem: se pedir, é golpe.`;
   }
 
   return {

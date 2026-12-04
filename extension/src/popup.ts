@@ -1,6 +1,7 @@
 import type { Verdict } from './core/verify.ts';
 import type { Message, RegistryInfo, Response } from './messages.ts';
-import { el, registryLine, renderVerdict } from './ui/render.ts';
+import { ehSiteComum } from './core/badge.ts';
+import { el, registryLine, renderSiteComum, renderVerdict } from './ui/render.ts';
 
 // Todo texto entra via textContent: nada vindo de fora é interpretado como HTML.
 
@@ -14,11 +15,14 @@ function show(target: HTMLElement, content: HTMLElement | string): void {
   target.replaceChildren(typeof content === 'string' ? el('p', 'muted', content) : content);
 }
 
-async function verifyInto(target: HTMLElement, input: string): Promise<void> {
+async function verifyInto(target: HTMLElement, input: string, esteSite = false): Promise<void> {
   show(target, 'Verificando…');
   try {
     const res = await send({ type: 'verify', input });
-    if (res.ok && 'verdict' in res) show(target, renderVerdict(res.verdict, { registry: registryInfo }));
+    if (res.ok && 'verdict' in res) {
+      const v = res.verdict;
+      show(target, esteSite && ehSiteComum(v) ? renderSiteComum(v) : renderVerdict(v, { registry: registryInfo }));
+    }
     else show(target, `Não consegui verificar: ${res.ok ? 'resposta inesperada' : res.error}`);
   } catch (err) {
     show(target, `Não consegui verificar: ${String(err)}`);
@@ -43,7 +47,7 @@ async function init(): Promise<void> {
   }
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.url && /^https?:/i.test(tab.url)) await verifyInto(siteResult, tab.url);
+  if (tab?.url && /^https?:/i.test(tab.url)) await verifyInto(siteResult, tab.url, true);
   else show(siteResult, 'Abra um site para ver se ele é oficial.');
 
   const { lastCheck } = (await chrome.storage.session.get('lastCheck')) as {

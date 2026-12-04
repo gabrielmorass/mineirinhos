@@ -30,3 +30,21 @@ export function badgeFor(v: Verdict): Badge {
 export function deveAvisarNaPagina(v: Verdict): boolean {
   return v.kind === 'url' && v.status !== 'oficial' && v.risk === 'perigo';
 }
+
+/**
+ * Popup, "Este site": um site comum (fora do registro, sem nenhum sinal) não é motivo de alerta para quem só está
+ * navegando. Ele ganha um cartão neutro ("não é da Lina"), não o amarelo. Se tudo fica amarelo, a pessoa aprende a
+ * ignorar o amarelo, e o vermelho perde força.
+ */
+export function ehSiteComum(v: Verdict): boolean {
+  return v.kind === 'url' && v.status === 'nao_reconhecido' && v.signals.length === 0;
+}
+
+/**
+ * Cor do cartão do veredito. Verde é só para o que está no registro assinado: um item não reconhecido e sem sinais
+ * fica neutro ("sem sinais conhecidos"), porque verde ao lado de "isso não prova que é da Lina" soa como "pode confiar".
+ */
+export function corDoCartao(v: Verdict): { risco: Verdict['risk'] | 'neutro'; rotulo: string } {
+  if (v.status === 'nao_reconhecido' && v.risk === 'baixo') return { risco: 'neutro', rotulo: 'Sem sinais conhecidos' };
+  return { risco: v.risk, rotulo: { baixo: 'Risco baixo', atencao: 'Atenção', perigo: 'Perigo' }[v.risk] };
+}

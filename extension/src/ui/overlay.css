@@ -40,11 +40,13 @@
 .card[data-risk="baixo"] { border-left-color: var(--ok); background: var(--ok-bg); }
 .card[data-risk="atencao"] { border-left-color: var(--warn); background: var(--warn-bg); }
 .card[data-risk="perigo"] { border-left-color: var(--bad); background: var(--bad-bg); }
+.card[data-risk="neutro"] { border-left-color: var(--line); background: transparent; }
 .card-head { display: flex; gap: 6px; margin-bottom: 6px; }
 .pill { font-size: 12px; font-weight: 600; padding: 1px 10px; border-radius: 999px; border: 1px solid currentColor; }
 .card[data-risk="baixo"] .pill { color: var(--ok); }
 .card[data-risk="atencao"] .pill { color: var(--warn); }
 .card[data-risk="perigo"] .pill { color: var(--bad); }
+.card[data-risk="neutro"] .pill { color: var(--muted); }
 .pill.method { color: var(--muted) !important; font-family: ui-monospace, Consolas, monospace; font-weight: 500; }
 .card-title { font-weight: 700; font-size: 17px; margin: 2px 0; }
 .card-msg { margin: 6px 0 0; }

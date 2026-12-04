@@ -44,6 +44,17 @@ const DE_OUTRA_EMPRESA = new Set([
   'bit.ly', 'github.io', 'vercel.app', 'netlify.app', 'pages.dev', 'web.app', 'firebaseapp.com', 'blogspot.com', 'wixsite.com',
 ]);
 
+/**
+ * Uma configuração recebida por link pode ter sido montada à mão, sem passar pelo formulário: a assinatura confere
+ * (quem montou assinou), mas o conteúdo precisa ser conferido de novo. Domínio de outra empresa é recusado.
+ * (Sufixo como "com.br" já é recusado pelo próprio registro.)
+ */
+export function problemasDaConfiguracaoRecebida(reg: Registry): string[] {
+  return reg.entries
+    .filter((e) => e.type === 'domain' && e.status === 'active' && DE_OUTRA_EMPRESA.has(splitHost(e.value).registrable))
+    .map((e) => `"${e.value}" é de outra empresa: com ele na lista, tudo o que passa por ${splitHost(e.value).registrable} pareceria oficial.`);
+}
+
 export function montarPayload(f: FormularioRegistro, agora: Date = new Date()): RegistryPayload {
   const problemas: string[] = [];
   const empresa = f.empresa.trim().replace(/\s+/g, ' ');

@@ -1,4 +1,5 @@
 import { base64ToBytes, canonicalize } from './canonical.ts';
+import { ehSufixoPublico } from './heuristics.ts';
 
 /**
  * Registro oficial assinado (camada 1).
@@ -81,6 +82,9 @@ export function validatePayload(x: unknown): RegistryPayload {
     if (!isIsoDate(e.since)) throw new Error(`${where}: since inválido`);
     if (e.status === 'revoked' && !isIsoDate(e.revokedAt)) throw new Error(`${where}: revogada sem revokedAt`);
     if (e.type === 'domain' && !DOMAIN_RE.test(e.value)) throw new Error(`${where}: domínio inválido`);
+    if (e.type === 'domain' && ehSufixoPublico(e.value)) {
+      throw new Error(`${where}: "${e.value}" é um sufixo (como com.br), não o site de alguém: marcaria como oficial todo site embaixo dele`);
+    }
     if (e.type === 'wallet' && !WALLET_RE.test(e.value)) throw new Error(`${where}: carteira inválida`);
     if (e.type === 'message' && !MESSAGE_CODE_RE.test(e.value)) throw new Error(`${where}: código inválido`);
     if (e.type === 'profile' && !PROFILE_RE.test(e.value)) throw new Error(`${where}: perfil inválido`);

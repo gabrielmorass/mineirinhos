@@ -10,6 +10,7 @@ import {
   formularioDe,
   impressaoDigital,
   montarPayload,
+  problemasDaConfiguracaoRecebida,
   type FormularioRegistro,
 } from './core/meuRegistro.ts';
 import { verify } from './core/verify.ts';
@@ -134,7 +135,7 @@ const CHAVE_LOCAL = 'mineirinhos:meu-registro';
 const EXEMPLO_FORMULARIO: FormularioRegistro = {
   empresa: 'Banco Azul',
   artigo: 'o',
-  sites: 'bancoazul.com.br\nbancoazul.app',
+  sites: 'bancoazul.example',
   carteiras: '0x8ba1f109551bd432803012645ac136ddd64dba72',
   perfis: 'instagram.com/bancoazul',
 };
@@ -407,6 +408,9 @@ async function init(): Promise<void> {
         `Esta configuração não pode ser usada: ${r?.reason === 'registro expirado' ? 'ela venceu. Peça a versão atual para quem mandou.' : 'a assinatura não confere, ou seja, alguém mexeu nela depois de assinada. Não use e avise quem mandou.'}`,
       );
     }
+    // A assinatura só prova que ninguém mexeu depois; o conteúdo pode ter sido montado à mão por um golpista.
+    const problemas = problemasDaConfiguracaoRecebida(r.registry);
+    if (problemas.length > 0) return mostrarErroDoLink(`Esta configuração foi recusada: ${problemas.join(' ')} Não use e avise quem mandou.`);
     document.getElementById('i-ok')!.hidden = false;
     document.getElementById('i-erro')!.hidden = true;
     document.getElementById('i-nome')!.textContent = r.registry.nome;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adulterar, assinar, codificarLink, decodificarLink, ErroDoFormulario, exemplosDoRegistro, formularioDe, impressaoDigital, montarPayload, type FormularioRegistro } from '../src/core/meuRegistro.ts';
+import { adulterar, assinar, codificarLink, decodificarLink, ErroDoFormulario, exemplosDoRegistro, formularioDe, impressaoDigital, montarPayload, problemasDaConfiguracaoRecebida, type FormularioRegistro } from '../src/core/meuRegistro.ts';
 import { REGISTRY_PUBLIC_KEY } from '../src/core/publicKey.ts';
 import { verifySignedRegistry } from '../src/core/registry.ts';
 import { verify } from '../src/core/verify.ts';
@@ -150,5 +150,38 @@ describe('quem recebe o link vê a configuração no formulário', () => {
     expect(f).toMatchObject({ empresa: 'Banco Azul', artigo: 'o' });
     const original = montarPayload(BANCO_AZUL, AGORA).entries.map((e) => [e.type, e.value]);
     expect(montarPayload(f, AGORA).entries.map((e) => [e.type, e.value])).toEqual(original);
+  });
+});
+
+describe('configuração recebida montada à mão (sem passar pelo formulário)', () => {
+  const montadaAMao = (dominios: string[]) => ({
+    version: 1 as const,
+    issuer: 'Empresa Falsa (teste)',
+    issuedAt: AGORA.toISOString(),
+    expiresAt: new Date(AGORA.getTime() + 86_400_000).toISOString(),
+    entries: dominios.map((value) => ({ type: 'domain' as const, value, label: 'Site oficial', status: 'active' as const, since: AGORA.toISOString(), includeSubdomains: true })),
+  });
+
+  it('sufixo público (com.br, co.uk, gov.br) nunca é oficial: a assinatura até confere, mas o registro é recusado', async () => {
+    for (const sufixo of ['com.br', 'co.uk', 'gov.br', 'net.br', 'com.au']) {
+      const { doc, chavePublica } = await assinar(montadaAMao(['empresa.example', sufixo]));
+      const r = await verifySignedRegistry(doc, chavePublica, AGORA);
+      expect(r.ok, sufixo).toBe(false);
+      expect(r.ok ? '' : r.reason, sufixo).toMatch(/sufixo/);
+    }
+  });
+
+  it('domínio de outra empresa é apontado como problema, e nada vira oficial por ele', async () => {
+    const { doc, chavePublica } = await assinar(montadaAMao(['empresa.example', 'gmail.com', 'accounts.google.com', 'usuario.github.io']));
+    const r = await verifySignedRegistry(doc, chavePublica, AGORA);
+    if (!r.ok) throw new Error(r.reason);
+    const problemas = problemasDaConfiguracaoRecebida(r.registry);
+    expect(problemas).toHaveLength(3);
+    expect(problemas.join(' ')).toMatch(/gmail\.com/);
+    expect(problemasDaConfiguracaoRecebida((await registroPronto()).registry)).toEqual([]);
+  });
+
+  it('o formulário usa a mesma regra', () => {
+    expect(() => montarPayload({ ...BANCO_AZUL, sites: 'com.br' }, AGORA)).toThrow(ErroDoFormulario);
   });
 });

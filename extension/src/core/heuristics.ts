@@ -28,6 +28,24 @@ export function sortSignals(signals: Signal[]): Signal[] {
 
 const TWO_LEVEL_SUFFIXES = new Set(['com.br', 'net.br', 'org.br', 'gov.br', 'edu.br', 'app.br', 'blog.br', 'co.uk', 'com.au']);
 
+/** Segundo nível genérico de país: "com.br", "gov.br", "co.uk", "com.au"... */
+const SEGUNDO_NIVEL_GENERICO = new Set([
+  'com', 'net', 'org', 'gov', 'edu', 'co', 'ac', 'mil', 'nom', 'adv', 'eng', 'med', 'ind', 'tv', 'art', 'blog', 'app', 'eco',
+  'inf', 'srv', 'tur', 'emp', 'arq', 'jor', 'psi', 'rec', 'tmp', 'etc', 'esp', 'ong', 'leg', 'jus', 'mp', 'def',
+]);
+
+/**
+ * Sufixo onde cada um registra o próprio site ("com.br", "co.uk", "gov.br"), e não o site de alguém.
+ * Marcar um sufixo como oficial tornaria oficial todo site embaixo dele: nenhum registro pode fazer isso.
+ */
+export function ehSufixoPublico(host: string): boolean {
+  const h = host.toLowerCase().replace(/\.$/, '');
+  const labels = h.split('.');
+  if (labels.length < 2) return true;
+  if (TWO_LEVEL_SUFFIXES.has(h)) return true;
+  return labels.length === 2 && (labels[1] ?? '').length === 2 && SEGUNDO_NIVEL_GENERICO.has(labels[0] ?? '');
+}
+
 /** "app.lina-demo.com.br" → { registrable: "lina-demo.com.br", base: "lina-demo", subLabels: ["app"] } */
 export function splitHost(host: string): { registrable: string; base: string; subLabels: string[] } {
   const labels = host.toLowerCase().replace(/\.$/, '').split('.');

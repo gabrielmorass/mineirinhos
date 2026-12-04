@@ -143,6 +143,8 @@ try {
   conferir('aprovação ilimitada: a "carteira" ainda não foi chamada', (await ultimoLog()) === '');
   const t1 = await dadosDaTela();
   conferir('aprovação ilimitada: perigo, com o antes e depois lido da carteira', t1?.risco === 'perigo' && t1.efeitos >= 1, JSON.stringify(t1));
+  const motivosT1 = await avaliar(`document.querySelector('mineirinhos-lina')?.dataset.motivos ?? ''`);
+  conferir('aprovação ilimitada: a carteira do golpista é nova, sem nenhuma transação, e a Lina avisa', motivosT1.split(',').includes('endereco-sem-historico'), motivosT1);
   await print('e2e-1-aprovacao-ilimitada.png');
   await tecla('Escape', 'Escape', 27);
   await esperar(500);

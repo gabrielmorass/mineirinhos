@@ -56,6 +56,7 @@ function mostrarTela(v: WalletVerdict | null): Promise<Decisao> {
     // Para testes automatizados (o conteúdo fica fechado no shadow root): risco e quantos efeitos foram simulados.
     host.dataset.risco = v?.risk ?? 'desconhecido';
     host.dataset.efeitos = String(v?.efeitos.length ?? 0);
+    host.dataset.motivos = (v?.reasons ?? []).map((r) => r.id).join(',');
     const root = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
     style.textContent = overlayCss;

@@ -3,6 +3,7 @@ import { analyzeText } from '../heuristics.ts';
 import type { Registry, RegistryEntry } from '../registry.ts';
 import { verify } from '../verify.ts';
 import { arg, decodeCall, isHex, MAX_UINT256, parseQuantity, type DecodedCall } from './abi.ts';
+import { sinalDeHistorico } from './historico.ts';
 import { calcularEfeitos, type Efeito, type EstadoSimulado } from './simulate.ts';
 import { findToken, formatUnits, PERMIT2_ADDRESS, type KnownToken } from './tokens.ts';
 
@@ -451,6 +452,13 @@ export function analyzeWalletRequest(req: WalletRequest, registry: Registry): Wa
     falaFinal = `${summary.replace(/\s*Tudo certo\.$/, '')} Mas a simulação na rede indica que ela falharia: confira antes de continuar.`;
     reasons.push({ id: 'simulacao-falharia', risk: 'atencao', reason: `A simulação na rede indica que esta transação falharia (${sim.motivo}). Você pagaria a taxa à toa.` });
     riscoFinal = maxRisk(risk, 'atencao');
+  }
+  // Endereço sem histórico: lido pela carteira da pessoa, só sobe o risco.
+  const historico = sinalDeHistorico(req.method, req.params, validarEstado(req.estado)?.respostas ?? {}, registry);
+  if (historico) {
+    reasons.push(historico);
+    riscoFinal = maxRisk(riscoFinal, historico.risk);
+    falaFinal = `${falaFinal.replace(/\s*Tudo certo\.$/, '')} Mas quem vai receber é uma carteira nova, sem nenhuma transação: confira de quem é antes de continuar.`;
   }
   const enderecos = JSON.stringify(req.params ?? null).match(/0x[0-9a-fA-F]{40}/g) ?? [];
   const reconheceOficial = origin.official || enderecos.some((a) => registry.findWallet(a)?.status === 'active');

@@ -20,6 +20,12 @@ type Req = { method: string; params?: unknown };
     if (method === 'eth_chainId') return '0xaa36a7';
     if (method === 'eth_getBalance') return '0x' + (10n ** 18n).toString(16); // 1 ETH
     if (method === 'eth_call') return lerOuSimular(params);
+    // Histórico de um endereço: o golpista usa uma carteira nova (nunca fez transação); a da Lina tem histórico.
+    if (method === 'eth_getTransactionCount') {
+      const quem = String((params as unknown[] | undefined)?.[0] ?? '').toLowerCase();
+      return quem === GOLPISTA ? '0x0' : '0x2a';
+    }
+    if (method === 'eth_getCode') return '0x';
     return '0x' + 'f'.repeat(64); // "assinatura" de mentira
   },
 };

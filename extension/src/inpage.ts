@@ -1,4 +1,5 @@
 import { abrirCanal, enviar, EVENTO_PEDIDO, EVENTO_RESPOSTA, ouvir } from './canal.ts';
+import { leiturasDeHistorico } from './core/wallet/historico.ts';
 import { planejarSimulacao, type EstadoSimulado } from './core/wallet/simulate.ts';
 import { jaProtegido, protegerProvider, type Decisao, type Eip1193 } from './inpage/wrap.ts';
 
@@ -26,10 +27,11 @@ function comTempo<T>(p: Promise<T>, ms: number): Promise<T> {
 async function lerEstado(method: string, params: unknown, consultar: Eip1193['request']): Promise<EstadoSimulado> {
   const respostas: Record<string, string> = {};
   const plano = planejarSimulacao(method, params);
-  const tarefas = plano.leituras.map(async (l) => {
+  const tarefas = [...plano.leituras, ...leiturasDeHistorico(method, params)].map(async (l) => {
     try {
       const r = await comTempo(consultar({ method: l.metodo, params: l.params }), ESPERA_LEITURA_MS);
-      if (typeof r === 'string') respostas[l.id] = r;
+      // O código de um contrato é enorme: para o histórico basta saber se existe.
+      if (typeof r === 'string') respostas[l.id] = l.id === 'historico:codigo' ? (/^0x0*$/.test(r) ? '0x' : '0x1') : r;
     } catch {
       // sem resposta: este efeito não aparece
     }

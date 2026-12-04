@@ -11,7 +11,7 @@ import { findToken, formatUnits, type KnownToken } from './tokens.ts';
 /** Leitura na rede. `data` é a calldata de um eth_call (ou vazio para saldo de ETH). */
 export interface Leitura {
   id: string;
-  metodo: 'eth_call' | 'eth_getBalance';
+  metodo: 'eth_call' | 'eth_getBalance' | 'eth_getTransactionCount' | 'eth_getCode';
   params: unknown[];
 }
 

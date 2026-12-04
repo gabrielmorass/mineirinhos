@@ -14,7 +14,8 @@
     "sign": "node scripts/sign-registry.ts",
     "icons": "node scripts/icons.ts",
     "e2e": "node scripts/e2e-carteira.mjs",
-    "validacao": "node scripts/validacao-cega.ts"
+    "validacao": "node scripts/validacao-cega.ts",
+    "validacao:fontes": "node scripts/validacao/conferir-fontes.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

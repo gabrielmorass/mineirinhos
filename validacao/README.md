@@ -40,6 +40,19 @@ Precisa de Node.js 24 (no Node 22, use `node --experimental-strip-types scripts/
 
 ## Registro
 
-- Coleta: Gemini, em 04/12/2026, com o prompt desta pasta.
-- Conferência das fontes: _(time: quem conferiu e quantos itens)_.
-- Itens retirados antes da medição: _(nenhum, ou a lista com o motivo)_.
+### Coleta
+Gemini, em 04/12/2026, com o prompt desta pasta: 100 itens (60 golpes, 40 legítimas), 13 categorias de golpe, nenhum item com mais de 5 por fonte, nenhuma duplicata, nenhuma menção à Lina. SHA-256 de `conjunto-cego.jsonl`: `79dd65c84fd8cd92…`.
+
+**Limites do conjunto, registrados antes da medição:**
+- só **24 itens são literais** (12 golpes, 12 legítimas); os outros 76 foram reconstruídos a partir de descrições;
+- só **6 dos 60 golpes têm link** (o prompt pedia 15): as matérias costumam apagar os links;
+- vários golpes literais são só a **primeira mensagem** do golpe, sem o pedido (ex.: "Oi, mãe! Esse é meu número novo, pode salvar"). São reais, mas nenhum detector de texto tem como saber que é golpe só por elas;
+- 45 itens sem data de publicação da fonte.
+
+### Conferência das fontes (antes da medição)
+1. **Todas as 94 URLs de fonte existem**: nenhuma deu 404. 75 abrem normalmente; 16 dão 403 (Reclame Aqui e Vivo bloqueiam acesso automático); 3 não responderam a tempo.
+2. **Itens literais conferidos automaticamente** (`npm run validacao:fontes`): o script baixa a fonte e procura trechos de 5 palavras da mensagem no texto da página. **15 dos 24 literais foram encontrados** (89% a 100% dos trechos).
+3. **Conferência à mão** dos 9 literais que o script não conseguiu ler: _(time: G001, G002, G008, G030, G031, L027, L039 em sites que bloqueiam acesso automático; L026 e L033 em páginas montadas por JavaScript. Para cada um, anotar "confere" ou "não confere")_.
+
+### Itens retirados antes da medição
+_(nenhum, ou a lista com o motivo; decidido ANTES de rodar `npm run validacao`)_

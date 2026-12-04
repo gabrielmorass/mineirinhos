@@ -93,3 +93,15 @@ Depois, o ruído do amarelo: link para o site de uma marca conhecida (exceto ond
 **O "depois" não é medição cega:** as regras foram corrigidas olhando para este conjunto ([RESULTADO-desenvolvimento.md](RESULTADO-desenvolvimento.md)). Ele também conta o `[LINK]` omitido pela fonte como um link desconhecido, o que a primeira medição não fazia. O número que vale é o do segundo conjunto cego.
 
 **Daqui em diante, este conjunto vira conjunto de desenvolvimento:** as correções são feitas olhando para ele, então ele não serve mais para provar nada sozinho. A nova medição honesta usa um **segundo conjunto cego**, coletado depois das correções, de fontes diferentes ([prompt-gemini-2.md](prompt-gemini-2.md)).
+
+### Segundo conjunto, tentativa 1: descartada
+
+Coletada pelo Gemini em 04/12/2026 com a primeira versão de [prompt-gemini-2.md](prompt-gemini-2.md). **Descartada na auditoria, antes de qualquer medição** (a ferramenta não rodou sobre ela). Arquivos em [descartado/](descartado/).
+
+- **39 das 90 URLs de fonte respondem 404** (página inexistente), quase todas com caminho de matéria específica (data e título no endereço). Controle: endereços reais dos mesmos sites (g1, TechTudo, UOL, blog do Nubank, Agência Brasil) respondem 200 no mesmo teste. Outras 23 bloqueiam acesso automático (403).
+- **Nenhum item literal** (o prompt pedia pelo menos 45). Várias "transcrições" trazem marcadores como `0800-XXX-XXXX`.
+- **As 40 legítimas citam páginas iniciais ou centrais de ajuda** (`amazon.com.br/`, `voegol.com.br/`, `faq.whatsapp.com/`), onde a mensagem citada não poderia estar.
+- Uma fonte diferente para cada um dos 90 itens, padrão incomum numa pesquisa real.
+
+Conclusão: as mensagens não têm origem verificável e não servem como medição cega. O prompt foi endurecido (versão 2): modo Deep Research obrigatório, menos itens aceitos, página inicial proibida como fonte e um `trecho_da_fonte` copiado da página, que `npm run validacao:fontes` procura automaticamente.
+

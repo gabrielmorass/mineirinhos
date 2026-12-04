@@ -2,12 +2,14 @@
 
 Usado depois das correções feitas a partir do primeiro conjunto, para uma medição honesta de novo. Mesmas regras do [primeiro prompt](prompt-gemini.md), com três mudanças: fontes diferentes das já usadas, mais transcrições literais e os links e remetentes preservados sempre que a fonte mostrar.
 
+**Versão 2 do prompt.** A primeira tentativa com este prompt foi descartada sem medição (ver [README](README.md#segundo-conjunto-tentativa-1-descartada)): 39 das 90 fontes não existiam. Esta versão exige o modo Deep Research ligado, aceita entregar menos itens, proíbe página inicial como fonte e pede um trecho copiado da página (`trecho_da_fonte`) para a conferência automática.
+
 ````text
-Você é um pesquisador de segurança montando um SEGUNDO conjunto de TESTE CEGO para avaliar um detector de golpes em português do Brasil. Use pesquisa na web (Deep Research). Qualidade e veracidade importam mais do que quantidade.
+Você é um pesquisador de segurança montando um SEGUNDO conjunto de TESTE CEGO para avaliar um detector de golpes em português do Brasil. Use pesquisa na web (Deep Research): cada item precisa vir de uma página que você ABRIU nesta pesquisa. Qualidade e veracidade importam mais do que quantidade: 30 itens verificáveis valem mais que 90 duvidosos. Se não achar o suficiente, entregue menos e diga quantos faltaram.
 
 ## O que coletar
-- 50 mensagens de GOLPE reais enviadas a pessoas no Brasil entre 2023 e 2026, em pelo menos 8 categorias (máximo de 8 por categoria): falsa central do banco, falso parente/"troquei de número", falso investimento/cripto, falso airdrop ou "conecte sua carteira", pedido de frase de recuperação, falsa entrega/taxa alfandegária, falsa Receita/gov.br/multa/CNH, falso emprego/tarefa paga, taxa para liberar saque/prêmio, acesso remoto, falso captcha, phishing por e-mail.
-- 40 mensagens LEGÍTIMAS reais, das quais pelo menos 20 "parecem golpe": alerta real de compra suspeita, código de verificação, aviso de login novo, cobrança verdadeira, aviso real de órgão público, pedido de verificação de identidade pelo app oficial, promoção legítima com urgência.
+- Até 50 mensagens de GOLPE reais enviadas a pessoas no Brasil entre 2023 e 2026, em pelo menos 8 categorias (máximo de 8 por categoria): falsa central do banco, falso parente/"troquei de número", falso investimento/cripto, falso airdrop ou "conecte sua carteira", pedido de frase de recuperação, falsa entrega/taxa alfandegária, falsa Receita/gov.br/multa/CNH, falso emprego/tarefa paga, taxa para liberar saque/prêmio, acesso remoto, falso captcha, phishing por e-mail.
+- Até 40 mensagens LEGÍTIMAS reais, das quais pelo menos 20 "parecem golpe": alerta real de compra suspeita, código de verificação, aviso de login novo, cobrança verdadeira, aviso real de órgão público, pedido de verificação de identidade pelo app oficial, promoção legítima com urgência.
 
 ## Prioridades desta coleta
 1. TRANSCRIÇÕES LITERAIS: prefira fontes que mostram a mensagem palavra por palavra (prints transcritos, catálogos de fraude, alertas oficiais com o texto exato). Queremos pelo menos 25 golpes e 20 legítimas literais.
@@ -109,16 +111,18 @@ Você é um pesquisador de segurança montando um SEGUNDO conjunto de TESTE CEGO
 - https://www.youtube.com/shorts/r8YeblHYmFE
 
 ## Regras que você NÃO pode quebrar
-1. NUNCA invente uma mensagem. Só inclua o que encontrou numa fonte, com a URL.
-2. "literal": true só para transcrição palavra por palavra (com erros, emojis e pontuação originais); senão "literal": false.
-3. Dados pessoais de VÍTIMAS viram [NOME], [CPF], [TELEFONE]. Dados do GOLPISTA ficam, desarmados.
-4. No máximo 4 itens da mesma URL. Sem duplicatas.
-5. Não use mensagens sobre "Lina", "Banco Azul", "Mineirinhos" ou "É oficial?".
-6. Não classifique o risco nem explique como detectar. Só colete.
+1. NUNCA invente uma mensagem nem uma URL. Só inclua o que encontrou numa página aberta nesta pesquisa, com a URL exata dessa página. Não monte URLs de memória.
+2. A fonte é a página ESPECÍFICA onde a mensagem aparece (matéria, alerta, post, catálogo). Nunca a página inicial de um site, nem o índice de uma central de ajuda.
+3. Em "trecho_da_fonte", copie da página, sem mudar nada, uma frase de pelo menos 8 palavras: a própria mensagem ou a frase que a apresenta. Ela será procurada automaticamente na página; item cujo trecho não estiver lá é descartado.
+4. "literal": true só para transcrição palavra por palavra (com erros, emojis e pontuação originais); senão "literal": false.
+5. Dados pessoais de VÍTIMAS viram [NOME], [CPF], [TELEFONE]. Dados do GOLPISTA ficam, desarmados.
+6. No máximo 4 itens da mesma URL. Sem duplicatas.
+7. Não use mensagens sobre "Lina", "Banco Azul", "Mineirinhos" ou "É oficial?".
+8. Não classifique o risco nem explique como detectar. Só colete.
 
 ## Formato
 Um único bloco de código com JSONL, um objeto por linha, com os campos:
-{"id":"G101","tipo":"golpe","canal":"sms","categoria":"…","marca_imitada":"…","remetente":"","texto":"…","literal":true,"fonte":"https://…","fonte_titulo":"…","data_fonte":"2025-03"}
+{"id":"G101","tipo":"golpe","canal":"sms","categoria":"…","marca_imitada":"…","remetente":"","texto":"…","literal":true,"fonte":"https://…","fonte_titulo":"…","data_fonte":"2025-03","trecho_da_fonte":"…"}
 - ids G101–G150 para golpes e L101–L140 para legítimas; canal: sms, whatsapp, email, instagram, telegram ou outro; em e-mail, o assunto na primeira linha como "Assunto: …"; quebras de linha como \n.
 
 Depois do bloco: quantos literais e parafraseados por tipo, categorias não cobertas e itens com dúvida de autenticidade.

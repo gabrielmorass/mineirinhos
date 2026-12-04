@@ -47,7 +47,17 @@ Gemini, em 04/12/2026, com o prompt desta pasta: 100 itens (60 golpes, 40 legít
 - só **24 itens são literais** (12 golpes, 12 legítimas); os outros 76 foram reconstruídos a partir de descrições;
 - só **6 dos 60 golpes têm link** (o prompt pedia 15): as matérias costumam apagar os links;
 - vários golpes literais são só a **primeira mensagem** do golpe, sem o pedido (ex.: "Oi, mãe! Esse é meu número novo, pode salvar"). São reais, mas nenhum detector de texto tem como saber que é golpe só por elas;
+- **20 golpes trazem `[LINK]` no lugar do endereço**: a fonte confirmou que havia um link, mas não o divulgou. A ferramenta não vê esses links (não há endereço para conferir), então esses golpes chegam a ela sem uma das pistas mais fortes. Só 6 golpes têm o endereço real (desarmado);
 - 45 itens sem data de publicação da fonte.
+
+**Ressalvas que o próprio Gemini registrou** (resumo do comentário dele após os dados):
+- só G014 e G017 mostram o endereço completo do remetente; portais e o Reclame Aqui costumam mascará-lo;
+- datas: nos itens da página da Vivo (G001, G002, G030, G031, L027), o ano 2023 foi inferido de um exemplo da própria página; vários itens de centrais de ajuda e do Reclame Aqui não têm data;
+- baseados em relato de consumidor no Reclame Aqui (sem confirmação independente): G004, G032, G037, G038, G048, G049, G050, L003, L008, L014, L016, L017, L018, L020, L021, L025;
+- L003 e L020 são notificações legítimas das plataformas, disparadas por ação indevida de terceiros;
+- L038 e L040 são modelos publicados por fornecedores de software, não mensagens capturadas de uma caixa de entrada;
+- G035 e G053 vêm de anúncios patrocinados checados pelo g1; L028 é um banner da Binance num portal; L023, L024, L026 e L029 vêm de portais de milhas que divulgam campanhas oficiais;
+- não encontrou conversas cotidianas reais entre pessoas em fontes confiáveis (só dramatizações, descartadas); usou L033 e L035 (fórum do Google) no lugar.
 
 ### Conferência das fontes (antes da medição)
 1. **Todas as 94 URLs de fonte existem**: nenhuma deu 404. 75 abrem normalmente; 16 dão 403 (Reclame Aqui e Vivo bloqueiam acesso automático); 3 não responderam a tempo.

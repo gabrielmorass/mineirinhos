@@ -1,4 +1,3 @@
-import { textoCompartilhado } from './compartilhar.ts';
 import { REGISTRY_PUBLIC_KEY } from './core/publicKey.ts';
 import { verifySignedRegistry, type Registry } from './core/registry.ts';
 import { verify } from './core/verify.ts';
@@ -117,45 +116,7 @@ async function carregarRegistro(): Promise<Estado> {
   }
 }
 
-// ---------- página instalável (PWA) ----------
-
-/** Evento do Chrome que permite mostrar o "Instalar" na hora certa (não está nos tipos do TypeScript). */
-interface PedidoDeInstalacao extends Event {
-  prompt: () => Promise<void>;
-}
-
-function prepararInstalacao(): void {
-  // Service worker: a página abre offline e o Android aceita instalar. Sem ele, a página funciona igual.
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => undefined));
-  }
-  const botao = document.getElementById('instalar') as HTMLButtonElement | null;
-  const dica = document.getElementById('instalar-dica');
-  let pedido: PedidoDeInstalacao | null = null;
-  window.addEventListener('beforeinstallprompt', (ev) => {
-    ev.preventDefault();
-    pedido = ev as PedidoDeInstalacao;
-    if (botao) botao.hidden = false;
-    if (dica) dica.hidden = true;
-  });
-  botao?.addEventListener('click', () => {
-    void pedido?.prompt();
-    pedido = null;
-    botao.hidden = true;
-  });
-  window.addEventListener('appinstalled', () => {
-    if (botao) botao.hidden = true;
-    if (dica) {
-      dica.hidden = false;
-      dica.textContent = 'Instalado. Agora "É oficial?" aparece no Compartilhar do WhatsApp.';
-    }
-  });
-  // Já aberta como app instalado: não precisa oferecer de novo.
-  if (window.matchMedia?.('(display-mode: standalone)').matches && dica) dica.textContent = 'Você está usando o app instalado.';
-}
-
 async function init(): Promise<void> {
-  prepararInstalacao();
   const form = document.getElementById('form') as HTMLFormElement;
   const input = document.getElementById('input') as HTMLTextAreaElement;
   const button = document.getElementById('check') as HTMLButtonElement;
@@ -245,37 +206,7 @@ async function init(): Promise<void> {
     document.getElementById('tx-title')!.scrollIntoView({ block: 'start' });
   }
 
-  // "Colar": no celular, colar numa caixa de texto é trabalhoso (e é o caminho do iPhone, que não tem o Compartilhar).
-  const colar = document.getElementById('colar') as HTMLButtonElement | null;
-  if (colar && navigator.clipboard?.readText) {
-    colar.hidden = false;
-    colar.addEventListener('click', async () => {
-      try {
-        const texto = (await navigator.clipboard.readText()).trim();
-        if (!texto) return;
-        input.value = texto.slice(0, 100000);
-        run(input.value);
-      } catch {
-        input.focus(); // sem permissão para ler: a pessoa cola com o teclado
-      }
-    });
-  }
-
-  const params = new URLSearchParams(location.search);
-  // Mensagem compartilhada pelo WhatsApp (ou outro app) com a página instalada: analisa na hora.
-  const compartilhado = textoCompartilhado(params);
-  if (compartilhado) {
-    input.value = compartilhado;
-    run(compartilhado);
-    const aviso = document.getElementById('compartilhado')!;
-    aviso.hidden = false;
-    aviso.scrollIntoView({ block: 'start' }); // no celular, o resultado é o que importa: vai direto para ele
-    // A mensagem não fica na barra de endereço nem no histórico do navegador.
-    history.replaceState(null, '', location.pathname);
-    return;
-  }
-
-  const q = params.get('q');
+  const q = new URLSearchParams(location.search).get('q');
   if (q) {
     input.value = q.slice(0, 100000);
     run(input.value);

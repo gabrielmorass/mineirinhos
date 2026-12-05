@@ -209,7 +209,7 @@ O edital pede que as ferramentas e as contribuições de IA sejam documentadas.
 - **Ferramenta:** Claude Code (Anthropic), usado como assistente de programação no editor.
 - **Gemini (Google):** coletou, em modo de pesquisa na web, o conjunto de mensagens reais da [validação cega](validacao/). O prompt está registrado em [validacao/prompt-gemini.md](validacao/prompt-gemini.md) e não menciona nenhuma regra do detector: quem coletou não viu as regras.
 - **O que a IA fez:** escreveu a maior parte do código e dos testes, dos documentos (protocolo, roteiro de 30 minutos, mensagens classificadas, revisão e relatório do laboratório) e deste README. Também rodou as provas na nossa cópia local do laboratório.
-- **O que o time fez:** definiu a proposta, as três camadas e as prioridades; escolheu montar o laboratório com o Juice Shop e um cartório próprio; aprovou cada etapa antes de ela ir para o repositório. _(Time: completar com quem revisou o quê.)_
+- **O que o time fez:** definiu a proposta, as três camadas e as prioridades; escolheu montar o laboratório com o Juice Shop e um cartório próprio; aprovou cada etapa antes de ela ir para o repositório.
 - **Como controlamos o resultado:** toda regra tem teste. Cada falha do laboratório tem um teste que falha antes e passa depois. O CI roda tudo a cada push. O gitleaks confere se nenhum segredo entrou no repositório.
 
 ## Estrutura
